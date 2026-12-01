@@ -1,0 +1,143 @@
+{
+  "schemaVersion": 1,
+  "sourceCommit": "7ce8d1c14217a7d3ef75f99f0cd9e59c8b9dbad6",
+  "version": "1.1.61",
+  "entries": [
+    {
+      "version": "1.1.61",
+      "date": "2026-12-01",
+      "sections": [
+        {
+          "title": "Fixed",
+          "items": [
+            "Warlords gold earned in campaign battles is no longer lost when the gold server is briefly unreachable or the battle server restarts. It is paid once the server is back.",
+            "A campaign battle server that fails to load an important game rule now waits instead of running the battle without it."
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.1.60",
+      "date": "2026-11-28",
+      "sections": [
+        {
+          "title": "Fixed",
+          "items": [
+            "If a campaign town siege has already started and its server goes down, the siege is held for review to prevent reset objectives from affecting the result.",
+            "Campaign battles open late sign-ups only after the objectives and required defenders are ready."
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.1.59",
+      "date": "2026-11-28",
+      "sections": [
+        {
+          "title": "New",
+          "items": [
+            "Added a 45-minute no-show check for campaign battles with verified attendance. It applies only when enabled for that battle."
+          ]
+        },
+        {
+          "title": "Fixed",
+          "items": [
+            "A campaign battle can recover its recorded outcome if the server stops before it finishes saving the result."
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.1.58",
+      "date": "2026-11-27",
+      "sections": [
+        {
+          "title": "Adjusted",
+          "items": [
+            "Admin test sieges can now use seven more castle maps that are still being checked. Real campaign sieges use the same maps as before."
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.1.57",
+      "date": "2026-11-27",
+      "sections": [
+        {
+          "title": "Fixed",
+          "items": [
+            "Change gear during warmup without respawning. Your choices apply automatically the next time you spawn, even if you rejoin the same battle."
+          ]
+        },
+        {
+          "title": "Adjusted",
+          "items": [
+            "The loadout panel now shows shorter spawn messages, including “Applies on next spawn” during warmup."
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.1.56",
+      "date": "2026-11-27",
+      "sections": [
+        {
+          "title": "New",
+          "items": [
+            "Practise with your team's gear during warmup for free, then bring the same loadout into battle.",
+            "Place your team's Ammo Box with Shift + Deploy, then hold F at the box to refill arrows or bolts from team stock."
+          ]
+        },
+        {
+          "title": "Fixed",
+          "items": [
+            "You can now spawn with the rest of your loadout when an item runs out. Red chat text tells you which gear was skipped."
+          ]
+        },
+        {
+          "title": "Adjusted",
+          "items": [
+            "Human and AI defenders in AI garrisons use the same armour. Villages get light armour and towns and castles get medium armour.",
+            "AI garrisons get three Healing Tents and three Forward Spawns in stock. Each placement spends a kit."
+          ]
+        },
+        {
+          "title": "Disabled",
+          "items": [
+            "Free arrow barrels on campaign maps are disabled during live combat."
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.1.55",
+      "date": "2026-11-23",
+      "sections": [
+        {
+          "title": "Adjusted",
+          "items": [
+            "Portable ladders now lower four times faster after being placed while still settling cleanly against walls and floors."
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.1.54",
+      "date": "2026-11-23",
+      "sections": [
+        {
+          "title": "Fixed",
+          "items": [
+            "Fixed siege defending bots not marching over to destroy an attacker Forward Spawn placed inside the castle walls."
+          ]
+        },
+        {
+          "title": "Adjusted",
+          "items": [
+            "Portable ladders now lower three times faster after being placed while still settling cleanly against walls and floors."
+          ]
+        }
+      ]
+    }
+  ]
+}
