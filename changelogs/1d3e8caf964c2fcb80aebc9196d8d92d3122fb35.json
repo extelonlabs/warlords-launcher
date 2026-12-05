@@ -1,0 +1,131 @@
+{
+  "schemaVersion": 1,
+  "sourceCommit": "1d3e8caf964c2fcb80aebc9196d8d92d3122fb35",
+  "version": "1.1.65",
+  "entries": [
+    {
+      "version": "1.1.65",
+      "date": "2026-12-05",
+      "sections": [
+        {
+          "title": "Fixed",
+          "items": [
+            "If your Steam account already has a StratLords account, /newcode now tells you that you don't need a signup code."
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.1.64",
+      "date": "2026-12-05",
+      "sections": [
+        {
+          "title": "New",
+          "items": [
+            "When StratLords asks you to verify your Steam account, spawn in the public Warlords FFA to receive a private signup code. Type /newcode if you need another."
+          ]
+        },
+        {
+          "title": "Adjusted",
+          "items": [
+            "Active play on configured Free for All servers counts toward campaign recruitment tickets.",
+            "Press 1 or 2 to rotate a deployable, Q to deploy, Shift+Q to deploy an ammo restock, X to open equipment, B to deploy a banner, and 3 to sound the horn.",
+            "In campaign battles, use L to switch weapon mode if it shares a key with your equipment menu."
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.1.63",
+      "date": "2026-12-03",
+      "sections": [
+        {
+          "title": "Adjusted",
+          "items": [
+            "Battle servers do less work every tick in large field battles and sieges, including AI sieges. Battle rules, spawning, equipment, pings, horns and ladders play the same."
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.1.62",
+      "date": "2026-12-02",
+      "sections": [
+        {
+          "title": "New",
+          "items": [
+            "Added support for solo field practice without AI defenders so admins can try loadouts and deployables on generated maps."
+          ]
+        },
+        {
+          "title": "Fixed",
+          "items": [
+            "Deployed stakes now block movement and intercept weapon hits across the barrier."
+          ]
+        },
+        {
+          "title": "Removed",
+          "items": [
+            "Removed the lobby Guide button. Help points players to their battle card for application status."
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.1.61",
+      "date": "2026-12-01",
+      "sections": [
+        {
+          "title": "Fixed",
+          "items": [
+            "Warlords gold earned in campaign battles is no longer lost when the gold server is briefly unreachable or the battle server restarts. It is paid once the server is back.",
+            "A campaign battle server that fails to load an important game rule now waits instead of running the battle without it."
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.1.60",
+      "date": "2026-11-28",
+      "sections": [
+        {
+          "title": "Fixed",
+          "items": [
+            "If a campaign town siege has already started and its server goes down, the siege is held for review to prevent reset objectives from affecting the result.",
+            "Campaign battles open late sign-ups only after the objectives and required defenders are ready."
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.1.59",
+      "date": "2026-11-28",
+      "sections": [
+        {
+          "title": "New",
+          "items": [
+            "Added a 45-minute no-show check for campaign battles with verified attendance. It applies only when enabled for that battle."
+          ]
+        },
+        {
+          "title": "Fixed",
+          "items": [
+            "A campaign battle can recover its recorded outcome if the server stops before it finishes saving the result."
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.1.58",
+      "date": "2026-11-27",
+      "sections": [
+        {
+          "title": "Adjusted",
+          "items": [
+            "Admin test sieges can now use seven more castle maps that are still being checked. Real campaign sieges use the same maps as before."
+          ]
+        }
+      ]
+    }
+  ]
+}
