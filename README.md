@@ -12,11 +12,11 @@ Mount & Blade II: Bannerlord and keeps it up to date. That is all it does.
 
 Yes. You do not have to trust us. You can check it yourself:
 
-- **Virus scan:** [VirusTotal scan of Warlords.exe 0.5.15](https://www.virustotal.com/gui/file/cfa577215570dcff1614326580b57c20886e7b05c1b85ce769fe1f5805463004).
+- **Virus scan:** [VirusTotal scan of Warlords.exe 0.5.16](https://www.virustotal.com/gui/file/fb19b8916be8e86582aaaa8bd0c0f0cb0f9d9d72d0b68a4381db12e53e4c7055).
   VirusTotal checks a file with dozens of antivirus programs at once.
 - **Same file:** in PowerShell, run `Get-FileHash .\Warlords.exe`.
-  For launcher 0.5.15 it must show
-  `CFA577215570DCFF1614326580B57C20886E7B05C1B85CE769FE1F5805463004`.
+  For launcher 0.5.16 it must show
+  `FB19B8916BE8E86582AAAA8BD0C0F0CB0F9D9D72D0B68A4381DB12E53E4C7055`.
   This is the file's fingerprint. It is the same one VirusTotal scanned, and the
   release page lists it in `SHA256SUMS.txt`.
 - **Open code:** every line of the app is in [src/Warlords.Launcher](src/Warlords.Launcher).

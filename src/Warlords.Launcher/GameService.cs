@@ -34,7 +34,9 @@ public sealed class GameService
         {
             root = Net48.TrimEndingSeparator(Path.GetFullPath(gameRoot.Trim()));
             if (!IsGameRoot(root))
-                return new GameInspection(root, null, false, ["Select the Bannerlord game folder containing Modules and bin/Win64_Shipping_Client."]);
+                return new GameInspection(root, null, false, [MissingGameFile(root) is { } missing
+                    ? "Bannerlord is not in this folder. Missing: " + missing + ". Pick the folder Steam shows under Manage > Browse local files."
+                    : "Select the Bannerlord game folder containing Modules and bin/Win64_Shipping_Client."]);
             AssertNotLink(root);
             AssertNotLink(Path.Combine(root, "Modules"));
         }
@@ -243,6 +245,15 @@ public sealed class GameService
         return Directory.Exists(Path.Combine(root, "Modules"))
             && File.Exists(Path.Combine(root, "bin", "Win64_Shipping_Client", "Bannerlord.exe"))
             && File.Exists(Path.Combine(root, "bin", "Win64_Shipping_Client", "TaleWorlds.MountAndBlade.Launcher.exe"));
+    }
+
+    // Names the first part IsGameRoot did not find, so the player knows why the folder was refused.
+    private static string? MissingGameFile(string root)
+    {
+        if (!Directory.Exists(Path.Combine(root, "Modules"))) return "Modules";
+        foreach (var name in new[] { "Bannerlord.exe", "TaleWorlds.MountAndBlade.Launcher.exe" })
+            if (!File.Exists(Path.Combine(root, "bin", "Win64_Shipping_Client", name))) return @"bin\Win64_Shipping_Client\" + name;
+        return null;
     }
 
     private static IEnumerable<string> ModuleContainers(string gameRoot)

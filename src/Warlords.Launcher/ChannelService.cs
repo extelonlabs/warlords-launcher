@@ -40,21 +40,23 @@ public sealed class ChannelService
         timeout.CancelAfter(TimeSpan.FromSeconds(30));
         cancellationToken = timeout.Token;
         byte[] bytes;
+        bool incremental = false;
         if (Uri.TryCreate(location, UriKind.Absolute, out var uri) && !uri.IsFile)
         {
             RequireHttps(uri);
-            // The stable channel is intentionally mutable. Use a fresh request at the
-            // CDN as well as no-cache headers; do not alter immutable package URLs.
-            var requestUri = new UriBuilder(uri);
-            requestUri.Query = (string.IsNullOrEmpty(uri.Query) ? "" : uri.Query.Substring(1) + "&")
-                + "warlords=" + Guid.NewGuid().ToString("N");
-            using var response = await GetHttpsAsync(requestUri.Uri, cancellationToken);
-            response.EnsureSuccessStatusCode();
-            RequireHttps(response.RequestMessage!.RequestUri!);
-            if (response.Content.Headers.ContentLength > MaximumChannelBytes)
-                throw new InvalidDataException("The update channel is larger than the supported limit.");
-            using var stream = await response.Content.ReadAsStreamAsync(cancellationToken);
-            bytes = await ReadBoundedAsync(stream, cancellationToken);
+            byte[]? preferred = null;
+            if (uri.AbsoluteUri == Profile.DefaultChannelUrl)
+            {
+                var next = new Uri(uri, "channel-v2.json");
+                preferred = await ReadRemoteChannelAsync(next, allowMissing: true, cancellationToken);
+                if (preferred is not null)
+                {
+                    uri = next;
+                    incremental = true;
+                }
+            }
+            bytes = preferred ?? await ReadRemoteChannelAsync(uri, allowMissing: false, cancellationToken)
+                ?? throw new InvalidDataException("The update channel is empty.");
             location = uri.AbsoluteUri;
         }
         else
@@ -71,14 +73,33 @@ public sealed class ChannelService
 
         var release = JsonSerializer.Deserialize<ReleaseChannel>(bytes, Profile.Json)
             ?? throw new InvalidDataException("The update channel is empty.");
+        if (incremental && release.SchemaVersion != 2)
+            throw new InvalidDataException("The incremental update channel has the wrong schema.");
         InstallService.ValidateRelease(release);
-        if (Uri.TryCreate(location, UriKind.Absolute, out var sourceUri) && sourceUri.Scheme == Uri.UriSchemeHttps)
+        if (release.SchemaVersion == 1 && Uri.TryCreate(location, UriKind.Absolute, out var sourceUri) && sourceUri.Scheme == Uri.UriSchemeHttps)
         {
             if (!Uri.TryCreate(release.Package, UriKind.Absolute, out var packageUri))
                 throw new InvalidDataException("An online channel must use an absolute HTTPS package URL.");
             RequireHttps(packageUri);
         }
         return new ChannelSource(release, location);
+    }
+
+    private static async Task<byte[]?> ReadRemoteChannelAsync(Uri uri, bool allowMissing, CancellationToken cancellationToken)
+    {
+        // The stable channel is intentionally mutable. Use a fresh request at the
+        // CDN as well as no-cache headers. Immutable archive URLs remain unchanged.
+        var requestUri = new UriBuilder(uri);
+        requestUri.Query = (string.IsNullOrEmpty(uri.Query) ? "" : uri.Query.Substring(1) + "&")
+            + "warlords=" + Guid.NewGuid().ToString("N");
+        using var response = await GetHttpsAsync(requestUri.Uri, cancellationToken);
+        if (allowMissing && response.StatusCode == HttpStatusCode.NotFound) return null;
+        response.EnsureSuccessStatusCode();
+        RequireHttps(response.RequestMessage!.RequestUri!);
+        if (response.Content.Headers.ContentLength > MaximumChannelBytes)
+            throw new InvalidDataException("The update channel is larger than the supported limit.");
+        using var stream = await response.Content.ReadAsStreamAsync(cancellationToken);
+        return await ReadBoundedAsync(stream, cancellationToken);
     }
 
     /// <summary>Reads the signed launcher manifest. Returns it only when it names a newer launcher.</summary>

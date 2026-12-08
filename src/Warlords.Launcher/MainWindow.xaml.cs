@@ -50,6 +50,9 @@ public partial class MainWindow : Window
     private readonly Stopwatch _speedClock = new();
     private readonly Stopwatch _downloadIdleClock = new();
     private readonly System.Windows.Threading.DispatcherTimer _downloadTimer = new() { Interval = TimeSpan.FromSeconds(1) };
+    // Re-checks the Bannerlord and Armory steps while one is still open, so the player never has to press Check again.
+    private readonly System.Windows.Threading.DispatcherTimer _setupTimer = new() { Interval = TimeSpan.FromSeconds(5) };
+    private bool _setupChecking;
     private long _speedBytes;
     private long _downloadBytes;
     private long _downloadTotal;
@@ -85,6 +88,7 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         _downloadTimer.Tick += (_, _) => RefreshDownloadWait();
+        _setupTimer.Tick += async (_, _) => await CheckSetupQuietlyAsync();
         LauncherVersionText.Text = "Launcher " + Profile.LauncherVersion;
         var workArea = SystemParameters.WorkArea;
         var availableWidth = Math.Max(1, workArea.Width - 24);
@@ -100,10 +104,12 @@ public partial class MainWindow : Window
         _localChannelMode = channelOverride is not null && !channelOverride.StartsWith("https://", StringComparison.OrdinalIgnoreCase);
         ChoosePackButton.Visibility = _localChannelMode ? Visibility.Visible : Visibility.Collapsed;
         Loaded += async (_, _) => await RunAsync(InitializeAsync);
+        Loaded += (_, _) => _setupTimer.Start();
         Closing += OnClosing;
         Closed += (_, _) =>
         {
             _windowClosed = true;
+            _setupTimer.Stop();
             ResetDownloadDetail();
             CancelChangelogRequest();
         };
@@ -692,7 +698,7 @@ public partial class MainWindow : Window
         else if (inspection.ArmoryReady != true)
         {
             StatusTitleText.Text = "Install Armory in Steam";
-            StatusHintText.Text = "Subscribe to Armory in Steam. When it has downloaded, press Check again.";
+            StatusHintText.Text = "Subscribe to Armory in Steam. When it has downloaded, the launcher moves on by itself.";
         }
         else if (!hasRelease)
         {
@@ -910,6 +916,46 @@ public partial class MainWindow : Window
 
     private async void Refresh_Click(object sender, RoutedEventArgs e) => await RunAsync(RefreshAndSynchronizeAsync);
 
+    // Every 5 s while the Bannerlord or Armory step is open: look again without the busy screen.
+    // When a step has become ready (game finished installing, Armory downloaded), run the normal check to move on.
+    private async Task CheckSetupQuietlyAsync()
+    {
+        var before = _inspection;
+        if (_busy || _setupChecking || _windowClosed || GameRootBox.IsKeyboardFocusWithin
+            || string.IsNullOrWhiteSpace(_channelLocation) || before is { GameReady: true, ArmoryReady: true }) return;
+        var root = GameRootBox.Text.Trim();
+        _setupChecking = true;
+        try
+        {
+            if (root.Length == 0)
+            {
+                var found = await Task.Run(_game.Discover);
+                if (found is null || _busy || _windowClosed || GameRootBox.Text.Trim().Length != 0) return;
+                GameRootBox.Text = found;
+            }
+            else
+            {
+                var now = await Task.Run(() => _game.Inspect(root));
+                if (_busy || _windowClosed || GameRootBox.Text.Trim() != root) return;
+                var better = (now.GameFound && before?.GameFound != true)
+                    || (now.GameReady && before?.GameReady != true)
+                    || (now.ArmoryReady && before?.ArmoryReady != true);
+                if (!better) return;
+            }
+            Append("Setup changed. Checking again by itself.");
+        }
+        catch (Exception ex)
+        {
+            App.Log("Quiet setup check failed: " + ex.Message);
+            return;
+        }
+        finally
+        {
+            _setupChecking = false;
+        }
+        await RunAsync(RefreshAndSynchronizeAsync);
+    }
+
     private async void Install_Click(object sender, RoutedEventArgs e) => await RunAsync(InstallWithConsentAsync);
 
     private async Task InstallWithConsentAsync(CancellationToken token)
@@ -1112,7 +1158,7 @@ public partial class MainWindow : Window
         try
         {
             Process.Start(new ProcessStartInfo("https://steamcommunity.com/sharedfiles/filedetails/?id=3712562953") { UseShellExecute = true });
-            SetStatus("Armory’s Steam Workshop page is open. Subscribe, wait for Steam to finish, then choose Check again.");
+            SetStatus("Armory’s Steam Workshop page is open. Subscribe and wait for Steam to finish. The launcher moves on by itself.");
         }
         catch (Exception ex)
         {

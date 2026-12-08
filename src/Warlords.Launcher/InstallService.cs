@@ -19,6 +19,8 @@ public sealed class InstallService
 {
     private const long MaximumPackage = 16L * 1024 * 1024 * 1024;
     private const long MaximumRelease = 100L * 1024 * 1024 * 1024;
+    private const int MaximumFiles = 50000;
+    private const int MaximumArchives = 256;
     private const string StageName = ".StratLords.warlords-stage";
     private const string JournalName = ".StratLords.warlords-update.json";
     private const string StateName = ".warlords-launcher-state.json";
@@ -40,7 +42,7 @@ public sealed class InstallService
     public static void ValidateRelease(ReleaseChannel release)
     {
         if (release is null) throw new ArgumentNullException(nameof(release));
-        if (release.SchemaVersion != 1 || (release.Branch != Profile.Branch && release.Branch != Profile.PreviousBranch) || release.SourceRepository != Profile.Repository
+        if (release.SchemaVersion is not (1 or 2) || (release.Branch != Profile.Branch && release.Branch != Profile.PreviousBranch) || release.SourceRepository != Profile.Repository
             || release.RequiredGameVersion != Profile.GameVersion || release.RequiredArmoryVersion != Profile.ArmoryVersion)
             throw new InvalidDataException("This update is not for your version of the game. Check for a newer launcher.");
         if (release.SourceCommit is null || !Commit.IsMatch(release.SourceCommit) || release.Version is null || !ModuleVersion.IsMatch(release.Version)
@@ -49,22 +51,31 @@ public sealed class InstallService
         if (release.CreatedUtc == default || release.CreatedUtc > DateTimeOffset.UtcNow.AddMinutes(10)
             || (release.ExpiresUtc is { } expiry && (expiry <= DateTimeOffset.UtcNow || expiry <= release.CreatedUtc)))
             throw new InvalidDataException("This update has expired. Try again later.");
-        if (release.PackageSize <= 0 || release.PackageSize > MaximumPackage || release.PackageSha256 is null || !Hash.IsMatch(release.PackageSha256)
-            || string.IsNullOrWhiteSpace(release.Package))
-            throw new InvalidDataException("The package size, address or SHA-256 is invalid.");
-        if (Uri.TryCreate(release.Package, UriKind.Absolute, out Uri? packageUri))
+        bool incremental = release.SchemaVersion == 2;
+        if (incremental)
         {
-            if (packageUri.Scheme != Uri.UriSchemeHttps || !string.IsNullOrEmpty(packageUri.UserInfo))
-                throw new InvalidDataException("Remote packages must use HTTPS without embedded credentials.");
+            if (release.Archives is not { Count: > 0 and <= MaximumArchives }
+                || release.Package != "" || release.PackageSize != 0 || release.PackageSha256 != "")
+                throw new InvalidDataException("The incremental archive list is invalid.");
+            HashSet<string> addresses = new(StringComparer.Ordinal);
+            long archiveBytes = 0;
+            foreach (ReleaseArchive archive in release.Archives)
+            {
+                ValidateArchive(archive, onlineOnly: true);
+                archiveBytes += archive.PackageSize;
+                if (!addresses.Add(archive.Package) || archiveBytes > MaximumRelease)
+                    throw new InvalidDataException("The incremental archive list exceeds its bounds or repeats an archive.");
+            }
         }
         else
         {
-            SafeFiles.Relative(release.Package);
-            if (release.Package.Contains('/')) throw new InvalidDataException("A local package must be beside its channel file.");
+            if (release.Archives is not { Count: 0 }) throw new InvalidDataException("The package has unexpected archive metadata.");
+            ValidateArchive(new(release.Package, release.PackageSize, release.PackageSha256), onlineOnly: false);
         }
-        if (release.Files is null || release.Files.Count == 0 || release.Files.Count > 50000)
+        if (release.Files is not { Count: > 0 and <= MaximumFiles })
             throw new InvalidDataException("The update information is incomplete. Try again later.");
         HashSet<string> paths = new(StringComparer.OrdinalIgnoreCase);
+        HashSet<int> referencedArchives = [];
         long total = 0;
         foreach (ReleaseFile? file in release.Files)
         {
@@ -73,6 +84,15 @@ public sealed class InstallService
             string path = SafeFiles.Relative(file.Path);
             if (!paths.Add(path) || path.Equals(StateName, StringComparison.OrdinalIgnoreCase) || path.Equals(OwnerName, StringComparison.OrdinalIgnoreCase))
                 throw new InvalidDataException("The package inventory contains duplicate or reserved files.");
+            int archive = file.Archive ?? -1;
+            if (incremental)
+            {
+                if (archive < 0 || archive >= release.Archives.Count)
+                    throw new InvalidDataException("A package file does not have an approved archive.");
+                referencedArchives.Add(archive);
+            }
+            else if (file.Archive is not null)
+                throw new InvalidDataException("The package inventory has unexpected archive references.");
             total = checked(total + file.Size);
             if (total > MaximumRelease) throw new InvalidDataException("The package expands beyond the supported size.");
         }
@@ -85,6 +105,27 @@ public sealed class InstallService
         }
         if (RequiredFiles.Any(path => !paths.Contains(path) || release.Files.Single(file => file.Path.Equals(path, StringComparison.OrdinalIgnoreCase)).Size == 0))
             throw new InvalidDataException("The package is missing the module descriptor or a required client assembly.");
+        if (incremental && referencedArchives.Count != release.Archives.Count)
+            throw new InvalidDataException("The incremental archive list contains an unreferenced archive.");
+    }
+
+    private static void ValidateArchive(ReleaseArchive archive, bool onlineOnly)
+    {
+        if (archive is null || archive.PackageSize <= 0 || archive.PackageSize > MaximumPackage
+            || archive.PackageSha256 is null || !Hash.IsMatch(archive.PackageSha256) || string.IsNullOrWhiteSpace(archive.Package))
+            throw new InvalidDataException("The package size, address or SHA-256 is invalid.");
+        if (Uri.TryCreate(archive.Package, UriKind.Absolute, out Uri? address))
+        {
+            if (address.Scheme != Uri.UriSchemeHttps || !string.IsNullOrEmpty(address.UserInfo)
+                || (onlineOnly && !string.IsNullOrEmpty(address.Fragment)))
+                throw new InvalidDataException("Remote packages must use HTTPS without embedded credentials.");
+        }
+        else
+        {
+            if (onlineOnly) throw new InvalidDataException("Incremental archives require absolute HTTPS addresses.");
+            SafeFiles.Relative(archive.Package);
+            if (archive.Package.Contains('/')) throw new InvalidDataException("A local package must be beside its channel file.");
+        }
     }
 
     public static IDisposable AcquireLock(string gameRoot)
@@ -124,21 +165,18 @@ public sealed class InstallService
         if (Directory.Exists(stage) || File.Exists(stage)) throw new IOException("An unrecognized staging folder remains. Keep it intact and contact the owner.");
         string transaction = Guid.NewGuid().ToString("N");
         Journal journal = new(1, transaction, ".StratLords.warlords-backup-" + transaction, "staging", Directory.Exists(target));
-        string? downloadedPackage = null;
         WriteJournal(modules, journal);
         try
         {
             Directory.CreateDirectory(stage);
             File.WriteAllText(Path.Combine(stage, OwnerName), transaction);
-            if (!await TryPatchAsync(target, stage, source, progress, cancellationToken, repair).ConfigureAwait(false))
+            if (source.Release.SchemaVersion == 2)
+                await StageIncrementalAsync(target, stage, source, progress, cancellationToken, repair).ConfigureAwait(false);
+            else if (!await TryPatchAsync(target, stage, source, progress, cancellationToken, repair).ConfigureAwait(false))
             {
-                PackageLocation packageLocation = await GetPackageAsync(source, progress, cancellationToken).ConfigureAwait(false);
-                string package = packageLocation.Path;
-                if (packageLocation.Temporary) downloadedPackage = package;
-                progress.Report(new("Checking the download", 0.82, Step: "check"));
-                if (!await SafeFiles.MatchesAsync(package, source.Release.PackageSize, source.Release.PackageSha256, cancellationToken).ConfigureAwait(false))
-                    throw new InvalidDataException("The download is damaged or incomplete. Choose Try again to download it again.");
-                await ExtractAsync(package, stage, source.Release, progress, cancellationToken).ConfigureAwait(false);
+                var archive = new ReleaseArchive(source.Release.Package, source.Release.PackageSize, source.Release.PackageSha256);
+                await StageWholeArchiveAsync(stage, source.Location, archive, source.Release.Files, allowOtherMembers: false,
+                    progress, cancellationToken).ConfigureAwait(false);
             }
             ValidateDescriptor(stage, source.Release);
             string oldOptions = SafeFiles.Under(target, OptionsPath);
@@ -189,14 +227,6 @@ public sealed class InstallService
             // verified swap. It never guesses about an unrelated or unowned folder.
             RecoverCore(modules);
             throw;
-        }
-        finally
-        {
-            if (downloadedPackage is not null)
-            {
-                SafeFiles.NoLinks(downloadedPackage);
-                File.Delete(downloadedPackage);
-            }
         }
     }
 
@@ -391,11 +421,11 @@ public sealed class InstallService
         }
     }
 
-    private static Uri? RemoteAddress(ChannelSource source)
+    private static Uri? RemoteAddress(string location, string package)
     {
-        if (Uri.TryCreate(source.Release.Package, UriKind.Absolute, out Uri? absolute)) return absolute;
-        if (Uri.TryCreate(source.Location, UriKind.Absolute, out Uri? channelUri) && channelUri.Scheme == Uri.UriSchemeHttps)
-            return new Uri(channelUri, source.Release.Package);
+        if (Uri.TryCreate(package, UriKind.Absolute, out Uri? absolute)) return absolute;
+        if (Uri.TryCreate(location, UriKind.Absolute, out Uri? channelUri) && channelUri.Scheme == Uri.UriSchemeHttps)
+            return new Uri(channelUri, package);
         return null;
     }
 
@@ -406,34 +436,18 @@ public sealed class InstallService
     private static async Task<bool> TryPatchAsync(string target, string stage, ChannelSource source, IProgress<OperationProgress> progress, CancellationToken cancellationToken, bool repair)
     {
         ReleaseChannel release = source.Release;
-        Uri? address = RemoteAddress(source);
+        Uri? address = RemoteAddress(source.Location, release.Package);
         if (address is null || address.Scheme != Uri.UriSchemeHttps || !Directory.Exists(target)) return false;
         try
         {
             using HttpClient client = new(new HttpClientHandler { AllowAutoRedirect = false }) { Timeout = TimeSpan.FromMinutes(5) };
             client.DefaultRequestHeaders.UserAgent.ParseAdd("Warlords-Launcher/0.2.0");
             // Read the ZIP's table of contents first, so a server without ranges costs nothing.
-            (Dictionary<string, ZipEntry> entries, List<long> starts) = await ReadZipDirectoryAsync(client, address, release, cancellationToken).ConfigureAwait(false);
-            List<ReleaseFile> changed = [];
-            Dictionary<string, (long Size, string Sha256, long Ticks)> stamped = repair ? new(StringComparer.OrdinalIgnoreCase) : StampedFiles(target);
-            int done = 0, trusted = 0;
-            foreach (ReleaseFile file in release.Files)
-            {
-                cancellationToken.ThrowIfCancellationRequested();
-                string installed = SafeFiles.Under(target, file.Path);
-                FileInfo info = new(installed);
-                if (stamped.TryGetValue(file.Path, out var known) && known.Size == file.Size && string.Equals(known.Sha256, file.Sha256, StringComparison.OrdinalIgnoreCase)
-                    && info.Exists && info.Length == file.Size && info.LastWriteTimeUtc.Ticks == known.Ticks)
-                {
-                    Copy(installed, SafeFiles.Under(stage, file.Path));
-                    trusted++;
-                }
-                else if (!await CopyIfSameAsync(installed, SafeFiles.Under(stage, file.Path), file, cancellationToken).ConfigureAwait(false))
-                    changed.Add(file);
-                progress.Report(new("Keeping your unchanged files (" + (++done) + " / " + release.Files.Count + ")", 0.6 * done / release.Files.Count, Step: "download"));
-            }
-            await DownloadChangedAsync(client, address, release, entries, starts, changed, stage, progress, cancellationToken).ConfigureAwait(false);
-            App.Log("Kept " + (release.Files.Count - changed.Count) + " unchanged files (" + trusted + " by size and date) and downloaded " + changed.Count + " changed files.");
+            (Dictionary<string, ZipEntry> entries, List<long> starts) = await ReadZipDirectoryAsync(client, address,
+                release.PackageSize, release.Files, cancellationToken).ConfigureAwait(false);
+            List<ReleaseFile> changed = await CopyUnchangedAsync(target, stage, release.Files, progress, cancellationToken, repair).ConfigureAwait(false);
+            await DownloadChangedAsync(client, address, release.PackageSize, entries, starts, changed, stage, progress, cancellationToken).ConfigureAwait(false);
+            App.Log("Downloaded " + changed.Count + " changed files.");
             return true;
         }
         // A timed-out request also throws a cancellation; only the player's Cancel stops the update.
@@ -441,16 +455,99 @@ public sealed class InstallService
         {
             App.Log("Downloading only the changed files did not work, so the whole update is downloaded: " + ex.Message);
             progress.Report(new("Partial download unavailable. Preparing the full update", Step: "download"));
-            // The stage and its owner file stay, so recovery still knows the stage is ours if this stops halfway.
-            _ = SafeFiles.TreeFiles(stage); // Refuses a folder with links inside.
-            foreach (string entry in Directory.EnumerateFileSystemEntries(SafeFiles.Extended(stage)).ToList())
-            {
-                if (Path.GetFileName(entry).Equals(OwnerName, StringComparison.OrdinalIgnoreCase)) continue;
-                if (Directory.Exists(entry)) Directory.Delete(entry, true);
-                else File.Delete(entry);
-            }
+            ClearStageFiles(stage);
             return false;
         }
+    }
+
+    private static async Task StageIncrementalAsync(string target, string stage, ChannelSource source,
+        IProgress<OperationProgress> progress, CancellationToken cancellationToken, bool repair)
+    {
+        ReleaseChannel release = source.Release;
+        List<ReleaseFile> missing = release.Files;
+        bool useRanges = Directory.Exists(target);
+        if (useRanges)
+        {
+            try
+            {
+                missing = await CopyUnchangedAsync(target, stage, release.Files, progress, cancellationToken, repair).ConfigureAwait(false);
+            }
+            catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
+            {
+                App.Log("Could not reuse the installed files. Downloading the full release: " + ex.Message);
+                ClearStageFiles(stage);
+                useRanges = false;
+            }
+        }
+
+        using HttpClient client = new(new HttpClientHandler { AllowAutoRedirect = false }) { Timeout = TimeSpan.FromMinutes(5) };
+        client.DefaultRequestHeaders.UserAgent.ParseAdd("Warlords-Launcher/" + Profile.LauncherVersion);
+        foreach (var group in missing.GroupBy(file => file.Archive!.Value))
+        {
+            ReleaseArchive archive = release.Archives[group.Key];
+            List<ReleaseFile> files = group.ToList();
+            if (useRanges)
+            {
+                try
+                {
+                    Uri address = new(archive.Package);
+                    (Dictionary<string, ZipEntry> entries, List<long> starts) = await ReadZipDirectoryAsync(client,
+                        address, archive.PackageSize, files, cancellationToken).ConfigureAwait(false);
+                    await DownloadChangedAsync(client, address, archive.PackageSize, entries, starts, files,
+                        stage, progress, cancellationToken).ConfigureAwait(false);
+                    continue;
+                }
+                catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
+                {
+                    App.Log("Partial download unavailable. Downloading the complete archive: " + ex.Message);
+                    foreach (ReleaseFile file in files)
+                    {
+                        string staged = SafeFiles.Under(stage, file.Path);
+                        if (File.Exists(staged)) File.Delete(staged);
+                    }
+                }
+            }
+            await StageWholeArchiveAsync(stage, source.Location, archive, files, allowOtherMembers: true,
+                progress, cancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    private static void ClearStageFiles(string stage)
+    {
+        // Keep the owner marker so recovery recognizes the same transaction.
+        _ = SafeFiles.TreeFiles(stage);
+        foreach (string entry in Directory.EnumerateFileSystemEntries(SafeFiles.Extended(stage)).ToList())
+        {
+            if (Path.GetFileName(entry).Equals(OwnerName, StringComparison.OrdinalIgnoreCase)) continue;
+            if (Directory.Exists(entry)) Directory.Delete(entry, true);
+            else File.Delete(entry);
+        }
+    }
+
+    private static async Task<List<ReleaseFile>> CopyUnchangedAsync(string target, string stage, List<ReleaseFile> files,
+        IProgress<OperationProgress> progress, CancellationToken cancellationToken, bool repair)
+    {
+        List<ReleaseFile> missing = [];
+        Dictionary<string, (long Size, string Sha256, long Ticks)> stamped = repair ? new(StringComparer.OrdinalIgnoreCase) : StampedFiles(target);
+        int done = 0, trusted = 0;
+        foreach (ReleaseFile file in files)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            string installed = SafeFiles.Under(target, file.Path);
+            string destination = SafeFiles.Under(stage, file.Path);
+            FileInfo info = new(installed);
+            if (stamped.TryGetValue(file.Path, out var known) && known.Size == file.Size && string.Equals(known.Sha256, file.Sha256, StringComparison.OrdinalIgnoreCase)
+                && info.Exists && info.Length == file.Size && info.LastWriteTimeUtc.Ticks == known.Ticks)
+            {
+                Copy(installed, destination);
+                trusted++;
+            }
+            else if (!await CopyIfSameAsync(installed, destination, file, cancellationToken).ConfigureAwait(false))
+                missing.Add(file);
+            progress.Report(new("Keeping your unchanged files (" + (++done) + " / " + files.Count + ")", 0.6 * done / files.Count, Step: "download"));
+        }
+        App.Log("Kept " + (files.Count - missing.Count) + " unchanged files (" + trusted + " by size and date).");
+        return missing;
     }
 
     // Copies a file the stamp vouches for into the stage without hashing it. File.Copy, because reading a freshly
@@ -490,9 +587,9 @@ public sealed class InstallService
     private sealed record ZipEntry(long Offset, long CompressedSize, long Size, int Method);
 
     // Reads the central directory: the list at the end of a ZIP of every file and where its bytes start.
-    private static async Task<(Dictionary<string, ZipEntry> Entries, List<long> Starts)> ReadZipDirectoryAsync(HttpClient client, Uri address, ReleaseChannel release, CancellationToken cancellationToken)
+    private static async Task<(Dictionary<string, ZipEntry> Entries, List<long> Starts)> ReadZipDirectoryAsync(HttpClient client,
+        Uri address, long packageSize, IReadOnlyList<ReleaseFile> files, CancellationToken cancellationToken)
     {
-        long packageSize = release.PackageSize;
         int tailLength = (int)Math.Min(packageSize, 65536 + 22);
         byte[] tail = await GetRangeAsync(client, address, packageSize, packageSize - tailLength, tailLength, cancellationToken).ConfigureAwait(false);
         int end = -1;
@@ -534,7 +631,7 @@ public sealed class InstallService
             if (!entries.TryAdd(name.Substring("StratLords/".Length), new ZipEntry(offset, compressed, size, method)))
                 throw new InvalidDataException("The ZIP contains duplicate paths.");
         }
-        foreach (ReleaseFile file in release.Files)
+        foreach (ReleaseFile file in files)
             if (!entries.TryGetValue(file.Path, out ZipEntry? entry) || entry.Size != file.Size)
                 throw new InvalidDataException("The ZIP does not match its approved file inventory: " + file.Path);
         // Each entry's bytes end where the next entry starts, so one range read covers its header and data.
@@ -543,7 +640,7 @@ public sealed class InstallService
         return (entries, starts);
     }
 
-    private static async Task DownloadChangedAsync(HttpClient client, Uri address, ReleaseChannel release, Dictionary<string, ZipEntry> entries, List<long> starts, List<ReleaseFile> changed,
+    private static async Task DownloadChangedAsync(HttpClient client, Uri address, long packageSize, Dictionary<string, ZipEntry> entries, List<long> starts, List<ReleaseFile> changed,
         string stage, IProgress<OperationProgress> progress, CancellationToken cancellationToken)
     {
         if (changed.Count == 0) return;
@@ -570,7 +667,7 @@ public sealed class InstallService
         foreach ((long start, long end, List<ReleaseFile> files) in ranges)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            byte[] bytes = await GetRangeAsync(client, address, release.PackageSize, start, (int)(end - start), cancellationToken, downloaded =>
+            byte[] bytes = await GetRangeAsync(client, address, packageSize, start, (int)(end - start), cancellationToken, downloaded =>
                 progress.Report(new("Downloading changed files (" + written + " / " + changed.Count + ")", 0.6 + 0.37 * (received + downloaded) / total, received + downloaded, total, "download"))).ConfigureAwait(false);
             received += end - start;
             progress.Report(new("Unpacking and checking files (" + written + " / " + changed.Count + ")", 0.6 + 0.37 * received / total, Step: "download"));
@@ -652,13 +749,35 @@ public sealed class InstallService
         throw new IOException("The download server returned too many redirects.");
     }
 
-    private static async Task<PackageLocation> GetPackageAsync(ChannelSource source, IProgress<OperationProgress> progress, CancellationToken cancellationToken)
+    private static async Task StageWholeArchiveAsync(string stage, string location, ReleaseArchive archive,
+        IReadOnlyList<ReleaseFile> files, bool allowOtherMembers, IProgress<OperationProgress> progress, CancellationToken cancellationToken)
     {
-        Uri? address = RemoteAddress(source);
+        PackageLocation download = await GetPackageAsync(location, archive, progress, cancellationToken).ConfigureAwait(false);
+        try
+        {
+            progress.Report(new("Checking the download", 0.82, Step: "check"));
+            if (!await SafeFiles.MatchesAsync(download.Path, archive.PackageSize, archive.PackageSha256, cancellationToken).ConfigureAwait(false))
+                throw new InvalidDataException("The download is damaged or incomplete. Choose Try again to download it again.");
+            await ExtractAsync(download.Path, stage, files, allowOtherMembers, progress, cancellationToken).ConfigureAwait(false);
+        }
+        finally
+        {
+            if (download.Temporary)
+            {
+                SafeFiles.NoLinks(download.Path);
+                File.Delete(download.Path);
+            }
+        }
+    }
+
+    private static async Task<PackageLocation> GetPackageAsync(string channelLocation, ReleaseArchive archive,
+        IProgress<OperationProgress> progress, CancellationToken cancellationToken)
+    {
+        Uri? address = RemoteAddress(channelLocation, archive.Package);
         if (address is null)
         {
-            string folder = Path.GetDirectoryName(Path.GetFullPath(source.Location)) ?? throw new InvalidDataException("The local channel has no parent folder.");
-            string path = SafeFiles.Under(folder, source.Release.Package);
+            string folder = Path.GetDirectoryName(Path.GetFullPath(channelLocation)) ?? throw new InvalidDataException("The local channel has no parent folder.");
+            string path = SafeFiles.Under(folder, archive.Package);
             if (!File.Exists(path)) throw new FileNotFoundException("Keep the complete test-pack ZIP beside channel.json. Extract the entire launcher kit first.", path);
             return new PackageLocation(path, false);
         }
@@ -671,7 +790,7 @@ public sealed class InstallService
             CancellationToken downloadToken = timeout.Token;
             using HttpClient client = new(new HttpClientHandler { AllowAutoRedirect = false }) { Timeout = TimeSpan.FromMinutes(20) };
             client.DefaultRequestHeaders.UserAgent.ParseAdd("Warlords-Launcher/0.2.0");
-            progress.Report(new("Downloading Warlords", 0, 0, source.Release.PackageSize, "download"));
+            progress.Report(new("Downloading Warlords", 0, 0, archive.PackageSize, "download"));
             for (int redirects = 0; redirects < 6; redirects++)
             {
                 using HttpResponseMessage response = await client.GetAsync(address, HttpCompletionOption.ResponseHeadersRead, downloadToken).ConfigureAwait(false);
@@ -683,7 +802,7 @@ public sealed class InstallService
                     continue;
                 }
                 response.EnsureSuccessStatusCode();
-                if (response.Content.Headers.ContentLength is { } length && length != source.Release.PackageSize)
+                if (response.Content.Headers.ContentLength is { } length && length != archive.PackageSize)
                     throw new InvalidDataException("The server package length does not match the channel.");
                 using Stream input = await response.Content.ReadAsStreamAsync(downloadToken).ConfigureAwait(false);
                 using FileStream output = new(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None, 131072, FileOptions.Asynchronous);
@@ -693,11 +812,11 @@ public sealed class InstallService
                 while ((read = await input.ReadAsync(buffer, downloadToken).ConfigureAwait(false)) > 0)
                 {
                     total += read;
-                    if (total > source.Release.PackageSize) throw new InvalidDataException("The server sent more data than the approved package.");
+                    if (total > archive.PackageSize) throw new InvalidDataException("The server sent more data than the approved package.");
                     await output.WriteAsync(buffer, 0, read, downloadToken).ConfigureAwait(false);
-                    progress.Report(new("Downloading Warlords", 0.8 * total / source.Release.PackageSize, total, source.Release.PackageSize, "download"));
+                    progress.Report(new("Downloading Warlords", 0.8 * total / archive.PackageSize, total, archive.PackageSize, "download"));
                 }
-                if (total != source.Release.PackageSize) throw new InvalidDataException("The package download ended early.");
+                if (total != archive.PackageSize) throw new InvalidDataException("The package download ended early.");
                 return new PackageLocation(temporary, true);
             }
             throw new IOException("The download server returned too many redirects.");
@@ -709,11 +828,13 @@ public sealed class InstallService
         }
     }
 
-    private static async Task ExtractAsync(string package, string stage, ReleaseChannel release, IProgress<OperationProgress> progress, CancellationToken cancellationToken)
+    private static async Task ExtractAsync(string package, string stage, IReadOnlyList<ReleaseFile> files, bool allowOtherMembers,
+        IProgress<OperationProgress> progress, CancellationToken cancellationToken)
     {
         using ZipArchive archive = ZipFile.OpenRead(package);
-        if (archive.Entries.Count > release.Files.Count * 2 + 100) throw new InvalidDataException("The ZIP contains too many entries.");
-        Dictionary<string, ReleaseFile> expected = release.Files.ToDictionary(file => file.Path, StringComparer.OrdinalIgnoreCase);
+        int maximumEntries = allowOtherMembers ? MaximumFiles : files.Count * 2 + 100;
+        if (archive.Entries.Count > maximumEntries) throw new InvalidDataException("The ZIP contains too many entries.");
+        Dictionary<string, ReleaseFile> expected = files.ToDictionary(file => file.Path, StringComparer.OrdinalIgnoreCase);
         HashSet<string> names = new(StringComparer.OrdinalIgnoreCase);
         int completed = 0;
         foreach (ZipArchiveEntry entry in archive.Entries)
@@ -732,13 +853,19 @@ public sealed class InstallService
             if (!names.Add(relative)) throw new InvalidDataException("The ZIP contains duplicate paths.");
             if (directory)
             {
-                if (entry.Length != 0 || !expected.Keys.Any(path => path.StartsWith(relative + "/", StringComparison.OrdinalIgnoreCase)))
+                if (entry.Length != 0 || (!allowOtherMembers && !expected.Keys.Any(path => path.StartsWith(relative + "/", StringComparison.OrdinalIgnoreCase))))
                     throw new InvalidDataException("The ZIP contains an unexpected directory.");
                 continue;
             }
-            if (!expected.TryGetValue(relative, out ReleaseFile? file) || entry.Length != file.Size)
+            if (!expected.TryGetValue(relative, out ReleaseFile? file))
+            {
+                // Other manifests may still need this immutable member. Never extract it for this release.
+                if (allowOtherMembers) continue;
                 throw new InvalidDataException("The ZIP does not match its approved file inventory: " + relative);
-            string destination = SafeFiles.Under(stage, relative);
+            }
+            if (entry.Length != file.Size)
+                throw new InvalidDataException("The ZIP does not match its approved file inventory: " + relative);
+            string destination = SafeFiles.Under(stage, file.Path);
             Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
             using Stream input = entry.Open();
             using (FileStream output = new(destination, FileMode.CreateNew, FileAccess.Write, FileShare.None, 131072, FileOptions.Asynchronous))
@@ -759,9 +886,9 @@ public sealed class InstallService
                 if (total != file.Size || !Net48.FixedTimeEquals(hash.GetHashAndReset(), Net48.FromHex(file.Sha256)))
                     throw new InvalidDataException("A ZIP file failed SHA-256 verification: " + relative);
             }
-            progress.Report(new("Unpacking files (" + (++completed) + " / " + release.Files.Count + ")", 0.82 + 0.15 * completed / release.Files.Count, Step: "unpack"));
+            progress.Report(new("Unpacking files (" + (++completed) + " / " + files.Count + ")", 0.82 + 0.15 * completed / files.Count, Step: "unpack"));
         }
-        if (completed != release.Files.Count) throw new InvalidDataException("The ZIP is missing approved files.");
+        if (completed != files.Count) throw new InvalidDataException("The ZIP is missing approved files.");
     }
 
     // Recovery files are temporary: remove them only after the new version is in place.

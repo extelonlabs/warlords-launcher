@@ -7,7 +7,7 @@ namespace Warlords.Launcher;
 
 public static class Profile
 {
-    public const string LauncherVersion = "0.5.15";
+    public const string LauncherVersion = "0.5.16";
     public const string DefaultChannelUrl = "https://raw.githubusercontent.com/extelonlabs/warlords-launcher/StratLords/channel.json";
     // Launcher self-update: a manifest signed by the owner's offline key. Only this
     // pinned public key is trusted; it never comes from the feed.
@@ -36,7 +36,12 @@ public static class Profile
     };
 }
 
-public sealed record ReleaseFile(string Path, long Size, string Sha256);
+public sealed record ReleaseFile(string Path, long Size, string Sha256)
+{
+    public int? Archive { get; init; }
+}
+
+public sealed record ReleaseArchive(string Package, long PackageSize, string PackageSha256);
 
 public sealed record ReleaseChannel
 {
@@ -53,6 +58,7 @@ public sealed record ReleaseChannel
     public string Package { get; init; } = "";
     public string PackageSha256 { get; init; } = "";
     public long PackageSize { get; init; }
+    public List<ReleaseArchive> Archives { get; init; } = [];
     public List<ReleaseFile> Files { get; init; } = [];
 }
 
