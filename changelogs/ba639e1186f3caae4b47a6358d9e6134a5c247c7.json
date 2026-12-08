@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 1,
+  "sourceCommit": "ba639e1186f3caae4b47a6358d9e6134a5c247c7",
+  "version": "1.1.73",
+  "entries": [
+    {
+      "version": "1.1.73",
+      "date": "2026-12-08",
+      "sections": [
+        {
+          "title": "Fixed",
+          "items": [
+            "You can now spawn in the Throne Hall.",
+            "Clan members no longer squeeze two to a seat on the benches."
+          ]
+        },
+        {
+          "title": "Adjusted",
+          "items": [
+            "The hall now seats up to 65 clan members, on the side benches, chairs and the upper floor too.",
+            "Nobody can hurt anybody in the Throne Hall, and it never closes.",
+            "The top bar now shows \"Season 1 Winner\" with the winning clan's name."
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.1.72",
+      "date": "2026-12-08",
+      "sections": [
+        {
+          "title": "New",
+          "items": [
+            "The Throne button now takes you to the Throne Hall, a Sturgian keep where you can walk around with your Warlords character.",
+            "The Sultans Guard leader sits on the throne and clan members sit on the hall benches, wearing their own looks and gear."
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.1.71",
+      "date": "2026-12-07",
+      "sections": [
+        {
+          "title": "Adjusted",
+          "items": [
+            "Once the campaign database update is active, capturing an AI village, castle, or town earns gear from its garrison preset. Each item type awards 20–25% of the starting garrison size, and the full treasury stays in the holding."
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.1.70",
+      "date": "2026-12-07",
+      "sections": [
+        {
+          "title": "New",
+          "items": [
+            "Once the campaign database update is active, capturing an AI village, castle, or town earns gear its defenders used. Each item type awards 20–25% of the starting garrison size.",
+            "Captured AI holdings keep all of their treasury gold for the new owner."
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.1.69",
+      "date": "2026-12-06",
+      "sections": [
+        {
+          "title": "New",
+          "items": [
+            "Stone Bridge Crossing comes with the regular mod update for battles at the marked river crossings. The bridge area includes gentler banks for getting out of the water."
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.1.68",
+      "date": "2026-12-06",
+      "sections": [
+        {
+          "title": "Fixed",
+          "items": [
+            "Free for All now shows ticket progress alongside the five-minute gold payouts and at map end.",
+            "Tickets are credited as playtime reports are processed. See your ticket balance and progress update on the website."
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.1.67",
+      "date": "2026-12-06",
+      "sections": [
+        {
+          "title": "New",
+          "items": [
+            "See how much progress you made toward recruitment tickets at the end of a round or match on supported servers. Tickets are credited at 00:00 UTC."
+          ]
+        },
+        {
+          "title": "Adjusted",
+          "items": [
+            "Your character in the StratLords lobby wears a Highland Ceremonial Crown if you lead your clan or an Austere Crown if you're a co-leader. Other players are bareheaded.",
+            "The Commander card shows your faction, and the roster shortcut is now called StratLords Clan.",
+            "The Throne button explains that it will display the StratLords season winner."
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.1.66",
+      "date": "2026-12-06",
+      "sections": [
+        {
+          "title": "New",
+          "items": [
+            "Your in-game reward feed shows how many recruitment tickets you gained when they're credited. Tickets gained while you're offline appear when you next join a supported server."
+          ]
+        }
+      ]
+    }
+  ]
+}
