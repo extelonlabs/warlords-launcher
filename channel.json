@@ -2,15 +2,15 @@
   "schemaVersion": 1,
   "branch": "StratLords",
   "sourceRepository": "MB-Warlords/The-Last-Concord",
-  "sourceCommit": "675bc4156f4779fe1e999d1541a5ef4b5286a211",
-  "version": "1.1.72",
+  "sourceCommit": "ba639e1186f3caae4b47a6358d9e6134a5c247c7",
+  "version": "1.1.73",
   "requiredGameVersion": "v1.5.7",
   "requiredArmoryVersion": "v1.0.0.17",
-  "buildId": "fd093a570df02a2baf308f5af8320223ac10db7fa63dad7a2b82bc0909d73f7f",
-  "createdUtc": "2026-12-08T01:51:27.653660+00:00",
-  "package": "https://github.com/extelonlabs/warlords-launcher/releases/download/client-675bc4156f47-0b8059839ea7/Warlords-StratLords-1.1.72-675bc41.zip",
-  "packageSha256": "0b8059839ea7d394d70a3d59f5410d5e80e1e83ca9ffbff4ca025cd0a917de61",
-  "packageSize": 1106067892,
+  "buildId": "305fcf5348cd2c3c295be69f5b7728c2b419444f8fd6c3f573062a03ca58bb33",
+  "createdUtc": "2026-12-08T02:21:33.254756+00:00",
+  "package": "https://github.com/extelonlabs/warlords-launcher/releases/download/client-ba639e1186f3-eb68f223f0f7/Warlords-StratLords-1.1.73-ba639e1.zip",
+  "packageSha256": "eb68f223f0f71fcf354a6a193aceeaaae5e288be4079f1770d796dcb1aefbfbe",
+  "packageSize": 1106069862,
   "files": [
     {
       "path": "AssetPackages/banner.tpac",
@@ -914,8 +914,8 @@
     },
     {
       "path": "ModuleData/stratlords-protocol.json",
-      "size": 106804,
-      "sha256": "361345c54567905161e4a4f4080f20e9fcb506eee4c51523fa06497be228930d"
+      "size": 107171,
+      "sha256": "2e3fb101779e19b6052264b5d63f552d5be215b1dc1e780ee03e711ff5a4713e"
     },
     {
       "path": "ModuleData/stratlords-river-crossings.json",
@@ -925,7 +925,7 @@
     {
       "path": "ModuleData/stratlords-servers.json",
       "size": 3798,
-      "sha256": "afed7135df5ce2f92814fadde5d0574a6f9757b7b2b1d32c9369d35160381c19"
+      "sha256": "e4d4df7a6f64f504957958a4b8b9d196fa3685878cddbbbc92d9ea465fbee866"
     },
     {
       "path": "ModuleData/stratlords-village-playlist.json",
@@ -979,8 +979,8 @@
     },
     {
       "path": "ModuleData/wl_strings.xml",
-      "size": 46890,
-      "sha256": "011ade7253e67b9794a584c21832865e2a742ba79037c3fad378e88fd32ecd95"
+      "size": 46889,
+      "sha256": "fcd38467684fc55972566cf3e9554ef81d1497323eae9df5a7657defdf535849"
     },
     {
       "path": "ModuleData/wl_weapon_descriptions.xml",
@@ -6114,8 +6114,8 @@
     },
     {
       "path": "SceneObj/strat_throne_hall/scene.xscene",
-      "size": 302503,
-      "sha256": "c9ee90e9220a50e28bc05fb04a93e22c8db03734044e6985e86e16df7de56435"
+      "size": 309036,
+      "sha256": "55676aca4b8bd970c24eefa4cea52420ba42f9a2645a4dad72cdac7e165f5eaa"
     },
     {
       "path": "SceneObj/strategus_war_council/atmosphere.xml",
@@ -6215,7 +6215,7 @@
     {
       "path": "SubModule.xml",
       "size": 7215,
-      "sha256": "a0706c2af0d0d1c04799c258a5bf26ec20aa29cc233867632a7c97ad1ea75559"
+      "sha256": "717a52c1e2f68a32b01a2fb4390d2ad09395c74250c60aaf7dca56c72f79d79b"
     },
     {
       "path": "bin/Win64_Shipping_Client/0Harmony.dll",
@@ -6234,23 +6234,23 @@
     },
     {
       "path": "bin/Win64_Shipping_Client/MBWarlords.LastConcord.GauntletUI.dll",
-      "size": 1430016,
-      "sha256": "92885f6b5a4328f9cb36392582203695bd369b3539a917426549a6e1ea2f65a8"
+      "size": 1430528,
+      "sha256": "6ddf427959833cd8fb20a97ab3b4f77b036378ef0f4989022684e391872b2b98"
     },
     {
       "path": "bin/Win64_Shipping_Client/MBWarlords.LastConcord.View.dll",
       "size": 33792,
-      "sha256": "d1092b966bba809fc41d4536da258756f7ffab815021204a45d866a6f2902504"
+      "sha256": "bda5199878bf9669a2e983c668d3280e5953a8592cef6603bec1e1de79e90cbc"
     },
     {
       "path": "bin/Win64_Shipping_Client/MBWarlords.LastConcord.dll",
-      "size": 2349568,
-      "sha256": "249664ba53ab4561320895c4e66381f0d9148db3f8bda49a55bbd630de5d8f01"
+      "size": 2351104,
+      "sha256": "2c87661bf777a25fe6e0958d208d22618f66a7a497dd81c205320a67880d67a1"
     },
     {
       "path": "bin/Win64_Shipping_Client/StrategusBattleBridge.GauntletUI.dll",
       "size": 627712,
-      "sha256": "77ba5aaf589c84622b8e452e07c61acbcf996d6195845590513bb23a32700b8a"
+      "sha256": "04cf620a992a8bfadabeb1be300a24fa106c68036ae0a4b412dcd8b51fdb5ff0"
     }
   ]
 }
