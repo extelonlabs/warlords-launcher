@@ -1,0 +1,142 @@
+{
+  "schemaVersion": 1,
+  "sourceCommit": "0f9355ae89ad799c77bcc1ea4a29361679cd1b10",
+  "version": "1.1.77",
+  "entries": [
+    {
+      "version": "1.1.77",
+      "date": "2026-12-10",
+      "sections": [
+        {
+          "title": "Fixed",
+          "items": [
+            "Fixed a server crash in big battles when players joined during the fight.",
+            "Made other large server messages smaller to prevent similar crashes."
+          ]
+        },
+        {
+          "title": "Adjusted",
+          "items": [
+            "Very long army names can show shortened in the battle status display."
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.1.76",
+      "date": "2026-12-09",
+      "sections": [
+        {
+          "title": "New",
+          "items": [
+            "Drinking clan members now hold a mug, and reading members hold a notebook."
+          ]
+        },
+        {
+          "title": "Adjusted",
+          "items": [
+            "The Throne Hall benches were moved so clan members sit on them properly."
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.1.75",
+      "date": "2026-12-09",
+      "sections": [
+        {
+          "title": "New",
+          "items": [
+            "Seated clan members now show their own player names."
+          ]
+        },
+        {
+          "title": "Fixed",
+          "items": [
+            "Clan members in the Throne Hall no longer float above the benches.",
+            "The Throne Hall now shows the winning clan's name and banner."
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.1.74",
+      "date": "2026-12-08",
+      "sections": [
+        {
+          "title": "New",
+          "items": [
+            "The Throne Hall walls now hang the winning clan's banner."
+          ]
+        },
+        {
+          "title": "Adjusted",
+          "items": [
+            "Clan members in the Throne Hall now sit properly on the benches.",
+            "Seated clan members now sit, drink or read, instead of all doing the same pose.",
+            "The Throne Hall title now says it is a work in progress."
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.1.73",
+      "date": "2026-12-08",
+      "sections": [
+        {
+          "title": "Fixed",
+          "items": [
+            "You can now spawn in the Throne Hall.",
+            "Clan members no longer squeeze two to a seat on the benches."
+          ]
+        },
+        {
+          "title": "Adjusted",
+          "items": [
+            "The hall now seats up to 65 clan members, on the side benches, chairs and the upper floor too.",
+            "Nobody can hurt anybody in the Throne Hall, and it never closes.",
+            "The top bar now shows \"Season 1 Winner\" with the winning clan's name."
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.1.72",
+      "date": "2026-12-08",
+      "sections": [
+        {
+          "title": "New",
+          "items": [
+            "The Throne button now takes you to the Throne Hall, a Sturgian keep where you can walk around with your Warlords character.",
+            "The Sultans Guard leader sits on the throne and clan members sit on the hall benches, wearing their own looks and gear."
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.1.71",
+      "date": "2026-12-07",
+      "sections": [
+        {
+          "title": "Adjusted",
+          "items": [
+            "Once the campaign database update is active, capturing an AI village, castle, or town earns gear from its garrison preset. Each item type awards 20–25% of the starting garrison size, and the full treasury stays in the holding."
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.1.70",
+      "date": "2026-12-07",
+      "sections": [
+        {
+          "title": "New",
+          "items": [
+            "Once the campaign database update is active, capturing an AI village, castle, or town earns gear its defenders used. Each item type awards 20–25% of the starting garrison size.",
+            "Captured AI holdings keep all of their treasury gold for the new owner."
+          ]
+        }
+      ]
+    }
+  ]
+}
