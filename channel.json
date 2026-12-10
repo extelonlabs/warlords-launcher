@@ -2,15 +2,15 @@
   "schemaVersion": 1,
   "branch": "StratLords",
   "sourceRepository": "MB-Warlords/The-Last-Concord",
-  "sourceCommit": "979e1304f6eb8ffde081c6e607007d6e07dfc0db",
-  "version": "1.1.78",
+  "sourceCommit": "af8a7a8d5ac46ba093aa74b940ba2a1efeb2e869",
+  "version": "1.1.79",
   "requiredGameVersion": "v1.5.7",
   "requiredArmoryVersion": "v1.0.0.17",
-  "buildId": "31039f29997cd925be3fc0b167e4c7154c16f68db20b1e8a150a6febb6a237d7",
-  "createdUtc": "2026-12-10T01:09:24.113332+00:00",
-  "package": "https://github.com/extelonlabs/warlords-launcher/releases/download/client-979e1304f6eb-52ba65e46dc9/Warlords-StratLords-1.1.78-979e130.zip",
-  "packageSha256": "52ba65e46dc92187a47eab20c21c99835e1e3c9c61dc4e6509969bebfa612183",
-  "packageSize": 1106071162,
+  "buildId": "34007d15fb77e1bdfe9155f70073da7445d53a2205ebd08ec33b286298dc8c9d",
+  "createdUtc": "2026-12-10T02:20:26.082318+00:00",
+  "package": "https://github.com/extelonlabs/warlords-launcher/releases/download/client-af8a7a8d5ac4-e2832935a0f0/Warlords-StratLords-1.1.79-af8a7a8.zip",
+  "packageSha256": "e2832935a0f06ec06f857269f6effa31c5e63c4e169daf438f345571e78b8166",
+  "packageSize": 1106071315,
   "files": [
     {
       "path": "AssetPackages/banner.tpac",
@@ -915,7 +915,7 @@
     {
       "path": "ModuleData/stratlords-protocol.json",
       "size": 107171,
-      "sha256": "6e598f0b29b05cd60372821b4fcce1796aeaeebdd306b22ca112588a5b83ee2c"
+      "sha256": "5fa2a9c7720980a9e3cdd09af062f9726ca32c12704bb2039025717f022430f2"
     },
     {
       "path": "ModuleData/stratlords-river-crossings.json",
@@ -925,7 +925,7 @@
     {
       "path": "ModuleData/stratlords-servers.json",
       "size": 3798,
-      "sha256": "7df8a6a38b83ffd9ac1a73ae77472a80750bec10e02f9d15c5373278b65ad6f1"
+      "sha256": "2806be0b370b43af984d976bf66f446fafa4ef7062e74bf16e2815fc07e5f526"
     },
     {
       "path": "ModuleData/stratlords-village-playlist.json",
@@ -6215,7 +6215,7 @@
     {
       "path": "SubModule.xml",
       "size": 7215,
-      "sha256": "1cbad19be70d633f24016582ce13797b7a2d210233fc1f9dd9856f83635fa155"
+      "sha256": "0a41fec5453ebcad6c6e81fbbc0f63e67fce05577d8d5531343726c72ec5e1c8"
     },
     {
       "path": "bin/Win64_Shipping_Client/0Harmony.dll",
@@ -6235,22 +6235,22 @@
     {
       "path": "bin/Win64_Shipping_Client/MBWarlords.LastConcord.GauntletUI.dll",
       "size": 1431552,
-      "sha256": "7dd81d64b330e449c71e6f45480f5567b5f142eb49e763e309c2366ca020ab75"
+      "sha256": "067be4b1ca37a39182fe05a311396f95a1fd6d7a50655425f2317c26993b3ee4"
     },
     {
       "path": "bin/Win64_Shipping_Client/MBWarlords.LastConcord.View.dll",
       "size": 33792,
-      "sha256": "8eb31711ca849f899a1ad224be5d3b4a2055c00c8349d1eb71f9922d3c9f7d6d"
+      "sha256": "e90315f4d152a7923f9f35497ba8e08e45c4c529b57e35b62ae11d41b9c214cd"
     },
     {
       "path": "bin/Win64_Shipping_Client/MBWarlords.LastConcord.dll",
-      "size": 2354688,
-      "sha256": "808e0787133867c6604e71cc62c5a5b27611f114f44c2fa4922baa3f235c3435"
+      "size": 2355200,
+      "sha256": "f9a79a2990d8ec85703c7105f0612fe14c18d1821dda2f6c87a413af245f1bca"
     },
     {
       "path": "bin/Win64_Shipping_Client/StrategusBattleBridge.GauntletUI.dll",
       "size": 628224,
-      "sha256": "8cf9af33ea38e45f0a23eea3612e7f7ad4a27724c393fef23d5f99e4abb9e259"
+      "sha256": "a363134ec4a1d856baa20c8e9027cee2596431e8b9ef9c8632ce97e3fc842569"
     }
   ]
 }
