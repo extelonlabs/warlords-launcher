@@ -18,7 +18,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "449475dca6bacae1dd027aa6d6345f1db5b46d7f85f0aa202db426a823a056ff",
+      "sha256": "d2af6f87902aef0a015e1ac2d9827d5978d7d8e44099a9a40a9b3ccff50b1d72",
       "size": 4554
     },
     {
@@ -123,7 +123,7 @@
     },
     {
       "path": "src/Warlords.Launcher/Warlords.Launcher.csproj",
-      "sha256": "5dd6e4072343eebd1ebeb488a6e8a294d6abe3c7de940ebf79b0518e9ffe984f",
+      "sha256": "07bb1bce14b1fa1e52c88a676d82a2cc1f03aeeffd3db766723d5a88b252b505",
       "size": 1870
     }
   ],

@@ -3,7 +3,7 @@
 Warlords.exe is a small Windows app. It installs the StratLords mod for
 Mount & Blade II: Bannerlord and keeps it up to date. That is all it does.
 
-> **Unresolved detection for 0.5.17.** [VirusTotal report](https://www.virustotal.com/gui/file/77e35d1d0e7b987a985b1f7295438869719949257e7faac85c2db88d8969789c)
+> **Unresolved detection for 0.5.17.** [VirusTotal report](https://www.virustotal.com/gui/file/5ffcba011c0991b3591487f7e98cadc47338797d19943591341aac6a5f990a31)
 > Microsoft flagged this file as `Trojan:Win32/Wacatac.B!ml`. Local Defender found no threats.
 > Keep your security protections enabled. If you receive a warning, stop and stay on 0.5.16.
 
@@ -14,11 +14,11 @@ Mount & Blade II: Bannerlord and keeps it up to date. That is all it does.
 
 ## Check your download
 
-- **Virus scan:** [VirusTotal scan of Warlords.exe 0.5.17](https://www.virustotal.com/gui/file/77e35d1d0e7b987a985b1f7295438869719949257e7faac85c2db88d8969789c).
+- **Virus scan:** [VirusTotal scan of Warlords.exe 0.5.17](https://www.virustotal.com/gui/file/5ffcba011c0991b3591487f7e98cadc47338797d19943591341aac6a5f990a31).
   VirusTotal checks a file with dozens of antivirus programs at once.
 - **Same file:** in PowerShell, run `Get-FileHash .\Warlords.exe`.
   For launcher 0.5.17 it must show
-  `77E35D1D0E7B987A985B1F7295438869719949257E7FAAC85C2DB88D8969789C`.
+  `5FFCBA011C0991B3591487F7E98CADC47338797D19943591341AAC6A5F990A31`.
   This is the file's fingerprint. It is the same one VirusTotal scanned, and the
   release page lists it in `SHA256SUMS.txt`.
 - **Open code:** every line of the app is in [src/Warlords.Launcher](src/Warlords.Launcher).

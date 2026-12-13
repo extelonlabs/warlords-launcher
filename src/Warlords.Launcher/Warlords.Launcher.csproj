@@ -28,7 +28,7 @@
     <Reference Include="System.IO.Compression" />
     <Reference Include="System.Net.Http" />
     <Reference Include="System.Security" />
-    <PackageReference Include="System.Text.Json" Version="10.0.14" />
+    <PackageReference Include="System.Text.Json" Version="10.0.16" />
   </ItemGroup>
   <!-- Keep one exe: self-update swaps exactly one file. Net48.cs loads these at run time. -->
   <Target Name="EmbedLibraries" AfterTargets="ResolveAssemblyReferences">
