@@ -42,7 +42,7 @@ public sealed class InstallService
     public static void ValidateRelease(ReleaseChannel release)
     {
         if (release is null) throw new ArgumentNullException(nameof(release));
-        if (release.SchemaVersion is not (1 or 2) || (release.Branch != Profile.Branch && release.Branch != Profile.PreviousBranch) || release.SourceRepository != Profile.Repository
+        if (release.SchemaVersion is not (1 or 2) || release.Branch is not (Profile.Branch or Profile.PreviousBranch or DevAccess.Branch) || release.SourceRepository != Profile.Repository
             || release.RequiredGameVersion != Profile.GameVersion || release.RequiredArmoryVersion != Profile.ArmoryVersion)
             throw new InvalidDataException("This update is not for your version of the game. Check for a newer launcher.");
         if (release.SourceCommit is null || !Commit.IsMatch(release.SourceCommit) || release.Version is null || !ModuleVersion.IsMatch(release.Version)
@@ -451,6 +451,7 @@ public sealed class InstallService
             return true;
         }
         // A timed-out request also throws a cancellation; only the player's Cancel stops the update.
+        catch (TesterCodeException) { throw; }
         catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
         {
             App.Log("Downloading only the changed files did not work, so the whole update is downloaded: " + ex.Message);
@@ -717,7 +718,7 @@ public sealed class InstallService
         {
             using HttpRequestMessage request = new(HttpMethod.Get, address);
             request.Headers.Range = new System.Net.Http.Headers.RangeHeaderValue(offset, offset + length - 1);
-            using HttpResponseMessage response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, token).ConfigureAwait(false);
+            using HttpResponseMessage response = await DevAccess.SendAsync(client, request, token).ConfigureAwait(false);
             if (response.StatusCode is HttpStatusCode.MovedPermanently or HttpStatusCode.Redirect or HttpStatusCode.RedirectMethod or HttpStatusCode.TemporaryRedirect or (HttpStatusCode)308)
             {
                 Uri next = response.Headers.Location is { } location ? new Uri(address, location) : throw new IOException("The download server returned an empty redirect.");
@@ -793,7 +794,8 @@ public sealed class InstallService
             progress.Report(new("Downloading Warlords", 0, 0, archive.PackageSize, "download"));
             for (int redirects = 0; redirects < 6; redirects++)
             {
-                using HttpResponseMessage response = await client.GetAsync(address, HttpCompletionOption.ResponseHeadersRead, downloadToken).ConfigureAwait(false);
+                using HttpRequestMessage request = new(HttpMethod.Get, address);
+                using HttpResponseMessage response = await DevAccess.SendAsync(client, request, downloadToken).ConfigureAwait(false);
                 if (response.StatusCode is HttpStatusCode.MovedPermanently or HttpStatusCode.Redirect or HttpStatusCode.RedirectMethod or HttpStatusCode.TemporaryRedirect or (HttpStatusCode)308)
                 {
                     Uri next = response.Headers.Location is { } location ? new Uri(address, location) : throw new IOException("The download server returned an empty redirect.");

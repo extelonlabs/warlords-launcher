@@ -30,6 +30,10 @@ public partial class MainWindow : Window
     private ChannelSource? _source;
     private GameInspection? _inspection;
     private string _channelLocation;
+    private readonly bool _channelOverride;
+    private string _savedCredential;
+    private bool IsDev => _channelLocation == DevAccess.Catalog;
+    private bool NeedsCode => IsDev && !_channelOverride && DevAccess.Code is null;
     private CancellationTokenSource? _operation;
     private bool _busy;
     private bool _closeAfterOperation;
@@ -100,7 +104,11 @@ public partial class MainWindow : Window
         var preferences = ReadPreferences();
         GameRootBox.Text = preferences.GameRoot ?? "";
         // Players always use the official feed, even when an old settings file names another one.
-        _channelLocation = channelOverride ?? Profile.DefaultChannelUrl;
+        _channelOverride = channelOverride is not null;
+        _savedCredential = preferences.DevCredential ?? "";
+        _channelLocation = channelOverride ?? (_savedCredential.Length == 0 ? Profile.DefaultChannelUrl : DevAccess.Catalog);
+        ChannelPanel.Visibility = _channelOverride ? Visibility.Collapsed : Visibility.Visible;
+        if (!_channelOverride && IsDev) DevAccess.Code = DevAccess.Restore(_savedCredential);
         _localChannelMode = channelOverride is not null && !channelOverride.StartsWith("https://", StringComparison.OrdinalIgnoreCase);
         ChoosePackButton.Visibility = _localChannelMode ? Visibility.Visible : Visibility.Collapsed;
         Loaded += async (_, _) => await RunAsync(InitializeAsync);
@@ -126,7 +134,7 @@ public partial class MainWindow : Window
 
     private async Task InitializeAsync(CancellationToken token)
     {
-        Append("Warlords " + Profile.LauncherVersion + ". Automatic updates: " + Profile.Branch + ".");
+        Append("Warlords " + Profile.LauncherVersion + ". Automatic updates: " + (_channelOverride ? "custom" : IsDev ? "DEV" : "Main") + ".");
 #if !WARLORDS_STORE
         if (!_localChannelMode) _ = CheckLauncherUpdateAsync();
 #endif
@@ -170,17 +178,29 @@ public partial class MainWindow : Window
         }
     }
 
-    private void SavePreferences()
+    private void SavePreferences(bool rememberChannel = false)
     {
+        var temporary = _preferencesPath + "." + Guid.NewGuid().ToString("N");
         try
         {
+            var credential = _savedCredential;
+            if (rememberChannel && !_channelOverride)
+                credential = IsDev ? DevAccess.Protect(DevAccess.Code ?? throw new TesterCodeException()) : "";
             Directory.CreateDirectory(App.DataDirectory);
-            File.WriteAllText(_preferencesPath,
-                JsonSerializer.Serialize(new LauncherPreferences(GameRootBox.Text.Trim()), Profile.Json));
+            File.WriteAllText(temporary, JsonSerializer.Serialize(
+                new LauncherPreferences(GameRootBox.Text.Trim(), DevCredential: credential), Profile.Json));
+            SafeFiles.MoveReplacing(temporary, _preferencesPath);
+            _savedCredential = credential;
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.Cryptography.CryptographicException)
         {
+            if (rememberChannel) throw new IOException("Could not save the selected channel. Check folder permissions and try again.", ex);
             Append("Folder preferences could not be saved: " + ex.Message);
+        }
+        finally
+        {
+            try { File.Delete(temporary); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
         }
     }
 
@@ -188,6 +208,7 @@ public partial class MainWindow : Window
     {
         CancelChangelogRequest();
         NewsCard.Visibility = Visibility.Collapsed;
+        ChangelogExpander.Visibility = Visibility.Collapsed;
         ChangelogText.Clear();
         ChangelogStatusText.Text = "Release notes will be available after the update check.";
         ChangelogRetryButton.Visibility = Visibility.Collapsed;
@@ -198,12 +219,12 @@ public partial class MainWindow : Window
         SetStatus("Checking for the latest Warlords update…", "Checking for updates");
         var loaded = await _channels.LoadAsync(location, token);
         _source = loaded;
-        _channelLocation = loaded.Location;
+        // Keep the selected feed entry point for every retry, including Main's v2 probe.
         var release = loaded.Release;
         ReleaseText.Text = $"Latest version: {release.Version}";
         Append($"Loaded module {release.Version}, source {release.SourceCommit.Substring(0, 12)}, {release.Files.Count} verified inventory entries.");
         SetStatus("Latest version found. Checking your installation…", "Checking your files");
-        _ = RefreshChangelogAsync();
+        if (!IsDev) _ = RefreshChangelogAsync();
         return loaded;
     }
 
@@ -242,6 +263,7 @@ public partial class MainWindow : Window
         SetStatus("Checking your installed files…", "Checking your files");
         if (await _installer.VerifyAsync(root, source.Release, Reporter(), token, fullCheck: false))
         {
+            RememberSelection();
             _releaseReady = true;
             Progress.Value = 100;
             SetStatus($"Warlords {source.Release.Version} is up to date.");
@@ -268,6 +290,7 @@ public partial class MainWindow : Window
             if (SafeFiles.ReadXml(Path.Combine(modules, id, "SubModule.xml")).Root?.Element("Version")?.Attribute("value")?.Value != Profile.GameVersion)
                 throw new InvalidOperationException("This build requires Bannerlord " + Profile.GameVersion + ". Select the matching Steam installation.");
         var result = await _installer.InstallAsync(root, source, Reporter(), token, repair);
+        RememberSelection();
         EndSteps(true);
         if (result.BackupPath is not null) Append("Windows could not remove temporary old-version files at " + result.BackupPath + ". Cleanup will be retried at the next update.");
         await InspectGameAsync(token);
@@ -544,6 +567,12 @@ public partial class MainWindow : Window
         {
             _releaseReady = false;
             _hadError = true;
+            if (ex is TesterCodeException && !_channelOverride)
+            {
+                DevAccess.Code = null;
+                TesterPanel.Visibility = Visibility.Visible;
+                _source = null;
+            }
             EndSteps(false, reason: ex is System.Net.Http.HttpRequestException ? "could not reach the server" : ex.Message);
             if (_source is null) ReleaseText.Text = "Latest version unavailable.";
             OperationText.Foreground = new SolidColorBrush(Color.FromRgb(255, 181, 166));
@@ -561,6 +590,7 @@ public partial class MainWindow : Window
             Progress.IsIndeterminate = false;
             if (_source is null && ChangelogExpander.IsExpanded) ShowChangelogNeedsBuild();
             UpdateButtons();
+            if (TesterPanel.IsVisible) TesterCodeBox.Focus();
             if (_closeAfterOperation) Close();
         }
     }
@@ -583,6 +613,9 @@ public partial class MainWindow : Window
         var inspection = _inspection;
         var hasGame = inspection?.GameFound == true;
         var hasRelease = _source is not null;
+        ChannelText.Text = NeedsCode ? "DEV · Code required" : IsDev ? "DEV · Test servers" : "Main · Live servers";
+        SwitchChannelButton.Content = IsDev ? "Switch to _Main" : "Switch to _DEV";
+        SwitchChannelButton.IsEnabled = TesterPanel.IsEnabled = !_busy;
         InstallButton.IsEnabled = !_busy && hasRelease && inspection?.CanInstall == true;
         VerifyButton.IsEnabled = !_busy && hasGame && hasRelease;
         PrimaryButton.IsEnabled = !_busy;
@@ -609,7 +642,7 @@ public partial class MainWindow : Window
             : "Not installed yet. The launcher will keep it updated after setup.";
 
         var next = NextAction();
-        PrimaryButton.Content = _busy ? "Working…" : next switch
+        PrimaryButton.Content = _busy ? "Working…" : NeedsCode ? "Enter tester _code" : next switch
         {
             PrimaryAction.ChooseFolder => "Choose game _folder",
             PrimaryAction.GetArmory => "Get _Armory",
@@ -668,8 +701,9 @@ public partial class MainWindow : Window
         }
         else if (_hadError)
         {
-            StatusTitleText.Text = "Something went wrong";
-            StatusHintText.Text = next == PrimaryAction.ChooseFolder
+            StatusTitleText.Text = NeedsCode ? "Tester code required" : "Something went wrong";
+            StatusHintText.Text = NeedsCode ? "Ask the host for the current code. Your installed files are unchanged."
+                : next == PrimaryAction.ChooseFolder
                 ? "Choose your Bannerlord folder to continue. Open logs in Settings & help has the details."
                 : "Follow the message below, then try again. Open logs in Settings & help has the details.";
         }
@@ -713,7 +747,7 @@ public partial class MainWindow : Window
         else if (_releaseReady && inspection.CanPlay)
         {
             StatusTitleText.Text = "Ready to play";
-            StatusHintText.Text = "Press Play. Steam will open the game.";
+            StatusHintText.Text = IsDev ? "Steam will open Bannerlord. Join the DEV Warlords lobby to sign in." : "Press Play. Steam will open the game.";
         }
         else if (!_managedInstallation && inspection.InstalledVersion is not null)
         {
@@ -745,6 +779,11 @@ public partial class MainWindow : Window
     private async void Primary_Click(object sender, RoutedEventArgs e)
     {
         if (_busy) return;
+        if (NeedsCode)
+        {
+            ShowTesterCode();
+            return;
+        }
         switch (NextAction())
         {
             case PrimaryAction.ChooseFolder: await ChooseGameFolderAsync(); break;
@@ -827,7 +866,7 @@ public partial class MainWindow : Window
 
     private async Task RefreshChangelogAsync()
     {
-        if (_windowClosed) return;
+        if (_windowClosed || IsDev) return;
         var source = _source;
         if (source is null)
         {
@@ -885,6 +924,64 @@ public partial class MainWindow : Window
         }
     }
 
+    private void RememberSelection()
+    {
+        if (_channelOverride) return;
+        if (IsDev ? _savedCredential.Length == 0 || DevAccess.Restore(_savedCredential) != DevAccess.Code
+                  : _savedCredential.Length != 0)
+            SavePreferences(rememberChannel: true);
+    }
+
+    private void ShowTesterCode()
+    {
+        TesterPanel.Visibility = Visibility.Visible;
+        TesterCodeBox.Focus();
+        TesterPanel.BringIntoView();
+    }
+
+    private async void DismissCode_Click(object sender, RoutedEventArgs e)
+    {
+        TesterCodeBox.Clear();
+        TesterPanel.Visibility = Visibility.Collapsed;
+        if (NeedsCode && _savedCredential.Length == 0) await SelectChannelAsync(null);
+    }
+
+    private async void SwitchChannel_Click(object sender, RoutedEventArgs e)
+    {
+        if (_busy || _channelOverride) return;
+        if (!IsDev)
+        {
+            ShowTesterCode();
+            return;
+        }
+        await SelectChannelAsync(null);
+    }
+
+    private async void TesterCode_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Enter) return;
+        e.Handled = true;
+        await SelectChannelAsync(TesterCodeBox.Password.Trim());
+    }
+
+    private async void UseCode_Click(object sender, RoutedEventArgs e) =>
+        await SelectChannelAsync(TesterCodeBox.Password.Trim());
+
+    private Task SelectChannelAsync(string? code) => RunAsync(async token =>
+    {
+        if (_channelOverride) return;
+        TesterCodeBox.Clear();
+        TesterPanel.Visibility = Visibility.Collapsed;
+        CancelChangelogRequest();
+        NewsCard.Visibility = ChangelogExpander.Visibility = Visibility.Collapsed;
+        ChangelogText.Clear();
+        _releaseReady = false;
+        _source = null;
+        DevAccess.Code = code;
+        _channelLocation = code is null ? Profile.DefaultChannelUrl : DevAccess.Catalog;
+        await RefreshAndSynchronizeAsync(token);
+    });
+
     private async void Detect_Click(object sender, RoutedEventArgs e) => await RunAsync(async token =>
     {
         GameRootBox.Text = await Task.Run(_game.Discover, token) ?? "";
@@ -921,7 +1018,7 @@ public partial class MainWindow : Window
     private async Task CheckSetupQuietlyAsync()
     {
         var before = _inspection;
-        if (_busy || _setupChecking || _windowClosed || GameRootBox.IsKeyboardFocusWithin
+        if (_busy || _setupChecking || _windowClosed || TesterPanel.IsVisible || GameRootBox.IsKeyboardFocusWithin
             || string.IsNullOrWhiteSpace(_channelLocation) || before is { GameReady: true, ArmoryReady: true }) return;
         var root = GameRootBox.Text.Trim();
         _setupChecking = true;
@@ -988,6 +1085,7 @@ public partial class MainWindow : Window
         var valid = await _installer.VerifyAsync(GameRootBox.Text.Trim(), source.Release, Reporter(), token, true);
         await InspectGameAsync(token);
         _releaseReady = valid && _inspection?.CanPlay == true && _managedInstallation;
+        if (_releaseReady) RememberSelection();
         _showVerifyResult = true;
         SetStatus(_releaseReady ? "Your Warlords files are up to date."
             : valid && _inspection?.CanPlay != true ? "The Warlords files passed verification. Finish the setup steps before playing."

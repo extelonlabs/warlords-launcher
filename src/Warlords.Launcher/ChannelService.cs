@@ -76,6 +76,12 @@ public sealed class ChannelService
         if (incremental && release.SchemaVersion != 2)
             throw new InvalidDataException("The incremental update channel has the wrong schema.");
         InstallService.ValidateRelease(release);
+        if (location == DevAccess.Catalog)
+            DevAccess.ValidateCatalog(release);
+        else if (release.Branch == DevAccess.Branch
+            || (location == Profile.DefaultChannelUrl || incremental)
+                && Version.TryParse(release.Version, out var version) && version.Build >= 10000)
+            throw new InvalidDataException("The update does not belong to the selected channel.");
         if (release.SchemaVersion == 1 && Uri.TryCreate(location, UriKind.Absolute, out var sourceUri) && sourceUri.Scheme == Uri.UriSchemeHttps)
         {
             if (!Uri.TryCreate(release.Package, UriKind.Absolute, out var packageUri))
@@ -92,7 +98,10 @@ public sealed class ChannelService
         var requestUri = new UriBuilder(uri);
         requestUri.Query = (string.IsNullOrEmpty(uri.Query) ? "" : uri.Query.Substring(1) + "&")
             + "warlords=" + Guid.NewGuid().ToString("N");
-        using var response = await GetHttpsAsync(requestUri.Uri, cancellationToken);
+        using var request = new HttpRequestMessage(HttpMethod.Get, requestUri.Uri);
+        using var response = uri.AbsoluteUri == DevAccess.Catalog
+            ? await DevAccess.SendAsync(Http, request, cancellationToken)
+            : await GetHttpsAsync(requestUri.Uri, cancellationToken);
         if (allowMissing && response.StatusCode == HttpStatusCode.NotFound) return null;
         response.EnsureSuccessStatusCode();
         RequireHttps(response.RequestMessage!.RequestUri!);

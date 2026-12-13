@@ -18,8 +18,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "036c64d531312941aa7d25462fc2a5260b228edb3c9f9a14e3f1a549d68c760c",
-      "size": 3714
+      "sha256": "449475dca6bacae1dd027aa6d6345f1db5b46d7f85f0aa202db426a823a056ff",
+      "size": 4554
     },
     {
       "path": "SECURITY.md",
@@ -78,8 +78,13 @@
     },
     {
       "path": "src/Warlords.Launcher/ChannelService.cs",
-      "sha256": "07a77e9b3867f138042ac17425bae079f782c3ce374162adc9b22582800ac7a1",
-      "size": 11739
+      "sha256": "a9321e936a9b8e38a5e1d6005362ecad921ddc54cef1b64ce4a1c73122f2c811",
+      "size": 12357
+    },
+    {
+      "path": "src/Warlords.Launcher/DevAccess.cs",
+      "sha256": "df2d7cbbb3cc653fd160305dfdbe5a27fb0b6cf200119ab25ae527cf9ccf5f36",
+      "size": 3176
     },
     {
       "path": "src/Warlords.Launcher/GameService.cs",
@@ -88,23 +93,23 @@
     },
     {
       "path": "src/Warlords.Launcher/InstallService.cs",
-      "sha256": "bc2ee5fd143191cb06477dbd57fa317e1f6af06b7bcf1b1ecf25d5271ce23ee8",
-      "size": 63621
+      "sha256": "3f89e78d8a8ae459b87d9bb5437f8b9f54ded2106cdbff3c6f829dcb51a295bf",
+      "size": 63694
     },
     {
       "path": "src/Warlords.Launcher/MainWindow.xaml",
-      "sha256": "11a77f5e9719e544a68c4b9862ab1a92edffbd22766433b7e1eac991b1a6226e",
-      "size": 31618
+      "sha256": "f808aea1889e40a8e614aaf21601e41033e29d791fe631569d514d3a0f51bea9",
+      "size": 33813
     },
     {
       "path": "src/Warlords.Launcher/MainWindow.xaml.cs",
-      "sha256": "4dcf54e2b4d72bcc4ecfc21db5e1bea78d764ab970778e6ed61f9c99d62289b4",
-      "size": 58248
+      "sha256": "b7f58bc0daa78cd0073e92b03b8a3c560b6aadc46af58f121978d6e274e28445",
+      "size": 62805
     },
     {
       "path": "src/Warlords.Launcher/Models.cs",
-      "sha256": "29df15b74cfef9c051310d0f4f8e55269403e225761ac91e182d877dc84d074d",
-      "size": 5723
+      "sha256": "d417e1e876d9e8466082cdbc96e3ad2a5c7a190d07c003fbfdeecc8e65a7ced9",
+      "size": 5721
     },
     {
       "path": "src/Warlords.Launcher/Net48.cs",
@@ -118,11 +123,11 @@
     },
     {
       "path": "src/Warlords.Launcher/Warlords.Launcher.csproj",
-      "sha256": "290e93a2566ad567a1da177ba7b38bfd959d600338ce480552e39cddd7fdb63a",
-      "size": 1826
+      "sha256": "5dd6e4072343eebd1ebeb488a6e8a294d6abe3c7de940ebf79b0518e9ffe984f",
+      "size": 1870
     }
   ],
-  "launcherVersion": "0.5.16",
+  "launcherVersion": "0.5.17",
   "license": "MIT",
   "schemaVersion": 1,
   "scope": "launcher-app-with-named-branding-assets"

@@ -7,7 +7,7 @@ namespace Warlords.Launcher;
 
 public static class Profile
 {
-    public const string LauncherVersion = "0.5.16";
+    public const string LauncherVersion = "0.5.17";
     public const string DefaultChannelUrl = "https://raw.githubusercontent.com/extelonlabs/warlords-launcher/StratLords/channel.json";
     // Launcher self-update: a manifest signed by the owner's offline key. Only this
     // pinned public key is trusted; it never comes from the feed.
@@ -99,5 +99,5 @@ public sealed record GameInspection(string GameRoot, string? InstalledVersion, b
     public IReadOnlyList<string> WarlordsMessages { get; init; } = [];
 }
 public sealed record InstallResult(string ModulePath, string? BackupPath);
-// Channel is ignored. It stays because older settings files have it and unknown fields are refused.
-public sealed record LauncherPreferences(string GameRoot = "", string Channel = "");
+// Legacy Channel is ignored. No setting can supply a download address.
+public sealed record LauncherPreferences(string GameRoot = "", string Channel = "", string DevCredential = "");

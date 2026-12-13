@@ -3,20 +3,22 @@
 Warlords.exe is a small Windows app. It installs the StratLords mod for
 Mount & Blade II: Bannerlord and keeps it up to date. That is all it does.
 
+> **Unresolved detection for 0.5.17.** [VirusTotal report](https://www.virustotal.com/gui/file/77e35d1d0e7b987a985b1f7295438869719949257e7faac85c2db88d8969789c)
+> Microsoft flagged this file as `Trojan:Win32/Wacatac.B!ml`. Local Defender found no threats.
+> Keep your security protections enabled. If you receive a warning, stop and stay on 0.5.16.
+
 **[Download Warlords.exe](https://github.com/extelonlabs/warlords-launcher/releases/latest/download/Warlords.exe)**
 (free, open source, MIT license)
 
 ![The Warlords launcher window](docs/launcher.png)
 
-## Is it safe?
+## Check your download
 
-Yes. You do not have to trust us. You can check it yourself:
-
-- **Virus scan:** [VirusTotal scan of Warlords.exe 0.5.16](https://www.virustotal.com/gui/file/fb19b8916be8e86582aaaa8bd0c0f0cb0f9d9d72d0b68a4381db12e53e4c7055).
+- **Virus scan:** [VirusTotal scan of Warlords.exe 0.5.17](https://www.virustotal.com/gui/file/77e35d1d0e7b987a985b1f7295438869719949257e7faac85c2db88d8969789c).
   VirusTotal checks a file with dozens of antivirus programs at once.
 - **Same file:** in PowerShell, run `Get-FileHash .\Warlords.exe`.
-  For launcher 0.5.16 it must show
-  `FB19B8916BE8E86582AAAA8BD0C0F0CB0F9D9D72D0B68A4381DB12E53E4C7055`.
+  For launcher 0.5.17 it must show
+  `77E35D1D0E7B987A985B1F7295438869719949257E7FAAC85C2DB88D8969789C`.
   This is the file's fingerprint. It is the same one VirusTotal scanned, and the
   release page lists it in `SHA256SUMS.txt`.
 - **Open code:** every line of the app is in [src/Warlords.Launcher](src/Warlords.Launcher).
@@ -28,11 +30,11 @@ Yes. You do not have to trust us. You can check it yourself:
 - read your Steam login or passwords
 - skip Steam or TaleWorlds sign-in, or server rules
 - ask for admin rights
-- upload your files or data anywhere
+- upload your game files or logs
 
 What it does:
 
-- downloads only, over HTTPS, from GitHub
+- downloads over HTTPS from GitHub and, for testers, the private StratLords DEV service
 - writes only the StratLords mod (plus temporary recovery files) in your
   Bannerlord folder, and its own settings in `%LOCALAPPDATA%\WarlordsLauncherV2`
 - reads the Windows registry only to find where Steam is installed and to check
@@ -41,9 +43,9 @@ What it does:
 
 ### Windows says "Windows protected your PC"
 
-The app is not code-signed yet. (Code signing is a paid certificate that tells
-Windows who made a file.) So Windows may warn you the first time. Click
-**More info**, then **Run anyway**.
+The app does not yet have a Windows publisher signature. Updates through the
+launcher use a signed update manifest. If Windows reports a threat or the
+fingerprint differs, stop and report the download to the team.
 
 ## How it works
 
@@ -66,6 +68,14 @@ After that, it checks for updates each time you open it and again before you
 play. The newest notes show on the main screen, and **Read all** opens the full
 list. **Settings & help** has **Verify files**, **Reinstall / repair** and
 **Open logs**.
+
+**Main** is the default. To try an unreleased build, close Bannerlord, choose
+**Switch to DEV** and enter your tester code. It goes only to the DEV service.
+Windows protects the saved code for your user account. If the code changes,
+enter the new one to keep updating. **Switch to Main** restores the public
+build and forgets the code. Both channels share one mod folder and keep your
+player options. The code unlocks downloads. Normal Steam and server sign-in
+still apply.
 
 ## Build it yourself
 
