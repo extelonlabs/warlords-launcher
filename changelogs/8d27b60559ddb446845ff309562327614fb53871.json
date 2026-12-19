@@ -1,0 +1,212 @@
+{
+  "schemaVersion": 1,
+  "sourceCommit": "8d27b60559ddb446845ff309562327614fb53871",
+  "version": "1.1.131",
+  "entries": [
+    {
+      "version": "1.1.131",
+      "date": "2026-12-19",
+      "sections": [
+        {
+          "title": "Fixed",
+          "items": [
+            "Warlords and StratLords servers keep trying to reappear in the server browser after a lobby outage while matches continue."
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.1.130",
+      "date": "2026-12-19",
+      "sections": [
+        {
+          "title": "New",
+          "items": [
+            "Players defending an AI-held town or castle can now pick throwable 12 m ladders from the Kit tab. The defending team shares 40 ladders per siege."
+          ]
+        },
+        {
+          "title": "Fixed",
+          "items": [
+            "Keep Warlords and StratLords matches running if the TaleWorlds lobby loses contact with the server. Players already connected can keep playing while the server tries to reappear in the list.",
+            "Restart the five-minute no-show countdown when a campaign battle returns to the server list."
+          ]
+        },
+        {
+          "title": "Adjusted",
+          "items": [
+            "Your chosen StratLords clan banner now appears above your head, on your heraldic armour, shields and carried banner, and beside your name in battle.",
+            "Both uploaded and in-game designs work, even when you fight for another clan.",
+            "Moved sections of Galend’s walls and added ramps and stairs."
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.1.127",
+      "date": "2026-12-18",
+      "sections": [
+        {
+          "title": "New",
+          "items": [
+            "Armour tooltips show the Vigor needed for full speed. When you change armour, a warning tells you how much slower your Main Hero will move on foot if you fall short."
+          ]
+        },
+        {
+          "title": "Fixed",
+          "items": [
+            "Fixed a case where a campaign battle could fail to resume after a server crash."
+          ]
+        },
+        {
+          "title": "Adjusted",
+          "items": [
+            "You can wear armour above your Main Hero’s Vigor. Each missing point reduces your top speed on foot by 10%. Only the highest requirement counts, so a hero with 3 Vigor wearing two Vigor 6 pieces loses 30% speed in total."
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.1.124",
+      "date": "2026-12-17",
+      "sections": [
+        {
+          "title": "New",
+          "items": [
+            "Campaign battles now end with Battle Stories. Watch the outcome and see the top players in their battle gear, or press Tab to jump to the leaderboard.",
+            "The scoreboard shows 22 players per side before scrolling, with nobility badges, clan banners or personal sigils. Spectators appear below both teams."
+          ]
+        },
+        {
+          "title": "Adjusted",
+          "items": [
+            "Allied and enemy troops block and counter more often. Ranged troops track moving targets more accurately.",
+            "Two players can share a home spawn in field battles and sieges when there is room. NPC reinforcements spend less time checking crowded spawn points in field and village battles."
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.1.119",
+      "date": "2026-12-17",
+      "sections": [
+        {
+          "title": "New",
+          "items": [
+            "A heavily armored Lord joins the first wave of village defenders with 250 HP, 300 melee skills, a long sword and a shield. Once defeated, he stays down."
+          ]
+        },
+        {
+          "title": "Fixed",
+          "items": [
+            "Players and AI can use a shield with the Vlandian sickle. The sickle still only swings."
+          ]
+        },
+        {
+          "title": "Adjusted",
+          "items": [
+            "Village defenders, including archers, now have 150 melee skill instead of 50. Their ranged skills are unchanged."
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.1.115",
+      "date": "2026-12-16",
+      "sections": [
+        {
+          "title": "New",
+          "items": [
+            "A pink crown marks your StratLords Main Hero. Your first hero is chosen at random. Right-click a portrait in Characters to switch immediately, then once every 24 hours.",
+            "Your active character supplies your appearance. Your Main Hero supplies skills and combat perks when you join or reconnect. Your army supplies your gear. Retraining your Main Hero costs 1,000 Warlords gold and preserves free retrains for your other characters.",
+            "Approved rosters show clan banners and chosen co-commanders, with up to 32 names per side on each page."
+          ]
+        },
+        {
+          "title": "Fixed",
+          "items": [
+            "If the battlefield is crowded, you keep your confirmed kit and spend no life while waiting for space. Players arriving together get separate spawn positions.",
+            "Use .retreatnow in All chat to request a campaign retreat. If an army runs out of troops before the countdown ends, that decides the battle first.",
+            "Fixed spawns outside Jawwali and slow movement after spawning. A failed HUD update no longer interrupts battle accounting. Banner bonuses appear only when enabled.",
+            "Outdated clients now show an update prompt."
+          ]
+        },
+        {
+          "title": "Adjusted",
+          "items": [
+            "Bows and crossbows take two campaign slots. Bow skill affects accuracy, draw speed and reload speed. You can edit older kits that no longer fit.",
+            "Village defenses scale with attendance up to 50 defenders. Waiting players get priority over villagers.",
+            "Recruitment progress pauses below five active players on the same server and resumes when enough players return.",
+            "Several siege maps have new middle objectives. Balgard's final flag and defenders moved to the east courtyard."
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.1.91",
+      "date": "2026-12-13",
+      "sections": [
+        {
+          "title": "New",
+          "items": [
+            "Open Changelog beside Throne to read recent updates. Select Refresh to check for new notes.",
+            "In StratLords Battles and Sieges, only StratLords admins can privately check who is using a secret battle name. Warlords admins can still moderate players under their battle names."
+          ]
+        },
+        {
+          "title": "Fixed",
+          "items": [
+            "Only captains can carry and sound the horn in Warlords Battle and Siege.",
+            "Players already in a campaign battle can see the character names of later arrivals. Secret battle names stay private.",
+            "The server browser keeps your selection when the list refreshes. If the server disappears, you can choose again.",
+            "Returning from battle checks for the correct Warlords Lobby and gives delayed connections time to finish.",
+            "Fixed a client error when a projectile impact arrived without a matching local shot.",
+            "Village defenders can select a Leather Cap in new battles created with the updated village equipment."
+          ]
+        },
+        {
+          "title": "Adjusted",
+          "items": [
+            "The clan list shows twelve members per page. With the updated clan service, it highlights your row and shows offices alongside ranks, including Co-Leader."
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.1.85",
+      "date": "2026-12-13",
+      "sections": [
+        {
+          "title": "New",
+          "items": [
+            "In battles for unowned villages, defenders can draw from 15 types of shared equipment. Basic gear remains available when stocks run out. Capturing a village gives the winning company a share of the garrison's starting equipment.",
+            "With campaign rewards enabled, beating bandits or caravans by capturing their base or exhausting their troops awards 20–25% of each type of starting gear, rounded down. Capturing a bandit flag also earns half their gold and 0.5 honour."
+          ]
+        },
+        {
+          "title": "Fixed",
+          "items": [
+            "The commander overview and spawn prompt now follow the full ten-second reinforcement wave in field battles. Siege timings are unchanged.",
+            "Joining or rejoining a campaign battle loads your selected character before spawning. If your selection changes during login, the server checks again and reports an error if it cannot load the character.",
+            "Changes to your other characters stay pending while you fight. Leaving a battle stops queued spawn confirmations and cart requests.",
+            "Interrupted battles pause for review if the server cannot verify the latest troop losses."
+          ]
+        },
+        {
+          "title": "Adjusted",
+          "items": [
+            "The battle HUD combines changes to tickets and fighters on both sides into smaller updates. Reinforcements and deaths can appear before the next one-second refresh.",
+            "Half of the village infantry, rounded up, now carry militia gear. Archers keep their usual equipment.",
+            "When attackers attend and defenders never arrive, the five-minute countdown can award the attackers a win. The old 45-minute automatic award has been removed."
+          ]
+        },
+        {
+          "title": "Disabled",
+          "items": [
+            "Separate Strategus battle payments are paused."
+          ]
+        }
+      ]
+    }
+  ]
+}
