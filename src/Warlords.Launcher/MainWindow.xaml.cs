@@ -91,6 +91,7 @@ public partial class MainWindow : Window
     public MainWindow(string? channelOverride)
     {
         InitializeComponent();
+        GameRootBox.TextChanged += (_, _) => StopDiagnosis();
         _downloadTimer.Tick += (_, _) => RefreshDownloadWait();
         _setupTimer.Tick += async (_, _) => await CheckSetupQuietlyAsync();
         LauncherVersionText.Text = "Launcher " + Profile.LauncherVersion;
@@ -122,6 +123,7 @@ public partial class MainWindow : Window
         Closed += (_, _) =>
         {
             _windowClosed = true;
+            StopDiagnosis();
             _setupTimer.Stop();
             ResetDownloadDetail();
             CancelChangelogRequest();
@@ -557,6 +559,7 @@ public partial class MainWindow : Window
     private async Task RunAsync(Func<CancellationToken, Task> action)
     {
         if (_busy) return;
+        StopDiagnosis();
         _busy = true;
         _hadError = false;
         _wasCancelled = false;
@@ -639,6 +642,7 @@ public partial class MainWindow : Window
         SwitchChannelButton.Content = IsDev ? "Switch to _Main" : "Switch to _DEV";
         SwitchChannelButton.IsEnabled = TesterPanel.IsEnabled = !_busy;
         InstallButton.IsEnabled = !_busy && hasRelease && inspection?.CanInstall == true;
+        DiagnoseButton.IsEnabled = !_busy && hasGame;
         VerifyButton.IsEnabled = !_busy && hasGame && hasRelease;
         PrimaryButton.IsEnabled = !_busy;
         CancelButton.IsEnabled = _busy && _operation?.IsCancellationRequested != true;
@@ -1147,9 +1151,15 @@ public partial class MainWindow : Window
     {
         if (!await RefreshAndSynchronizeAsync(_channelLocation, token) || _source is null) return;
         var root = GameRootBox.Text.Trim();
-        var valid = await _installer.VerifyAndRunAsync(root, _source.Release, Reporter(), token, () => _game.PlayUnderLock(root));
+        DateTime started = default;
+        var valid = await _installer.VerifyAndRunAsync(root, _source.Release, Reporter(), token, () =>
+        {
+            started = DateTime.UtcNow;
+            _game.PlayUnderLock(root);
+        });
         _releaseReady = valid;
         _steamOpened = valid;
+        if (valid) StartDiagnosis(started, automatic: true);
         SetStatus(valid
             ? (WineSteam.Active ? "Launch requested. " : "Steam opened. ")
                 + $"In Bannerlord's launcher, enable Native, Multiplayer, Armory and Warlords {_source.Release.Version}, then Play."
@@ -1187,6 +1197,7 @@ public partial class MainWindow : Window
         SettingsExpander.UpdateLayout();
         GameLogsButton.Focus();
         GameStartHelp.BringIntoView();
+        if (DiagnoseButton.IsEnabled) Diagnose_Click(sender, e);
     }
 
     private void OpenGameLogs_Click(object sender, RoutedEventArgs e)

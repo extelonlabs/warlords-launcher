@@ -10,11 +10,11 @@ Mount & Blade II: Bannerlord and keeps it up to date. That is all it does.
 
 ## Check your download
 
-- **Virus scan:** [VirusTotal scan of Warlords.exe 0.5.20](https://www.virustotal.com/gui/file/7bdd6bea7b8d9b56e3f4877b1858419893e43c15bea415ff41bf21239540502d).
+- **Virus scan:** [VirusTotal scan of Warlords.exe 0.5.21](https://www.virustotal.com/gui/file/d561b50122597b2ec9b9a92080c9208cb4cf15f9e577d48088aac68f153105b1).
   VirusTotal checks a file with dozens of antivirus programs at once.
 - **Same file:** in PowerShell, run `Get-FileHash .\Warlords.exe`.
-  For launcher 0.5.20 it must show
-  `7BDD6BEA7B8D9B56E3F4877B1858419893E43C15BEA415FF41BF21239540502D`.
+  For launcher 0.5.21 it must show
+  `D561B50122597B2EC9B9A92080C9208CB4CF15F9E577D48088AAC68F153105B1`.
   This is the file's fingerprint. It is the same one VirusTotal scanned, and the
   release page lists it in `SHA256SUMS.txt`.
 - **Open code:** every line of the app is in [src/Warlords.Launcher](src/Warlords.Launcher).
@@ -75,7 +75,10 @@ Bannerlord from Linux Steam and choose Multiplayer.
 After setup, it checks for updates each time you open it and again before you
 play. The newest notes show on the main screen, and **Read all** opens the full
 list. **Settings & help** has **Verify files**, **Reinstall / repair** and
-**Open logs**.
+**Open logs**. Leave Warlords open after Play to check startup for up to three minutes.
+Choose **Diagnose startup problems** for a recent failure. It reads recent Bannerlord
+and Windows security events locally and compares mod DLLs with the selected build.
+Only **Copy report** puts a summary on your clipboard. Nothing is uploaded.
 
 **Main** is the default. To try an unreleased build, close Bannerlord, choose
 **Switch to DEV** and enter your tester code. It goes only to the DEV service.

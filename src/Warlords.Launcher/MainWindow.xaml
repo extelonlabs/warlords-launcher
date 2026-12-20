@@ -158,6 +158,20 @@
               </Border>
             </StackPanel>
           </Grid>
+          <Border x:Name="DiagnosisPanel" Visibility="Collapsed" Margin="0,14,0,0" Padding="16,12,16,6"
+                  BorderBrush="{StaticResource Accent}" BorderThickness="2,0,0,0">
+            <StackPanel>
+              <TextBlock x:Name="DiagnosisTitle" Style="{StaticResource SectionLabel}" AutomationProperties.LiveSetting="Polite" TextWrapping="Wrap"/>
+              <TextBlock x:Name="DiagnosisBody" TextWrapping="Wrap" Margin="0,6,0,10"/>
+              <WrapPanel>
+                <Button x:Name="SecurityButton" Content="Open Windows Security" Click="Security_Click" Margin="0,0,8,6"/>
+                <Button x:Name="PolicyButton" Content="Microsoft guide" Click="SmartAppControlGuide_Click" Margin="0,0,8,6"/>
+                <Button Content="Open game logs" Click="OpenGameLogs_Click" Margin="0,0,8,6"/>
+                <Button x:Name="CopyReportButton" Content="Copy report" Click="CopyReport_Click" Margin="0,0,8,6"/>
+                <Button Content="Dismiss" Click="DismissDiagnosis_Click" Style="{StaticResource QuietButton}" Margin="0,0,0,6"/>
+              </WrapPanel>
+            </StackPanel>
+          </Border>
           <Expander x:Name="SetupExpander" Header="Checking your setup" Style="{StaticResource SettingsExpanderStyle}" Margin="0,18,0,0">
             <Grid Margin="-4,0">
               <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="12"/><ColumnDefinition Width="*"/><ColumnDefinition Width="12"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
@@ -286,10 +300,11 @@
               </WrapPanel>
               <TextBlock Text="When Steam opens, choose Multiplayer and enable Native, Multiplayer, Armory and Warlords, then Play." Foreground="{StaticResource Muted}" Margin="0,2,0,0"/>
               <StackPanel x:Name="GameStartHelp" Margin="0,18,0,0">
-                <TextBlock Text="Smart App Control and game startup" Style="{StaticResource SectionLabel}" Margin="0,0,0,4"/>
-                <TextBlock Foreground="{StaticResource Muted}" TextWrapping="Wrap" Text="Windows 11 Smart App Control can block an unsigned Warlords DLL even when Verify files passes. Bannerlord may show “Cannot load” or “missing or conflicting dependency.” Error 0x800711C7 in the game log means Windows App Control blocked a file."/>
+                <TextBlock Text="Startup diagnostics" Style="{StaticResource SectionLabel}" Margin="0,0,0,4"/>
+                <TextBlock Foreground="{StaticResource Muted}" TextWrapping="Wrap" Text="Leave Warlords open after Play for a three-minute local check of game logs and Windows security events. You can also check a recent failure below. Bannerlord may show “Cannot load” or “missing or conflicting dependency.” Error 0x800711C7 in the game log means Windows App Control blocked a file."/>
                 <TextBlock Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,6,0,8" Text="If this happens, share the newest rgl_log file when reporting the problem. Smart App Control has no per-app exception."/>
                 <WrapPanel>
+                  <Button x:Name="DiagnoseButton" Content="_Diagnose startup problems" Click="Diagnose_Click" Margin="0,0,8,8"/>
                   <Button x:Name="GameLogsButton" Content="Open _game logs" Click="OpenGameLogs_Click" Margin="0,0,8,8"/>
                   <Button Content="Microsoft’s Smart App Control _guide" Click="SmartAppControlGuide_Click" Margin="0,0,0,8"/>
                 </WrapPanel>
