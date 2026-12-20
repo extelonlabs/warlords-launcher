@@ -116,7 +116,7 @@ internal static class SafeFiles
         {
             try
             {
-                if ((File.GetAttributes(Long(current)) & FileAttributes.ReparsePoint) != 0)
+                if ((File.GetAttributes(Long(current)) & FileAttributes.ReparsePoint) != 0 && !WineSteam.IsDriveRoot(current))
                     throw new IOException("Linked folders and files are not supported: " + current);
             }
             catch (FileNotFoundException) { }

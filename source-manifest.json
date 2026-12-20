@@ -18,8 +18,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "d2af6f87902aef0a015e1ac2d9827d5978d7d8e44099a9a40a9b3ccff50b1d72",
-      "size": 4554
+      "sha256": "1f880a23f6824399aea67abd59e4a6f296f042bf2c0753ad52934f413ee62ffe",
+      "size": 4679
     },
     {
       "path": "SECURITY.md",
@@ -88,8 +88,8 @@
     },
     {
       "path": "src/Warlords.Launcher/GameService.cs",
-      "sha256": "5b0840f75a1acd4471b0cd7bfc794548425999d63133c846b903959a2e171cff",
-      "size": 19649
+      "sha256": "1fa3a0060e3d1161d394f61a2977bc502f64a4d6f55ff4482ff41913f80a0499",
+      "size": 20745
     },
     {
       "path": "src/Warlords.Launcher/InstallService.cs",
@@ -98,18 +98,18 @@
     },
     {
       "path": "src/Warlords.Launcher/MainWindow.xaml",
-      "sha256": "f808aea1889e40a8e614aaf21601e41033e29d791fe631569d514d3a0f51bea9",
-      "size": 33813
+      "sha256": "77bf8fa117a4e920635f0e6466d2a6a3d7601d85150f14141b746e6cbcacfee4",
+      "size": 34371
     },
     {
       "path": "src/Warlords.Launcher/MainWindow.xaml.cs",
-      "sha256": "b7f58bc0daa78cd0073e92b03b8a3c560b6aadc46af58f121978d6e274e28445",
-      "size": 62805
+      "sha256": "acdf7bdc7476a314552d906f966acd7fa88b9e3d646407043b9f73a42a34e962",
+      "size": 64394
     },
     {
       "path": "src/Warlords.Launcher/Models.cs",
-      "sha256": "d417e1e876d9e8466082cdbc96e3ad2a5c7a190d07c003fbfdeecc8e65a7ced9",
-      "size": 5721
+      "sha256": "965ddfe0f2bb021d86f6900b9dc98a4440f22c3fa5c1828c4f8aed868f667228",
+      "size": 5767
     },
     {
       "path": "src/Warlords.Launcher/Net48.cs",
@@ -118,16 +118,21 @@
     },
     {
       "path": "src/Warlords.Launcher/SafeFiles.cs",
-      "sha256": "661da9af7eb42e0d33c541de0fc9be2af319db08cd3fed6eb8f335623bde01be",
-      "size": 9075
+      "sha256": "4de4b3597b5fb3fe86b59aec4516ad633a5af36fcca654891b20737fe2bff7ee",
+      "size": 9110
     },
     {
       "path": "src/Warlords.Launcher/Warlords.Launcher.csproj",
-      "sha256": "07bb1bce14b1fa1e52c88a676d82a2cc1f03aeeffd3db766723d5a88b252b505",
+      "sha256": "1d8198ed9fa89f646e4232b4e7e61e45e84ed8fdae386848ce82bfb0328d17db",
       "size": 1870
+    },
+    {
+      "path": "src/Warlords.Launcher/WineSteam.cs",
+      "sha256": "0e8e59e2b05a383eee7536d9c2b2ba0d1d0279f4bedc53e5675a4b589e1370c1",
+      "size": 4265
     }
   ],
-  "launcherVersion": "0.5.17",
+  "launcherVersion": "0.5.19",
   "license": "MIT",
   "schemaVersion": 1,
   "scope": "launcher-app-with-named-branding-assets"

@@ -3,10 +3,6 @@
 Warlords.exe is a small Windows app. It installs the StratLords mod for
 Mount & Blade II: Bannerlord and keeps it up to date. That is all it does.
 
-> **Unresolved detection for 0.5.17.** [VirusTotal report](https://www.virustotal.com/gui/file/5ffcba011c0991b3591487f7e98cadc47338797d19943591341aac6a5f990a31)
-> Microsoft flagged this file as `Trojan:Win32/Wacatac.B!ml`. Local Defender found no threats.
-> Keep your security protections enabled. If you receive a warning, stop and stay on 0.5.16.
-
 **[Download Warlords.exe](https://github.com/extelonlabs/warlords-launcher/releases/latest/download/Warlords.exe)**
 (free, open source, MIT license)
 
@@ -14,11 +10,11 @@ Mount & Blade II: Bannerlord and keeps it up to date. That is all it does.
 
 ## Check your download
 
-- **Virus scan:** [VirusTotal scan of Warlords.exe 0.5.17](https://www.virustotal.com/gui/file/5ffcba011c0991b3591487f7e98cadc47338797d19943591341aac6a5f990a31).
+- **Virus scan:** [VirusTotal scan of Warlords.exe 0.5.19](https://www.virustotal.com/gui/file/991865115b7671e65034cae3aef492b40ddecd45612ea4c0879100396513e154).
   VirusTotal checks a file with dozens of antivirus programs at once.
 - **Same file:** in PowerShell, run `Get-FileHash .\Warlords.exe`.
-  For launcher 0.5.17 it must show
-  `5FFCBA011C0991B3591487F7E98CADC47338797D19943591341AAC6A5F990A31`.
+  For launcher 0.5.19 it must show
+  `991865115B7671E65034CAE3AEF492B40DDECD45612EA4C0879100396513E154`.
   This is the file's fingerprint. It is the same one VirusTotal scanned, and the
   release page lists it in `SHA256SUMS.txt`.
 - **Open code:** every line of the app is in [src/Warlords.Launcher](src/Warlords.Launcher).
@@ -37,8 +33,7 @@ What it does:
 - downloads over HTTPS from GitHub and, for testers, the private StratLords DEV service
 - writes only the StratLords mod (plus temporary recovery files) in your
   Bannerlord folder, and its own settings in `%LOCALAPPDATA%\WarlordsLauncherV2`
-- reads the Windows registry only to find where Steam is installed and to check
-  that .NET Framework 4.8 is there
+- checks the Windows registry for Steam, its launch handler and .NET Framework 4.8
 - asks Steam to start the game when you press Play
 
 ### Windows says "Windows protected your PC"
@@ -49,7 +44,7 @@ fingerprint differs, stop and report the download to the team.
 
 ## How it works
 
-You need Windows 10 or 11 (64-bit) and Bannerlord **1.5.7** on Steam. Windows
+Use Windows 10 or 11 (64-bit) and Bannerlord **1.5.7** on Steam. Windows
 normally has .NET Framework 4.8 already. If yours does not, the launcher tells
 you and opens Microsoft's download page.
 
@@ -64,7 +59,16 @@ you and opens Microsoft's download page.
    installs nothing.
 5. **Play:** click **Play Warlords**. Steam opens the game.
 
-After that, it checks for updates each time you open it and again before you
+While setup is incomplete, the launcher checks local files every five seconds
+and when you return from Steam. Choose **Check again** on any setup card to
+refresh immediately. Let Steam finish downloading Armory after subscribing.
+
+**Linux with Wine (experimental)** — Keep Bannerlord and its launcher closed
+during updates. If automatic detection misses your installation, select the
+real game folder under the Z drive. If Play does not open Steam, launch
+Bannerlord from Linux Steam and choose Multiplayer.
+
+After setup, it checks for updates each time you open it and again before you
 play. The newest notes show on the main screen, and **Read all** opens the full
 list. **Settings & help** has **Verify files**, **Reinstall / repair** and
 **Open logs**.

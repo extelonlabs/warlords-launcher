@@ -113,6 +113,10 @@ public partial class MainWindow : Window
         ChoosePackButton.Visibility = _localChannelMode ? Visibility.Visible : Visibility.Collapsed;
         Loaded += async (_, _) => await RunAsync(InitializeAsync);
         Loaded += (_, _) => _setupTimer.Start();
+        Activated += async (_, _) =>
+        {
+            if (_setupTimer.IsEnabled) await CheckSetupQuietlyAsync();
+        };
         Closing += OnClosing;
         Closed += (_, _) =>
         {
@@ -330,7 +334,9 @@ public partial class MainWindow : Window
 
     private async Task InspectGameAsync(CancellationToken token)
     {
-        var root = GameRootBox.Text.Trim();
+        var selected = GameRootBox.Text.Trim();
+        var root = WineSteam.Normalize(selected);
+        if (root != selected) GameRootBox.Text = root;
         if (root.Length == 0)
         {
             _inspection = null;
@@ -342,19 +348,24 @@ public partial class MainWindow : Window
         var result = await Task.Run(() => (Inspection: _game.Inspect(root), Managed: IsManagedInstallation(root)), token);
         _inspection = result.Inspection;
         _managedInstallation = result.Managed;
-        GameStatusText.Text = _inspection.GameReady
-            ? $"Bannerlord {Profile.GameVersion.TrimStart('v')} found."
-            : FirstMessage(_inspection.GameMessages,
-                _inspection.GameFound ? "The required game files need attention. Open logs in Settings & help has the details." : FirstMessage(_inspection.Messages, "Choose a valid Bannerlord folder."));
-        ArmoryStatusText.Text = _inspection.ArmoryReady
-            ? $"Armory {Profile.ArmoryVersion.TrimStart('v')} is installed."
-            : _inspection.GameFound
-                ? FirstMessage(_inspection.ArmoryMessages, "Armory could not be checked. Finish the Bannerlord step first.")
-                : "Checked after Bannerlord is found.";
+        ShowSetupStatus(_inspection);
         if (!_inspection.CanPlay)
             Append(string.Join(Environment.NewLine, _inspection.Messages));
         SavePreferences();
         UpdateButtons();
+    }
+
+    private void ShowSetupStatus(GameInspection inspection)
+    {
+        GameStatusText.Text = inspection.GameReady
+            ? $"Bannerlord {Profile.GameVersion.TrimStart('v')} found."
+            : FirstMessage(inspection.GameMessages,
+                inspection.GameFound ? "The required game files need attention. Open logs in Settings & help has the details." : FirstMessage(inspection.Messages, "Choose a valid Bannerlord folder."));
+        ArmoryStatusText.Text = inspection.ArmoryReady
+            ? $"Armory {Profile.ArmoryVersion.TrimStart('v')} is installed."
+            : inspection.GameFound
+                ? FirstMessage(inspection.ArmoryMessages, "Armory could not be checked. Finish the Bannerlord step first.")
+                : "Checked after Bannerlord is found.";
     }
 
     private IProgress<OperationProgress> Reporter()
@@ -629,9 +640,7 @@ public partial class MainWindow : Window
         GameRootBox.IsEnabled = !_busy;
         BrowseButton.Content = hasGame ? "_Change…" : "Choose _folder";
         BrowseButton.Visibility = _busy && !hasGame ? Visibility.Hidden : Visibility.Visible;
-        RefreshButton.Content = _hadError ? "Try _again" : "Check _again";
-        // The primary button already says Try again after an error.
-        RefreshButton.Visibility = _hadError ? Visibility.Collapsed : Visibility.Visible;
+        GameRefreshButton.IsEnabled = ArmoryRefreshButton.IsEnabled = !_busy;
 
         InstallStateText.Text = inspection is { WarlordsNeedsManualAttention: true }
             ? FirstMessage(inspection.WarlordsMessages, "Keep one Warlords copy for this installation.")
@@ -717,7 +726,8 @@ public partial class MainWindow : Window
         else if (_steamOpened)
         {
             StatusTitleText.Text = "Continue in Steam";
-            StatusHintText.Text = $"In Bannerlord’s launcher, select Multiplayer and enable Native, Multiplayer, Armory and Warlords {_source?.Release.Version}.";
+            StatusHintText.Text = (WineSteam.Active ? "If needed, start Bannerlord from Steam. " : "")
+                + $"In Bannerlord’s launcher, select Multiplayer and enable Native, Multiplayer, Armory and Warlords {_source?.Release.Version}.";
         }
         else if (inspection is not { GameFound: true })
         {
@@ -731,8 +741,9 @@ public partial class MainWindow : Window
         }
         else if (inspection.ArmoryReady != true)
         {
-            StatusTitleText.Text = "Install Armory in Steam";
-            StatusHintText.Text = "Subscribe to Armory in Steam. When it has downloaded, the launcher moves on by itself.";
+            StatusTitleText.Text = inspection.ArmoryDetected ? "Check your Armory installation" : "Install Armory in Steam";
+            StatusHintText.Text = (inspection.ArmoryDetected ? "Resolve the Armory issue below." : "Subscribe in Steam and let the download finish.")
+                + " We check every 5 seconds, or you can choose Check again.";
         }
         else if (!hasRelease)
         {
@@ -768,7 +779,7 @@ public partial class MainWindow : Window
         var inspection = _inspection;
         if (inspection is not { GameFound: true }) return PrimaryAction.ChooseFolder;
         if (_hadError || _wasCancelled || !inspection.GameReady) return PrimaryAction.CheckAgain;
-        if (!inspection.ArmoryReady) return PrimaryAction.GetArmory;
+        if (!inspection.ArmoryReady) return inspection.ArmoryDetected ? PrimaryAction.CheckAgain : PrimaryAction.GetArmory;
         if (_source is null || inspection.WarlordsNeedsManualAttention) return PrimaryAction.CheckAgain;
         return _releaseReady && inspection.CanPlay ? PrimaryAction.Play : PrimaryAction.Install;
     }
@@ -1011,33 +1022,54 @@ public partial class MainWindow : Window
             await RunAsync(token => RefreshAndSynchronizeAsync(dialog.FileName, token));
     }
 
-    private async void Refresh_Click(object sender, RoutedEventArgs e) => await RunAsync(RefreshAndSynchronizeAsync);
+    private async void Refresh_Click(object sender, RoutedEventArgs e) => await RunAsync(async token =>
+    {
+        // Retry Steam discovery after a fresh game install without replacing a chosen folder.
+        if (string.IsNullOrWhiteSpace(GameRootBox.Text) && await Task.Run(_game.Discover, token) is { } found)
+            GameRootBox.Text = found;
+        await RefreshAndSynchronizeAsync(token);
+    });
 
     // Every 5 s while the Bannerlord or Armory step is open: look again without the busy screen.
     // When a step has become ready (game finished installing, Armory downloaded), run the normal check to move on.
     private async Task CheckSetupQuietlyAsync()
     {
         var before = _inspection;
-        if (_busy || _setupChecking || _windowClosed || TesterPanel.IsVisible || GameRootBox.IsKeyboardFocusWithin
-            || string.IsNullOrWhiteSpace(_channelLocation) || before is { GameReady: true, ArmoryReady: true }) return;
         var root = GameRootBox.Text.Trim();
+        var channel = _channelLocation;
+        bool Superseded() => _busy || _windowClosed || TesterPanel.IsVisible || GameRootBox.IsKeyboardFocusWithin
+            || GameRootBox.Text.Trim() != root || channel != _channelLocation || !ReferenceEquals(before, _inspection);
+        if (_setupChecking || Superseded() || string.IsNullOrWhiteSpace(channel) || before?.CanInstall == true) return;
         _setupChecking = true;
         try
         {
             if (root.Length == 0)
             {
                 var found = await Task.Run(_game.Discover);
-                if (found is null || _busy || _windowClosed || GameRootBox.Text.Trim().Length != 0) return;
+                if (found is null || Superseded()) return;
                 GameRootBox.Text = found;
             }
             else
             {
                 var now = await Task.Run(() => _game.Inspect(root));
-                if (_busy || _windowClosed || GameRootBox.Text.Trim() != root) return;
+                if (Superseded()) return;
                 var better = (now.GameFound && before?.GameFound != true)
                     || (now.GameReady && before?.GameReady != true)
-                    || (now.ArmoryReady && before?.ArmoryReady != true);
-                if (!better) return;
+                    || (now.ArmoryReady && before?.ArmoryReady != true)
+                    || (now.CanInstall && before?.CanInstall != true);
+                if (!better)
+                {
+                    // For example, Steam downloaded a duplicate or an incompatible Armory.
+                    // Show the new reason without contacting the feed or starting an update.
+                    if (before != null && (now.ArmoryDetected != before.ArmoryDetected || !now.Messages.SequenceEqual(before.Messages)))
+                    {
+                        _inspection = now;
+                        _releaseReady = false;
+                        ShowSetupStatus(now);
+                        UpdateButtons();
+                    }
+                    return;
+                }
             }
             Append("Setup changed. Checking again by itself.");
         }
@@ -1101,7 +1133,8 @@ public partial class MainWindow : Window
         _releaseReady = valid;
         _steamOpened = valid;
         SetStatus(valid
-            ? $"Steam opened. In Bannerlord's launcher, enable Native, Multiplayer, Armory and Warlords {_source.Release.Version}, then Play."
+            ? (WineSteam.Active ? "Launch requested. " : "Steam opened. ")
+                + $"In Bannerlord's launcher, enable Native, Multiplayer, Armory and Warlords {_source.Release.Version}, then Play."
             : "Some Warlords files need updating. Choose Repair Warlords before playing.");
     }
 

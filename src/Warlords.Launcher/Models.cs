@@ -7,7 +7,7 @@ namespace Warlords.Launcher;
 
 public static class Profile
 {
-    public const string LauncherVersion = "0.5.17";
+    public const string LauncherVersion = "0.5.19";
     public const string DefaultChannelUrl = "https://raw.githubusercontent.com/extelonlabs/warlords-launcher/StratLords/channel.json";
     // Launcher self-update: a manifest signed by the owner's offline key. Only this
     // pinned public key is trusted; it never comes from the feed.
@@ -92,6 +92,7 @@ public sealed record GameInspection(string GameRoot, string? InstalledVersion, b
     public bool GameFound { get; init; }
     public bool GameReady { get; init; }
     public bool ArmoryReady { get; init; }
+    public bool ArmoryDetected { get; init; }
     public bool WarlordsNeedsManualAttention { get; init; }
     public bool CanInstall => GameReady && ArmoryReady && !WarlordsNeedsManualAttention;
     public IReadOnlyList<string> GameMessages { get; init; } = [];

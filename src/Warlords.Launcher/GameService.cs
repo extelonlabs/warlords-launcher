@@ -182,6 +182,7 @@ public sealed class GameService
             GameFound = true,
             GameReady = inventoryReadable && moduleReady["Native"] && moduleReady["Multiplayer"],
             ArmoryReady = inventoryReadable && moduleReady[ArmoryId],
+            ArmoryDetected = inventory.ContainsKey(ArmoryId),
             WarlordsNeedsManualAttention = warlordsNeedsManualAttention,
             GameMessages = gameMessages,
             ArmoryMessages = armoryMessages,
@@ -211,7 +212,24 @@ public sealed class GameService
             throw new InvalidOperationException("Steam could not confirm this Bannerlord folder. In Steam, open Bannerlord's Manage > Browse local files, then select that folder in Warlords. If Steam has two copies registered, resolve the duplicate first.");
         EnsureClosed();
         // Shell activation can reuse an existing Steam process and legitimately return null.
-        Process.Start(new ProcessStartInfo("steam://rungameid/" + SteamAppId)
+        string uri = "steam://rungameid/" + SteamAppId;
+        if (WineSteam.Active && Registry.GetValue(@"HKEY_CLASSES_ROOT\steam\shell\open\command", "", null) == null)
+        {
+            // Native Steam handles the URI on the host, outside this Wine prefix.
+            try
+            {
+                Process.Start(new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "winebrowser.exe"), uri)
+                {
+                    UseShellExecute = false
+                });
+            }
+            catch (System.ComponentModel.Win32Exception ex)
+            {
+                throw new InvalidOperationException("Wine could not open Steam. Start Bannerlord from Linux Steam and select Multiplayer.", ex);
+            }
+            return;
+        }
+        Process.Start(new ProcessStartInfo(uri)
         {
             UseShellExecute = true,
             WorkingDirectory = Path.Combine(root, "bin", "Win64_Shipping_Client")
@@ -313,12 +331,15 @@ public sealed class GameService
             try
             {
                 using RegistryKey? key = hive.OpenSubKey(keyName);
-                if (key?.GetValue(valueName) is string path && Directory.Exists(path)) roots.Add(Path.GetFullPath(path));
+                if (key?.GetValue(valueName) is string path && Directory.Exists(WineSteam.ToDosPath(path)))
+                    roots.Add(WineSteam.Normalize(Path.GetFullPath(WineSteam.ToDosPath(path))));
             }
             catch (Exception ex) when (IsPathError(ex) || ex is System.Security.SecurityException) { }
         }
         string fallback = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), "Steam");
         if (Directory.Exists(fallback)) roots.Add(fallback);
+        foreach (string candidate in WineSteam.SteamRoots())
+            if (Directory.Exists(candidate)) roots.Add(WineSteam.Normalize(Path.GetFullPath(candidate)));
         var libraries = new HashSet<string>(roots, StringComparer.OrdinalIgnoreCase);
         foreach (string root in roots)
         {
@@ -328,8 +349,8 @@ public sealed class GameService
                 if (!File.Exists(vdf) || new FileInfo(vdf).Length > 4 * 1024 * 1024) continue;
                 foreach (Match match in VdfPath.Matches(File.ReadAllText(vdf)).Cast<Match>().Take(32))
                 {
-                    string path = UnescapeVdf(match.Groups["value"].Value);
-                    if (Net48.IsPathFullyQualified(path) && Directory.Exists(path)) libraries.Add(Path.GetFullPath(path));
+                    string path = WineSteam.ToDosPath(UnescapeVdf(match.Groups["value"].Value));
+                    if (Net48.IsPathFullyQualified(path) && Directory.Exists(path)) libraries.Add(WineSteam.Normalize(Path.GetFullPath(path)));
                 }
             }
             catch (Exception ex) when (IsPathError(ex)) { }

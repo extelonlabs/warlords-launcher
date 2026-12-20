@@ -172,7 +172,10 @@
                     <TextBlock x:Name="GameStatusText" Text="Looking for your Steam installation…" Foreground="{StaticResource Muted}"/>
                     <TextBlock Text="{Binding Text, ElementName=GameRootBox}" ToolTip="{Binding Text, ElementName=GameRootBox}" Foreground="{StaticResource Muted}" Opacity="0.8" FontSize="12" Margin="0,4,0,0"/>
                   </StackPanel>
-                  <Button x:Name="BrowseButton" Grid.Row="2" Content="Choose _folder" Click="Browse_Click" HorizontalAlignment="Left" Margin="-14,8,0,-6" Style="{StaticResource QuietButton}" AutomationProperties.Name="Choose Bannerlord folder"/>
+                  <WrapPanel Grid.Row="2" Margin="-8,8,-8,-6">
+                    <Button x:Name="BrowseButton" Content="Choose _folder" Click="Browse_Click" HorizontalAlignment="Left" Padding="8,6" Style="{StaticResource QuietButton}" AutomationProperties.Name="Choose Bannerlord folder"/>
+                    <Button x:Name="GameRefreshButton" Content="Check again" Click="Refresh_Click" Padding="8,6" Style="{StaticResource QuietButton}" AutomationProperties.Name="Check Bannerlord again"/>
+                  </WrapPanel>
                 </Grid>
               </Border>
               <Border x:Name="ArmoryStepCard" Grid.Column="2" Style="{StaticResource Card}" Padding="16,14">
@@ -183,7 +186,10 @@
                     <TextBlock Text="Armory" Style="{StaticResource SectionLabel}" Margin="0" VerticalAlignment="Center"/>
                   </StackPanel>
                   <TextBlock x:Name="ArmoryStatusText" Grid.Row="1" Text="Checking the required Workshop mod…" Foreground="{StaticResource Muted}"/>
-                  <Button x:Name="ArmoryButton" Grid.Row="2" Content="Get _Armory" Click="Armory_Click" HorizontalAlignment="Left" Margin="-14,8,0,-6" Style="{StaticResource QuietButton}" AutomationProperties.Name="Open Warlords Armory in Steam Workshop"/>
+                  <WrapPanel Grid.Row="2" Margin="-8,8,-8,-6">
+                    <Button x:Name="ArmoryButton" Content="Get _Armory" Click="Armory_Click" HorizontalAlignment="Left" Padding="8,6" Style="{StaticResource QuietButton}" AutomationProperties.Name="Open Warlords Armory in Steam Workshop"/>
+                    <Button x:Name="ArmoryRefreshButton" Content="Check again" Click="Refresh_Click" Padding="8,6" Style="{StaticResource QuietButton}" AutomationProperties.Name="Check Armory again"/>
+                  </WrapPanel>
                 </Grid>
               </Border>
               <Border x:Name="WarlordsStepCard" Grid.Column="4" Style="{StaticResource Card}" Padding="16,14">
