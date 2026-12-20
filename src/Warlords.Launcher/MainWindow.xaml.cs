@@ -102,6 +102,7 @@ public partial class MainWindow : Window
         Width = Math.Min(Width, availableWidth);
         Height = Math.Min(Height, availableHeight);
         var preferences = ReadPreferences();
+        _game.ArmoryChoice = preferences.ArmoryChoice;
         GameRootBox.Text = preferences.GameRoot ?? "";
         // Players always use the official feed, even when an old settings file names another one.
         _channelOverride = channelOverride is not null;
@@ -192,7 +193,7 @@ public partial class MainWindow : Window
                 credential = IsDev ? DevAccess.Protect(DevAccess.Code ?? throw new TesterCodeException()) : "";
             Directory.CreateDirectory(App.DataDirectory);
             File.WriteAllText(temporary, JsonSerializer.Serialize(
-                new LauncherPreferences(GameRootBox.Text.Trim(), DevCredential: credential), Profile.Json));
+                new LauncherPreferences(GameRootBox.Text.Trim(), DevCredential: credential, ArmoryChoice: _game.ArmoryChoice), Profile.Json));
             SafeFiles.MoveReplacing(temporary, _preferencesPath);
             _savedCredential = credential;
         }
@@ -340,6 +341,7 @@ public partial class MainWindow : Window
         if (root.Length == 0)
         {
             _inspection = null;
+            ArmoryCopiesPanel.Visibility = Visibility.Collapsed;
             _managedInstallation = false;
             GameStatusText.Text = "Choose the folder where Steam installed Bannerlord.";
             ArmoryStatusText.Text = "Checked after Bannerlord is found.";
@@ -357,6 +359,15 @@ public partial class MainWindow : Window
 
     private void ShowSetupStatus(GameInspection inspection)
     {
+        bool confirmed = inspection.ArmoryReady && inspection.ArmoryCopies.Count > 0;
+        ArmoryCopiesPanel.Visibility = inspection.ArmoryCopies.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        ArmoryCopiesTitle.Text = confirmed ? "Armory confirmed in Bannerlord’s library"
+            : inspection.ArmoryCandidate != null ? "Which Armory copy do you use?"
+            : inspection.ArmoryCopies.Count == 1 ? "Remaining Armory copy" : "Armory copies found";
+        ForgetArmoryButton.Visibility = inspection.GameRoot.Equals(_game.ArmoryChoice?.GameRoot, StringComparison.OrdinalIgnoreCase)
+            ? Visibility.Visible : Visibility.Collapsed;
+        ArmoryCopiesList.ItemsSource = confirmed
+            ? inspection.ArmoryCopies.Select(c => c with { CanConfirm = false }).ToArray() : inspection.ArmoryCopies;
         GameStatusText.Text = inspection.GameReady
             ? $"Bannerlord {Profile.GameVersion.TrimStart('v')} found."
             : FirstMessage(inspection.GameMessages,
@@ -637,6 +648,7 @@ public partial class MainWindow : Window
         if (!_busy) ProgressDetailText.Visibility = Visibility.Collapsed;
         DetectButton.IsEnabled = BrowseButton.IsEnabled = ChoosePackButton.IsEnabled = RefreshButton.IsEnabled = !_busy;
         ArmoryButton.IsEnabled = LauncherUpdateButton.IsEnabled = !_busy;
+        ArmoryCopiesPanel.IsEnabled = !_busy;
         GameRootBox.IsEnabled = !_busy;
         BrowseButton.Content = hasGame ? "_Change…" : "Choose _folder";
         BrowseButton.Visibility = _busy && !hasGame ? Visibility.Hidden : Visibility.Visible;
@@ -666,7 +678,7 @@ public partial class MainWindow : Window
             _ => null
         };
         // When the primary button is Get Armory, the card button would only repeat it.
-        ArmoryButton.Visibility = hasGame && inspection?.ArmoryReady != true && next != PrimaryAction.GetArmory ? Visibility.Visible : Visibility.Collapsed;
+        ArmoryButton.Visibility = hasGame && inspection?.ArmoryReady != true && inspection?.ArmoryCopies.Count == 0 && next != PrimaryAction.GetArmory ? Visibility.Visible : Visibility.Collapsed;
         // The operation line only repeats the heading in these states. Verify files keeps it, as the answer the player asked for.
         OperationRow.Visibility = !_busy && !_hadError && !_wasCancelled && !_showVerifyResult
             && next is PrimaryAction.Play or PrimaryAction.Install or PrimaryAction.ChooseFolder or PrimaryAction.CheckAgain or PrimaryAction.GetArmory ? Visibility.Collapsed : Visibility.Visible;
@@ -738,6 +750,11 @@ public partial class MainWindow : Window
         {
             StatusTitleText.Text = "Check your Bannerlord setup";
             StatusHintText.Text = $"Warlords needs Bannerlord {Profile.GameVersion.TrimStart('v')} with its Multiplayer files. Fix the problem shown below, then choose Check again.";
+        }
+        else if (!inspection.ArmoryReady && inspection.ArmoryCandidate != null)
+        {
+            StatusTitleText.Text = "Confirm your Armory copy";
+            StatusHintText.Text = "Check the paths below. Choose Use this copy if Steam uses the library shown for Bannerlord.";
         }
         else if (inspection.ArmoryReady != true)
         {
@@ -1061,7 +1078,8 @@ public partial class MainWindow : Window
                 {
                     // For example, Steam downloaded a duplicate or an incompatible Armory.
                     // Show the new reason without contacting the feed or starting an update.
-                    if (before != null && (now.ArmoryDetected != before.ArmoryDetected || !now.Messages.SequenceEqual(before.Messages)))
+                    if (before != null && (now.ArmoryDetected != before.ArmoryDetected || !now.Messages.SequenceEqual(before.Messages)
+                        || !now.ArmoryCopies.SequenceEqual(before.ArmoryCopies) || now.ArmoryCandidate != before.ArmoryCandidate))
                     {
                         _inspection = now;
                         _releaseReady = false;
@@ -1279,6 +1297,35 @@ public partial class MainWindow : Window
                     new AggregateException(failure, rollback));
             }
             throw;
+        }
+    }
+
+    private async void ConfirmArmory_Click(object sender, RoutedEventArgs e)
+    {
+        if (_busy || _inspection is null || sender is not Button { DataContext: ArmoryCopy { CanConfirm: true } copy }
+            || !_inspection.ArmoryCopies.Contains(copy)) return;
+        _game.ArmoryChoice = _inspection.ArmoryCandidate;
+        await RunAsync(RefreshAndSynchronizeAsync);
+    }
+
+    private async void ForgetArmory_Click(object sender, RoutedEventArgs e)
+    {
+        if (_busy) return;
+        _game.ArmoryChoice = null;
+        await RunAsync(RefreshAndSynchronizeAsync);
+    }
+
+    private void OpenArmoryFolder_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button { DataContext: ArmoryCopy copy }) return;
+        try
+        {
+            if (!Directory.Exists(copy.Folder)) throw new DirectoryNotFoundException();
+            Process.Start(new ProcessStartInfo(copy.Folder) { UseShellExecute = true });
+        }
+        catch (Exception ex) when (ex is IOException or Win32Exception or UnauthorizedAccessException or InvalidOperationException)
+        {
+            MessageBox.Show(this, "Could not open this folder. Choose Check again.\n" + copy.Folder, "Armory");
         }
     }
 

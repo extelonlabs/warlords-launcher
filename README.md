@@ -10,11 +10,11 @@ Mount & Blade II: Bannerlord and keeps it up to date. That is all it does.
 
 ## Check your download
 
-- **Virus scan:** [VirusTotal scan of Warlords.exe 0.5.19](https://www.virustotal.com/gui/file/991865115b7671e65034cae3aef492b40ddecd45612ea4c0879100396513e154).
+- **Virus scan:** [VirusTotal scan of Warlords.exe 0.5.20](https://www.virustotal.com/gui/file/7bdd6bea7b8d9b56e3f4877b1858419893e43c15bea415ff41bf21239540502d).
   VirusTotal checks a file with dozens of antivirus programs at once.
 - **Same file:** in PowerShell, run `Get-FileHash .\Warlords.exe`.
-  For launcher 0.5.19 it must show
-  `991865115B7671E65034CAE3AEF492B40DDECD45612EA4C0879100396513E154`.
+  For launcher 0.5.20 it must show
+  `7BDD6BEA7B8D9B56E3F4877B1858419893E43C15BEA415FF41BF21239540502D`.
   This is the file's fingerprint. It is the same one VirusTotal scanned, and the
   release page lists it in `SHA256SUMS.txt`.
 - **Open code:** every line of the app is in [src/Warlords.Launcher](src/Warlords.Launcher).
@@ -54,6 +54,10 @@ you and opens Microsoft's download page.
 3. **Armory:** it checks for Warlords Armory **1.0.0.17**. If it is missing, click
    **Get Armory** and subscribe on the
    [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3712562953).
+   If you have copies in multiple Steam libraries, check the paths and versions.
+   Choose **Use this copy** beside the compatible copy in Bannerlord's registered
+   library. **Forget choice** resets the saved selection. Steam controls loading.
+   Warlords leaves both folders untouched.
 4. **Warlords:** click **Install Warlords**. It downloads the mod, checks the
    fingerprint of every file, and installs it. If a check fails, it stops and
    installs nothing.

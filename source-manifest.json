@@ -18,8 +18,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "1f880a23f6824399aea67abd59e4a6f296f042bf2c0753ad52934f413ee62ffe",
-      "size": 4679
+      "sha256": "68a303a04cc9f284310bd196e8f254b151c5cac5c3f6f28ff7cc07fec969c418",
+      "size": 4967
     },
     {
       "path": "SECURITY.md",
@@ -88,8 +88,8 @@
     },
     {
       "path": "src/Warlords.Launcher/GameService.cs",
-      "sha256": "1fa3a0060e3d1161d394f61a2977bc502f64a4d6f55ff4482ff41913f80a0499",
-      "size": 20745
+      "sha256": "9dbf46f6b128db3a7fc93446c33d1e56b41f0f5a91b446acd8d467aae33f2ee5",
+      "size": 24252
     },
     {
       "path": "src/Warlords.Launcher/InstallService.cs",
@@ -98,18 +98,18 @@
     },
     {
       "path": "src/Warlords.Launcher/MainWindow.xaml",
-      "sha256": "77bf8fa117a4e920635f0e6466d2a6a3d7601d85150f14141b746e6cbcacfee4",
-      "size": 34371
+      "sha256": "aedf21224abdac1ced5ae582869786afe62afcf8d4925fe77f0fbfe81c5d2ba9",
+      "size": 36819
     },
     {
       "path": "src/Warlords.Launcher/MainWindow.xaml.cs",
-      "sha256": "acdf7bdc7476a314552d906f966acd7fa88b9e3d646407043b9f73a42a34e962",
-      "size": 64394
+      "sha256": "69fc8511e37cb81f38cea438b01896f7dbda6e25e8b344ca8473e56e1beb3d84",
+      "size": 67110
     },
     {
       "path": "src/Warlords.Launcher/Models.cs",
-      "sha256": "965ddfe0f2bb021d86f6900b9dc98a4440f22c3fa5c1828c4f8aed868f667228",
-      "size": 5767
+      "sha256": "828727eaa5e0ec2847d9a8af2798055c1b77da6008aef399e50f9f0ac0b916e5",
+      "size": 6198
     },
     {
       "path": "src/Warlords.Launcher/Net48.cs",
@@ -123,7 +123,7 @@
     },
     {
       "path": "src/Warlords.Launcher/Warlords.Launcher.csproj",
-      "sha256": "1d8198ed9fa89f646e4232b4e7e61e45e84ed8fdae386848ce82bfb0328d17db",
+      "sha256": "2f3ef61657201b14f4fc84eed637ec2400812550e5cb5acc7c486cd6c3bde513",
       "size": 1870
     },
     {
@@ -132,7 +132,7 @@
       "size": 4265
     }
   ],
-  "launcherVersion": "0.5.19",
+  "launcherVersion": "0.5.20",
   "license": "MIT",
   "schemaVersion": 1,
   "scope": "launcher-app-with-named-branding-assets"

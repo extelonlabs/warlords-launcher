@@ -7,7 +7,7 @@ namespace Warlords.Launcher;
 
 public static class Profile
 {
-    public const string LauncherVersion = "0.5.19";
+    public const string LauncherVersion = "0.5.20";
     public const string DefaultChannelUrl = "https://raw.githubusercontent.com/extelonlabs/warlords-launcher/StratLords/channel.json";
     // Launcher self-update: a manifest signed by the owner's offline key. Only this
     // pinned public key is trusted; it never comes from the feed.
@@ -87,8 +87,13 @@ public sealed record ChangelogSection
 }
 // Step names one line of the live steps box; reports without one only move the bar.
 public sealed record OperationProgress(string Message, double? Fraction = null, long? DoneBytes = null, long? TotalBytes = null, string? Step = null);
+public sealed record ArmoryCopy(string Folder, string Version, string Location, bool CanConfirm);
+public sealed record ArmorySelection(string GameRoot, string Folder, string Inventory);
+
 public sealed record GameInspection(string GameRoot, string? InstalledVersion, bool CanPlay, IReadOnlyList<string> Messages)
 {
+    public IReadOnlyList<ArmoryCopy> ArmoryCopies { get; init; } = [];
+    public ArmorySelection? ArmoryCandidate { get; init; }
     public bool GameFound { get; init; }
     public bool GameReady { get; init; }
     public bool ArmoryReady { get; init; }
@@ -101,4 +106,5 @@ public sealed record GameInspection(string GameRoot, string? InstalledVersion, b
 }
 public sealed record InstallResult(string ModulePath, string? BackupPath);
 // Legacy Channel is ignored. No setting can supply a download address.
-public sealed record LauncherPreferences(string GameRoot = "", string Channel = "", string DevCredential = "");
+public sealed record LauncherPreferences(string GameRoot = "", string Channel = "", string DevCredential = "",
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ArmorySelection? ArmoryChoice = null);

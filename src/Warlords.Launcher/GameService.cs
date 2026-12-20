@@ -16,6 +16,8 @@ public sealed class GameService
     private const string SteamAppId = "261550";
     private const string LegacyWarlordsWorkshopId = "3716004111";
     private const string ArmoryId = "MBWarlords.Armory";
+    private const string ArmoryItem = "3712562953";
+    public ArmorySelection? ArmoryChoice { get; set; }
     private const int MaximumFolders = 2048;
     private static readonly Regex VdfPath = new("\\\"path\\\"\\s*\\\"(?<value>(?:\\\\.|[^\\\"])*)\\\"", RegexOptions.CultureInvariant);
     private static readonly Regex InstallDirectory = new("\\\"installdir\\\"\\s*\\\"(?<value>(?:\\\\.|[^\\\"])*)\\\"", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
@@ -92,7 +94,7 @@ public sealed class GameService
                         bool requiredFolder = folderName.Equals("Native", StringComparison.OrdinalIgnoreCase)
                             || folderName.Equals("Multiplayer", StringComparison.OrdinalIgnoreCase)
                             || folderName.Equals("StratLords", StringComparison.OrdinalIgnoreCase)
-                            || folderName.Equals("3712562953", StringComparison.OrdinalIgnoreCase);
+                            || folderName.Equals(ArmoryItem, StringComparison.OrdinalIgnoreCase);
                         if (requiredFolder)
                         {
                             messages.Add($"Cannot read {folderName}/SubModule.xml: {ex.Message}");
@@ -113,6 +115,10 @@ public sealed class GameService
         var moduleReady = new Dictionary<string, bool>(StringComparer.Ordinal);
         var gameMessages = new List<string>();
         var armoryMessages = new List<string>();
+        ArmoryCopy[] copies = [];
+        ArmorySelection? candidate = null;
+        var saved = ArmoryChoice;
+        if (!root.Equals(saved?.GameRoot, StringComparison.OrdinalIgnoreCase)) saved = null;
         var warlordsMessages = new List<string>();
         bool warlordsNeedsManualAttention = false;
         foreach (string id in Profile.Modules)
@@ -134,6 +140,45 @@ public sealed class GameService
                         ? "Subscribe to Warlords Armory in Steam Workshop and let Steam finish its download."
                         : $"{id} is missing. Verify Bannerlord's files in Steam.");
                 continue;
+            }
+            if (id == ArmoryId && (matches.Count > 1 || saved != null))
+            {
+                // Steam launches by app ID. Only allow confirmation of its own library's
+                // Workshop item, never mask a local override or a different item.
+                string? apps = Directory.GetParent(root)?.Parent?.FullName;
+                string? expectedFile = apps == null ? null : Path.Combine(apps, "workshop", "content", SteamAppId, ArmoryItem, "SubModule.xml");
+                bool IsLocal(ModuleDescriptor m) => Path.GetDirectoryName(m.Folder).Equals(localModules, StringComparison.OrdinalIgnoreCase);
+                bool registered = root.Equals(Discover(), StringComparison.OrdinalIgnoreCase);
+                bool workshopOnly = matches.All(m => Path.GetFileName(m.Folder) == ArmoryItem && !IsLocal(m));
+                var active = matches.FirstOrDefault(m => m.File.Equals(expectedFile, StringComparison.OrdinalIgnoreCase));
+                bool eligible = matches.Count > 1 && registered && inventoryReadable && workshopOnly && active is { Id: ArmoryId, Version: Profile.ArmoryVersion };
+                copies = matches.Select(m => new ArmoryCopy(m.Folder, m.Version,
+                    m == active ? "Bannerlord library" : IsLocal(m) ? "Local Modules folder" : "Other Workshop folder", eligible && m == active))
+                    .OrderByDescending(c => c.CanConfirm).ThenBy(c => c.Folder, StringComparer.OrdinalIgnoreCase).ToArray();
+                if (matches.Count == 1)
+                {
+                    // Never silently fall back to the stale library if the confirmed item disappears.
+                    if (active == null || !active.Folder.Equals(saved?.Folder, StringComparison.OrdinalIgnoreCase))
+                    {
+                        Issue("Your confirmed Armory copy is missing. Restore it in Steam or forget your choice to check the remaining copy.");
+                        continue;
+                    }
+                }
+                else
+                {
+                    if (eligible)
+                        candidate = new(root, active!.Folder, System.Text.Json.JsonSerializer.Serialize(copies.Select(c => new { c.Folder, c.Version })));
+                    if (candidate == null || saved != candidate)
+                    {
+                        Issue(eligible ? "Multiple copies found. Confirm the one in your Bannerlord library below."
+                            : !workshopOnly ? "Move extra local copies outside Modules or resolve duplicate subscriptions in Steam."
+                            : !registered ? "Check which Bannerlord installation Steam has registered under Manage → Browse local files."
+                            : !inventoryReadable ? "Finish checking the game folders first."
+                            : $"Steam needs Armory {Profile.ArmoryVersion} in Bannerlord’s library. Check Steam downloads and storage.");
+                        continue;
+                    }
+                    matches = [active!];
+                }
             }
             if (matches.Count != 1)
             {
@@ -183,6 +228,8 @@ public sealed class GameService
             GameReady = inventoryReadable && moduleReady["Native"] && moduleReady["Multiplayer"],
             ArmoryReady = inventoryReadable && moduleReady[ArmoryId],
             ArmoryDetected = inventory.ContainsKey(ArmoryId),
+            ArmoryCopies = copies,
+            ArmoryCandidate = candidate,
             WarlordsNeedsManualAttention = warlordsNeedsManualAttention,
             GameMessages = gameMessages,
             ArmoryMessages = armoryMessages,
@@ -394,5 +441,8 @@ public sealed class GameService
 
     private static bool IsPathError(Exception ex) => ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException;
     private static bool IsDescriptorError(Exception ex) => IsPathError(ex) || ex is XmlException or InvalidDataException;
-    private sealed record ModuleDescriptor(string Id, string Version, string File, bool IsMultiplayer, Dictionary<string, string> Dependencies);
+    private sealed record ModuleDescriptor(string Id, string Version, string File, bool IsMultiplayer, Dictionary<string, string> Dependencies)
+    {
+        public string Folder => Path.GetDirectoryName(File);
+    }
 }
