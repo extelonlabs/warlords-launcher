@@ -2,15 +2,15 @@
   "schemaVersion": 1,
   "branch": "StratLords",
   "sourceRepository": "MB-Warlords/The-Last-Concord",
-  "sourceCommit": "0a143676b96420a676f12f235b412a88579c896a",
-  "version": "1.1.136",
+  "sourceCommit": "69243fdf23506da52d40987c5eafe7d6fabe80f7",
+  "version": "1.1.162",
   "requiredGameVersion": "v1.5.7",
   "requiredArmoryVersion": "v1.0.0.17",
-  "buildId": "49d55c79b5e3c2b3793bc6d7bc42cac5ad8fe36fdaf3f41578e1abb41765a109",
-  "createdUtc": "2026-12-20T16:11:58.500066+00:00",
-  "package": "https://github.com/extelonlabs/warlords-launcher/releases/download/client-0a143676b964-e2bd95d38791/Warlords-StratLords-1.1.136-0a14367.zip",
-  "packageSha256": "e2bd95d3879108b6668dce455dcc5d0c40edd847bfe9eceab60e425ce3a2855a",
-  "packageSize": 1132174999,
+  "buildId": "caef3d9ba1063984ba3913dead065f5902e9d356eed00b59e3175fc1dddaaff8",
+  "createdUtc": "2026-12-21T23:44:21.481888+00:00",
+  "package": "https://github.com/extelonlabs/warlords-launcher/releases/download/client-69243fdf2350-1600d964141c/Warlords-StratLords-1.1.162-69243fd.zip",
+  "packageSha256": "1600d964141c4b296efc9cbc6b4f097e32d12dd9184c7ef9e9bacad3582bed65",
+  "packageSize": 1156578536,
   "files": [
     {
       "path": "AssetPackages/banner.tpac",
@@ -36,6 +36,11 @@
       "path": "AssetPackages/strategus_war_horn.tpac",
       "size": 1265559,
       "sha256": "b79444c29edf1a66e620501fcc9247ec5d456746ef131833f2c1e66d295b2d3c"
+    },
+    {
+      "path": "AssetPackages/stratlords_arena_cage.tpac",
+      "size": 2715104,
+      "sha256": "60309d69c36308a381f1969e82c4ed840e030aa94821bd38eed064ade9518291"
     },
     {
       "path": "AssetPackages/stratlords_donkey.tpac",
@@ -421,6 +426,11 @@
       "path": "GUI/Prefabs/Mission/WLHornMarkers.xml",
       "size": 1079,
       "sha256": "e01db24e00d01704794dca0fafb39ea31acb49e6d9861285c9546d0a78f86a3d"
+    },
+    {
+      "path": "GUI/Prefabs/Mission/WLKnockoutBracket.xml",
+      "size": 17454,
+      "sha256": "bb815a61efe1a37dd7bcab467364fc3f5f7672e8d6e4f0058257c4fb8fe91add"
     },
     {
       "path": "GUI/Prefabs/Mission/WLMissionGauntletAdminPanel.xml",
@@ -869,8 +879,8 @@
     },
     {
       "path": "ModuleData/module_sounds.xml",
-      "size": 3049,
-      "sha256": "b3162b2fb4cc6b906b5c6eb3e8dfe00bd256db690e053884c05a1ab89bd6f356"
+      "size": 3202,
+      "sha256": "153e3c9ba44c5270496dca029f60074d2f8f237682002f2ec1d9d1b2e85d913b"
     },
     {
       "path": "ModuleData/mp_crafting_pieces.xml",
@@ -949,8 +959,8 @@
     },
     {
       "path": "ModuleData/stratlords-protocol.json",
-      "size": 107884,
-      "sha256": "94ac1b913f3a58610a891e0e3b5d585ea838f0f64b621fcaf020d6e0d4be7638"
+      "size": 109752,
+      "sha256": "d543ce8738cb870bf7c0d368ef665ba8592c0238f23e367784950f0b16919920"
     },
     {
       "path": "ModuleData/stratlords-river-crossings.json",
@@ -959,8 +969,8 @@
     },
     {
       "path": "ModuleData/stratlords-servers.json",
-      "size": 3799,
-      "sha256": "c6a343391bfaea8ae1a9dd9aaa051f9f684f76fdcf96d99ca28c95c662e22f5e"
+      "size": 3965,
+      "sha256": "88a755978659f8c077f4284c25a5f2ebee2c6c2d92c68c9c97e0afa16fb70fb4"
     },
     {
       "path": "ModuleData/stratlords-village-playlist.json",
@@ -1014,8 +1024,8 @@
     },
     {
       "path": "ModuleData/wl_strings.xml",
-      "size": 46889,
-      "sha256": "fcd38467684fc55972566cf3e9554ef81d1497323eae9df5a7657defdf535849"
+      "size": 47294,
+      "sha256": "1fa5a4e6785c25671eaeee2b82a0af8f3f08251b4f0eec638ac67dfd115cb7cc"
     },
     {
       "path": "ModuleData/wl_weapon_descriptions.xml",
@@ -1071,6 +1081,11 @@
       "path": "ModuleData/zwei_weapon_descriptions.xslt",
       "size": 3608,
       "sha256": "b8a0f7baba7b25ab15f891517aa990f78f4f06cd4a688df0102bdb49111af51f"
+    },
+    {
+      "path": "ModuleSounds/arena_wooden_descent.wav",
+      "size": 288078,
+      "sha256": "3ad075ba850173281333f276d79d663d8414e67f22e4dad87f1c5cd1441a53bb"
     },
     {
       "path": "ModuleSounds/handgonne/bulletpass1.wav",
@@ -1668,6 +1683,66 @@
       "sha256": "734db7e17b825e5d054b7e74f158649362f6387c2de04ddbbc6bb7bf9a2d2d8c"
     },
     {
+      "path": "SceneObj/Strat_Arena_1/atmosphere.xml",
+      "size": 4958,
+      "sha256": "6b3fda1487d03b4541c30b9c0eaf3b2b8df5b34bf3d4b31d5b5f8e5bc51da3d3"
+    },
+    {
+      "path": "SceneObj/Strat_Arena_1/flora.bin",
+      "size": 164054,
+      "sha256": "1821e46d7c315e591e2e40ec6d7e8838eb1f333455666d7004d37f22bd7e032b"
+    },
+    {
+      "path": "SceneObj/Strat_Arena_1/navmesh.bin",
+      "size": 13894,
+      "sha256": "4dc9baef785b3e059d49192cb6c19774896f6455401979829360f4e81319980a"
+    },
+    {
+      "path": "SceneObj/Strat_Arena_1/references.txt",
+      "size": 5044,
+      "sha256": "633c2509a1508a69c969a1423fa93da22334f4e3797df8bce248721da6cf3ef3"
+    },
+    {
+      "path": "SceneObj/Strat_Arena_1/scene.xscene",
+      "size": 221046,
+      "sha256": "8d8c83d9d36533c445297decdf7334d3c6e5bd26817bcb1cacf774a7ec037e1e"
+    },
+    {
+      "path": "SceneObj/Strat_Arena_1/terrain.bin",
+      "size": 22843,
+      "sha256": "dc9aee324f224c2f0eec9fec37ed1d9ee7cdba2a5b849db54cc5c21d321e0952"
+    },
+    {
+      "path": "SceneObj/Strat_Arena_Exp/atmosphere.xml",
+      "size": 4852,
+      "sha256": "e55b2b3f15435545cf1ffef71ae2266fbf36cb0515f381c93f1934fabb2626e5"
+    },
+    {
+      "path": "SceneObj/Strat_Arena_Exp/flora.bin",
+      "size": 164054,
+      "sha256": "1821e46d7c315e591e2e40ec6d7e8838eb1f333455666d7004d37f22bd7e032b"
+    },
+    {
+      "path": "SceneObj/Strat_Arena_Exp/navmesh.bin",
+      "size": 13894,
+      "sha256": "1c873ffa032ca0115ac4d37873562b7f098df7024a51b6eb5b811e976da76f61"
+    },
+    {
+      "path": "SceneObj/Strat_Arena_Exp/references.txt",
+      "size": 4934,
+      "sha256": "0a9669b58e85e3da78ff2d2d386248b624e342375f877c90e86df3d5be4dced3"
+    },
+    {
+      "path": "SceneObj/Strat_Arena_Exp/scene.xscene",
+      "size": 220725,
+      "sha256": "1544c17354edb22d139a531cbf591a85f746f22c87d5f7b15e1ccf1154e53f20"
+    },
+    {
+      "path": "SceneObj/Strat_Arena_Exp/terrain.bin",
+      "size": 22843,
+      "sha256": "0e2ceb78b64daa69937355de3b19ebec17501a4f961f0fa5f14a76b23df20dd8"
+    },
+    {
       "path": "SceneObj/Strat_T_1/atmosphere.xml",
       "size": 4795,
       "sha256": "67765d62f101688c6f5fa13279dc0c0f9844c58e3a30f808f205a9f70e22eebf"
@@ -2241,6 +2316,56 @@
       "path": "SceneObj/Strat_T_3/terrain.bin",
       "size": 11669143,
       "sha256": "4a332d4411e5d45b587130a4ebf4a3dd96d1f6c41c220dcbdfe99c86b8c1f212"
+    },
+    {
+      "path": "SceneObj/Strat_T_30/atmosphere.xml",
+      "size": 4835,
+      "sha256": "09acc3f7f5cb9bee0bc82d425c2982b279cc85c47520d3e59df10e670f8bee56"
+    },
+    {
+      "path": "SceneObj/Strat_T_30/flora.bin",
+      "size": 88240,
+      "sha256": "55472aee58d773759fdd98b0121cb01585b161c113474ef12659dba838537092"
+    },
+    {
+      "path": "SceneObj/Strat_T_30/navmesh.bin",
+      "size": 3901511,
+      "sha256": "33834687c848b5bebf7d41aa2a9640f2a5b15496d28ebbb2626a7c6a12eb9775"
+    },
+    {
+      "path": "SceneObj/Strat_T_30/scene.xscene",
+      "size": 2416142,
+      "sha256": "7f8aa672173113d592f4021d759e6ef46713c2826db6c7ff33ac83e881bacaef"
+    },
+    {
+      "path": "SceneObj/Strat_T_30/terrain.bin",
+      "size": 3073453,
+      "sha256": "9c926b088b4a53e36d2e9319bf872ed80c035e8f11ed0578f4b2abdef564c0d8"
+    },
+    {
+      "path": "SceneObj/Strat_T_33/atmosphere.xml",
+      "size": 4841,
+      "sha256": "5d0c036866a89b56147f739a190f2538acd2233160bc6c11637b79aed37db1c0"
+    },
+    {
+      "path": "SceneObj/Strat_T_33/flora.bin",
+      "size": 12,
+      "sha256": "a711b21e6cf9374aaf87b613e945f381b68a827fdf7dd8395add83364ed0a569"
+    },
+    {
+      "path": "SceneObj/Strat_T_33/navmesh.bin",
+      "size": 2868254,
+      "sha256": "bf07c51e4eca465596d37d018b4f65fd69405e5b6c4210df2de2028575ad0fe5"
+    },
+    {
+      "path": "SceneObj/Strat_T_33/scene.xscene",
+      "size": 2367531,
+      "sha256": "2dbf5c1e12f6e1999b8e669abab97891d55809284375a126f2297df37dc6ff91"
+    },
+    {
+      "path": "SceneObj/Strat_T_33/terrain.bin",
+      "size": 13964067,
+      "sha256": "a8db7eec975ae815653fb6f0bff35889cdd3888794d0b588a4de00c4c89a22b2"
     },
     {
       "path": "SceneObj/Strat_T_4/atmosphere.xml",
@@ -6250,7 +6375,7 @@
     {
       "path": "SubModule.xml",
       "size": 7216,
-      "sha256": "59e286a1cbfb27df18b08067ca340b4d5023dee882dc20917a47516936a3886e"
+      "sha256": "e20a4bb27d969430a5efe153f79a8442399fe32a6253a21dc7a35f5e41d50019"
     },
     {
       "path": "bin/Win64_Shipping_Client/0Harmony.dll",
@@ -6269,23 +6394,23 @@
     },
     {
       "path": "bin/Win64_Shipping_Client/MBWarlords.LastConcord.GauntletUI.dll",
-      "size": 1440256,
-      "sha256": "e5e8c15f15ab5bb3e48da6b022b9f362aef800cdc030f036d6a178426262f83b"
+      "size": 1446400,
+      "sha256": "f01f03dd16a08dfd460b76f9a96a92c1327c0e3c0f5f6c15698eb186b49976fb"
     },
     {
       "path": "bin/Win64_Shipping_Client/MBWarlords.LastConcord.View.dll",
       "size": 35840,
-      "sha256": "86c6009cbe74882311912875f2ce3542be3b406e8e6d7e02f490ce1201a3ac8a"
+      "sha256": "daed36b3b4851b4047c78da26cd17ea9c91214fbbce73639a8d651d7f5fb7b3f"
     },
     {
       "path": "bin/Win64_Shipping_Client/MBWarlords.LastConcord.dll",
-      "size": 2402304,
-      "sha256": "78dda63b44a82e502242f690df87baab39622e96a63977d6cb12a655a7050ad5"
+      "size": 2451456,
+      "sha256": "4375c4ffa71bb2b0103bbfba7079b59bb7a63efdf3b48b3eb17903133df929ba"
     },
     {
       "path": "bin/Win64_Shipping_Client/StrategusBattleBridge.GauntletUI.dll",
-      "size": 642560,
-      "sha256": "88c77b6897aeaf8309861382b6bc9d4f9763f75300711ed74f3704f69c50e905"
+      "size": 644608,
+      "sha256": "aecacb932c72d1598ea95c775ccc566bc070545f12346a9e92b52bc0e0727d44"
     }
   ]
 }
