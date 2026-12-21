@@ -1,0 +1,184 @@
+{
+  "schemaVersion": 1,
+  "sourceCommit": "69243fdf23506da52d40987c5eafe7d6fabe80f7",
+  "version": "1.1.162",
+  "entries": [
+    {
+      "version": "1.1.162",
+      "date": "2026-12-22",
+      "sections": [
+        {
+          "title": "New",
+          "items": [
+            "Last Standing gives everyone the same random infantry kit and one life in the Sturgian arena.",
+            "Ring Knockout starts with eight dueling rings. Cages and walls sink as winners advance, and AI fighters fill empty spots.",
+            "Press Tab in Ring Knockout to follow the bracket and see your next opponent.",
+            "Added support for scheduled arena tournaments. Approved players fight and everyone else can watch.",
+            "Prepared siege layouts for Halmar and Tulga, and for Veluca and Dhirim. The current campaign rotation stays the same."
+          ]
+        },
+        {
+          "title": "Fixed",
+          "items": [
+            "Rejoining while your old connection closes could crash the Lobby. The Lobby now waits for that connection to clear.",
+            "Fixed missing allied sigils during the first wave of spawns.",
+            "Scheduled tournaments wait if someone leaves an early countdown and retry saving results after a temporary failure.",
+            "Campaign field battles between players now give a missing team the full five minutes to join after warmup."
+          ]
+        },
+        {
+          "title": "Adjusted",
+          "items": [
+            "Your shield shows the army you fight for. Your armour and overhead sigil keep your clan's design."
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.1.136",
+      "date": "2026-12-20",
+      "sections": [
+        {
+          "title": "Fixed",
+          "items": [
+            "Your Main Hero keeps the same look through respawns, and late arrivals see your StratLords name on your portrait."
+          ]
+        },
+        {
+          "title": "Adjusted",
+          "items": [
+            "Updated stairs, stakes and a doorway on the siege map used by Curaw and six other northern towns.",
+            "The War Council now has a parchment campaign map and bronze StratLords emblems above the fireplace and on the table.",
+            "Moved council members and musicians and adjusted the room lighting.",
+            "Your Main Hero now determines how you look in StratLords battles. You keep your StratLords name and clan tag."
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.1.132",
+      "date": "2026-12-20",
+      "sections": [
+        {
+          "title": "Fixed",
+          "items": [
+            "Allied sigils could stay invisible until the next respawn when you joined a battle in progress."
+          ]
+        },
+        {
+          "title": "Adjusted",
+          "items": [
+            "Campaign battles show your StratLords name and clan tag. Secret names stay private even when you are approved late."
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.1.131",
+      "date": "2026-12-19",
+      "sections": [
+        {
+          "title": "Fixed",
+          "items": [
+            "Warlords and StratLords servers keep trying to reappear in the server browser after a lobby outage while matches continue."
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.1.130",
+      "date": "2026-12-19",
+      "sections": [
+        {
+          "title": "New",
+          "items": [
+            "Players defending an AI-held town or castle can now pick throwable 12 m ladders from the Kit tab. The defending team shares 40 ladders per siege."
+          ]
+        },
+        {
+          "title": "Fixed",
+          "items": [
+            "Keep Warlords and StratLords matches running if the TaleWorlds lobby loses contact with the server. Players already connected can keep playing while the server tries to reappear in the list.",
+            "Restart the five-minute no-show countdown when a campaign battle returns to the server list."
+          ]
+        },
+        {
+          "title": "Adjusted",
+          "items": [
+            "Your chosen StratLords clan banner now appears above your head, on your heraldic armour, shields and carried banner, and beside your name in battle.",
+            "Both uploaded and in-game designs work, even when you fight for another clan.",
+            "Moved sections of Galend’s walls and added ramps and stairs."
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.1.127",
+      "date": "2026-12-18",
+      "sections": [
+        {
+          "title": "New",
+          "items": [
+            "Armour tooltips show the Vigor needed for full speed. When you change armour, a warning tells you how much slower your Main Hero will move on foot if you fall short."
+          ]
+        },
+        {
+          "title": "Fixed",
+          "items": [
+            "Fixed a case where a campaign battle could fail to resume after a server crash."
+          ]
+        },
+        {
+          "title": "Adjusted",
+          "items": [
+            "You can wear armour above your Main Hero’s Vigor. Each missing point reduces your top speed on foot by 10%. Only the highest requirement counts, so a hero with 3 Vigor wearing two Vigor 6 pieces loses 30% speed in total."
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.1.124",
+      "date": "2026-12-17",
+      "sections": [
+        {
+          "title": "New",
+          "items": [
+            "Campaign battles now end with Battle Stories. Watch the outcome and see the top players in their battle gear, or press Tab to jump to the leaderboard.",
+            "The scoreboard shows 22 players per side before scrolling, with nobility badges, clan banners or personal sigils. Spectators appear below both teams."
+          ]
+        },
+        {
+          "title": "Adjusted",
+          "items": [
+            "Allied and enemy troops block and counter more often. Ranged troops track moving targets more accurately.",
+            "Two players can share a home spawn in field battles and sieges when there is room. NPC reinforcements spend less time checking crowded spawn points in field and village battles."
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.1.119",
+      "date": "2026-12-17",
+      "sections": [
+        {
+          "title": "New",
+          "items": [
+            "A heavily armored Lord joins the first wave of village defenders with 250 HP, 300 melee skills, a long sword and a shield. Once defeated, he stays down."
+          ]
+        },
+        {
+          "title": "Fixed",
+          "items": [
+            "Players and AI can use a shield with the Vlandian sickle. The sickle still only swings."
+          ]
+        },
+        {
+          "title": "Adjusted",
+          "items": [
+            "Village defenders, including archers, now have 150 melee skill instead of 50. Their ranged skills are unchanged."
+          ]
+        }
+      ]
+    }
+  ]
+}
