@@ -1,0 +1,153 @@
+{
+  "schemaVersion": 1,
+  "sourceCommit": "8beb97fa7d996cc94af5845c3ae3c0d9844ca313",
+  "version": "1.1.173",
+  "entries": [
+    {
+      "version": "1.1.173",
+      "date": "2026-12-23",
+      "sections": [
+        {
+          "title": "Fixed",
+          "items": [
+            "Clan members in the Throne Hall no longer float above the benches."
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.1.172",
+      "date": "2026-12-23",
+      "sections": [
+        {
+          "title": "New",
+          "items": [
+            "Campaign battle servers now record what caused a slow moment, which helps us find and fix lag. Nothing changes in how you play."
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.1.171",
+      "date": "2026-12-23",
+      "sections": [
+        {
+          "title": "New",
+          "items": [
+            "In campaign battles and sieges, army commanders and promoted commanders can type /a and a message to show an announcement to their team."
+          ]
+        },
+        {
+          "title": "Fixed",
+          "items": [
+            "Killing a teammate no longer adds all your earlier kills again in the history of campaign battles.",
+            "Clan banners above heads no longer show as a plain grey square while they load."
+          ]
+        },
+        {
+          "title": "Adjusted",
+          "items": [
+            "In StratLords battles, the marker above an ally shows their clan banner from the website. Without one, it shows the personal sigil they bought, or the army banner.",
+            "Armour protects less in campaign battles and sieges. The extra protection on worn armour is now 20% instead of 60%, for players and AI soldiers. Hits do more damage.",
+            "Moved a rock and lowered the ground near a corner of the walls at Jamiche and Vyincourd castles."
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.1.163",
+      "date": "2026-12-22",
+      "sections": [
+        {
+          "title": "Adjusted",
+          "items": [
+            "Ring Knockout keeps 16 fighters. Up to four reserves can fill empty places in signup order when warmup ends.",
+            "Last Standing tournaments can now host up to 32 fighters."
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.1.162",
+      "date": "2026-12-22",
+      "sections": [
+        {
+          "title": "New",
+          "items": [
+            "Last Standing gives everyone the same random infantry kit and one life in the Sturgian arena.",
+            "Ring Knockout starts with eight dueling rings. Cages and walls sink as winners advance, and AI fighters fill empty spots.",
+            "Press Tab in Ring Knockout to follow the bracket and see your next opponent.",
+            "Added support for scheduled arena tournaments. Approved players fight and everyone else can watch.",
+            "Prepared siege layouts for Halmar and Tulga, and for Veluca and Dhirim. The current campaign rotation stays the same."
+          ]
+        },
+        {
+          "title": "Fixed",
+          "items": [
+            "Rejoining while your old connection closes could crash the Lobby. The Lobby now waits for that connection to clear.",
+            "Fixed missing allied sigils during the first wave of spawns.",
+            "Scheduled tournaments wait if someone leaves an early countdown and retry saving results after a temporary failure.",
+            "Campaign field battles between players now give a missing team the full five minutes to join after warmup."
+          ]
+        },
+        {
+          "title": "Adjusted",
+          "items": [
+            "Your shield shows the army you fight for. Your armour and overhead sigil keep your clan's design."
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.1.136",
+      "date": "2026-12-20",
+      "sections": [
+        {
+          "title": "Fixed",
+          "items": [
+            "Your Main Hero keeps the same look through respawns, and late arrivals see your StratLords name on your portrait."
+          ]
+        },
+        {
+          "title": "Adjusted",
+          "items": [
+            "Updated stairs, stakes and a doorway on the siege map used by Curaw and six other northern towns.",
+            "The War Council now has a parchment campaign map and bronze StratLords emblems above the fireplace and on the table.",
+            "Moved council members and musicians and adjusted the room lighting.",
+            "Your Main Hero now determines how you look in StratLords battles. You keep your StratLords name and clan tag."
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.1.132",
+      "date": "2026-12-20",
+      "sections": [
+        {
+          "title": "Fixed",
+          "items": [
+            "Allied sigils could stay invisible until the next respawn when you joined a battle in progress."
+          ]
+        },
+        {
+          "title": "Adjusted",
+          "items": [
+            "Campaign battles show your StratLords name and clan tag. Secret names stay private even when you are approved late."
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.1.131",
+      "date": "2026-12-19",
+      "sections": [
+        {
+          "title": "Fixed",
+          "items": [
+            "Warlords and StratLords servers keep trying to reappear in the server browser after a lobby outage while matches continue."
+          ]
+        }
+      ]
+    }
+  ]
+}
