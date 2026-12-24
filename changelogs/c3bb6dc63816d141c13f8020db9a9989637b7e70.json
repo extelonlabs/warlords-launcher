@@ -1,0 +1,164 @@
+{
+  "schemaVersion": 1,
+  "sourceCommit": "c3bb6dc63816d141c13f8020db9a9989637b7e70",
+  "version": "2.0.2",
+  "entries": [
+    {
+      "version": "2.0.2",
+      "date": "2026-12-24",
+      "sections": [
+        {
+          "title": "New",
+          "items": [
+            "Prepared a snowy morning siege of Reyvadin for development testing. Campaign sieges still use their current maps."
+          ]
+        },
+        {
+          "title": "Fixed",
+          "items": [
+            "In StratLords battles, teammates should no longer lose the banner above their head after they spawn."
+          ]
+        },
+        {
+          "title": "Adjusted",
+          "items": [
+            "AI soldiers in campaign battles and sieges are tougher: their armour bonus is now 40% instead of 20%, and they deal 20% more damage. Players are unchanged."
+          ]
+        }
+      ]
+    },
+    {
+      "version": "2.0.1",
+      "date": "2026-12-23",
+      "sections": [
+        {
+          "title": "New",
+          "items": [
+            "Before a server restarts for an update, the chat now counts down from 60 seconds, so you know it is coming."
+          ]
+        }
+      ]
+    },
+    {
+      "version": "2.0.0",
+      "date": "2026-12-23",
+      "sections": [
+        {
+          "title": "New",
+          "items": [
+            "Everyone in Ring Knockout hears a short trumpet when a fighter falls and the StratLords war horn when the final opponent falls."
+          ]
+        },
+        {
+          "title": "Fixed",
+          "items": [
+            "AI fighters in Ring Knockout are no longer invisible."
+          ]
+        },
+        {
+          "title": "Adjusted",
+          "items": [
+            "Warlords is now version 2.0.0. The next update will be 2.0.1.",
+            "In arena tournaments you now fight as the Warlords character you pick, with its own gear and skills. Horses stay outside the rings.",
+            "Tournaments now start at their set time with the signed-up players who are in the arena. They no longer start early when everyone has arrived."
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.1.173",
+      "date": "2026-12-23",
+      "sections": [
+        {
+          "title": "Fixed",
+          "items": [
+            "Clan members in the Throne Hall no longer float above the benches."
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.1.172",
+      "date": "2026-12-23",
+      "sections": [
+        {
+          "title": "New",
+          "items": [
+            "Campaign battle servers now record what caused a slow moment, which helps us find and fix lag. Nothing changes in how you play."
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.1.171",
+      "date": "2026-12-23",
+      "sections": [
+        {
+          "title": "New",
+          "items": [
+            "In campaign battles and sieges, army commanders and promoted commanders can type /a and a message to show an announcement to their team."
+          ]
+        },
+        {
+          "title": "Fixed",
+          "items": [
+            "Killing a teammate no longer adds all your earlier kills again in the history of campaign battles.",
+            "Clan banners above heads no longer show as a plain grey square while they load."
+          ]
+        },
+        {
+          "title": "Adjusted",
+          "items": [
+            "In StratLords battles, the marker above an ally shows their clan banner from the website. Without one, it shows the personal sigil they bought, or the army banner.",
+            "Armour protects less in campaign battles and sieges. The extra protection on worn armour is now 20% instead of 60%, for players and AI soldiers. Hits do more damage.",
+            "Moved a rock and lowered the ground near a corner of the walls at Jamiche and Vyincourd castles."
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.1.163",
+      "date": "2026-12-22",
+      "sections": [
+        {
+          "title": "Adjusted",
+          "items": [
+            "Ring Knockout keeps 16 fighters. Up to four reserves can fill empty places in signup order when warmup ends.",
+            "Last Standing tournaments can now host up to 32 fighters."
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.1.162",
+      "date": "2026-12-22",
+      "sections": [
+        {
+          "title": "New",
+          "items": [
+            "Last Standing gives everyone the same random infantry kit and one life in the Sturgian arena.",
+            "Ring Knockout starts with eight dueling rings. Cages and walls sink as winners advance, and AI fighters fill empty spots.",
+            "Press Tab in Ring Knockout to follow the bracket and see your next opponent.",
+            "Added support for scheduled arena tournaments. Approved players fight and everyone else can watch.",
+            "Prepared siege layouts for Halmar and Tulga, and for Veluca and Dhirim. The current campaign rotation stays the same."
+          ]
+        },
+        {
+          "title": "Fixed",
+          "items": [
+            "Rejoining while your old connection closes could crash the Lobby. The Lobby now waits for that connection to clear.",
+            "Fixed missing allied sigils during the first wave of spawns.",
+            "Scheduled tournaments wait if someone leaves an early countdown and retry saving results after a temporary failure.",
+            "Campaign field battles between players now give a missing team the full five minutes to join after warmup."
+          ]
+        },
+        {
+          "title": "Adjusted",
+          "items": [
+            "Your shield shows the army you fight for. Your armour and overhead sigil keep your clan's design."
+          ]
+        }
+      ]
+    }
+  ]
+}
