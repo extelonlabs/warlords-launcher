@@ -2,15 +2,15 @@
   "schemaVersion": 1,
   "branch": "StratLords",
   "sourceRepository": "MB-Warlords/The-Last-Concord",
-  "sourceCommit": "c3bb6dc63816d141c13f8020db9a9989637b7e70",
-  "version": "2.0.2",
+  "sourceCommit": "7f6e6a346bb33f69cc9fa01c1ad9e30e32b57a6b",
+  "version": "2.0.3",
   "requiredGameVersion": "v1.5.7",
   "requiredArmoryVersion": "v1.0.0.17",
-  "buildId": "5947caa51c7bd83f412054e8477f9b4faccd4f2a6de2796aa659592f4fdb1bf1",
-  "createdUtc": "2026-12-24T09:04:20.956292+00:00",
-  "package": "https://github.com/extelonlabs/warlords-launcher/releases/download/client-c3bb6dc63816-8c100c6c7862/Warlords-StratLords-2.0.2-c3bb6dc.zip",
-  "packageSha256": "8c100c6c7862315aa91f5c878360f4fa89253062e53dc26cd95474c4b0653cfa",
-  "packageSize": 1172787198,
+  "buildId": "ca89b528f81cd3f6cca9a78d5743ecd7776a1072796896e5465bcb9a0c85f07d",
+  "createdUtc": "2026-12-24T14:15:27.906485+00:00",
+  "package": "https://github.com/extelonlabs/warlords-launcher/releases/download/client-7f6e6a346bb3-cceda97f16af/Warlords-StratLords-2.0.3-7f6e6a3.zip",
+  "packageSha256": "cceda97f16af8acae13f55d9c6ada870a54acd30fc4299f869ec6150a4f789b9",
+  "packageSize": 1172795728,
   "files": [
     {
       "path": "AssetPackages/banner.tpac",
@@ -309,8 +309,8 @@
     },
     {
       "path": "GUI/Prefabs/Lobby/WLLobbyPage.Home.xml",
-      "size": 76984,
-      "sha256": "72d2c58efeb0a4a6a0bfc6d124efd472dc4b2e5af0f69c4a6bdf937c35a2973f"
+      "size": 78355,
+      "sha256": "ddc0947dbea1ff2a14f09e638d8082fcf8383d17f1fedd3b0c6b4779784cdd05"
     },
     {
       "path": "GUI/Prefabs/Lobby/WLLobbyPage.Intermission.xml",
@@ -669,8 +669,8 @@
     },
     {
       "path": "ModuleData/Languages/CNs/strings-warlords.xml",
-      "size": 136770,
-      "sha256": "5b6d0be3b3e4e624e08e9ff119d50cc6e0a2060dd2621e9b506abff60cefff56"
+      "size": 137264,
+      "sha256": "2a88c06238aa88a6e83b862f87075dd2ae53be49ede719940d3a24af1960c02b"
     },
     {
       "path": "ModuleData/Languages/DE/language_data.xml",
@@ -679,8 +679,8 @@
     },
     {
       "path": "ModuleData/Languages/DE/strings-warlords.xml",
-      "size": 138504,
-      "sha256": "204d7a703acded677968f678b229b18193d3f9fca973822588e50a81ff1511cf"
+      "size": 139478,
+      "sha256": "32ade899a1ece9b17f7fc5363009f5b658bec64bff21eb06ac4f0b7d8450ac3c"
     },
     {
       "path": "ModuleData/Languages/FR/language_data.xml",
@@ -689,8 +689,8 @@
     },
     {
       "path": "ModuleData/Languages/FR/strings-warlords.xml",
-      "size": 138672,
-      "sha256": "4313d72ef55e890536928345dd919184aac24ab7529f714ac4e5b40be0d4d1ff"
+      "size": 139636,
+      "sha256": "7ea4cfc850ca5938b9d2fe02e6bf488fc4bdee076c25e9949738952edd70d79b"
     },
     {
       "path": "ModuleData/Languages/PL/language_data.xml",
@@ -699,8 +699,8 @@
     },
     {
       "path": "ModuleData/Languages/PL/strings-warlords.xml",
-      "size": 131480,
-      "sha256": "60907bbae4447ce9afcc4ec7ab0091bacfecd0ea891683fd7751980398e284ec"
+      "size": 132434,
+      "sha256": "3819e39c2e094a318dae52bdfa83caeaeac141f61da63b19460891f6484444bd"
     },
     {
       "path": "ModuleData/Languages/RU/language_data.xml",
@@ -709,8 +709,8 @@
     },
     {
       "path": "ModuleData/Languages/RU/strings-warlords.xml",
-      "size": 133112,
-      "sha256": "80bbdfa95662cf3362f9e119d6b68f826f7565477c3f39534b83fe965b2ddd09"
+      "size": 134046,
+      "sha256": "9985197d604e59c6a09412c10a9c51a391f6323119caba4d3b13161d0aed239c"
     },
     {
       "path": "ModuleData/Languages/TR/language_data.xml",
@@ -719,8 +719,8 @@
     },
     {
       "path": "ModuleData/Languages/TR/strings-warlords.xml",
-      "size": 127792,
-      "sha256": "e668d9e9e4307014719757eeea9d327fe9996a5caeec93d0dc302f190a1ad90d"
+      "size": 128754,
+      "sha256": "4e5ac84288712978ae394951d6c01330774361265fd73a137a38012681334a94"
     },
     {
       "path": "ModuleData/UI/strategus-map-v1.png",
@@ -964,8 +964,8 @@
     },
     {
       "path": "ModuleData/stratlords-protocol.json",
-      "size": 109799,
-      "sha256": "6314989bc1ee2b315c72a307fd1e19cc8f3168346e658e88f4580a1b6a1ebcc9"
+      "size": 110181,
+      "sha256": "e696a8840c0f755d392f14980277af8d49b2ad1ea3fd5257c26cd2c00f185b48"
     },
     {
       "path": "ModuleData/stratlords-river-crossings.json",
@@ -975,7 +975,7 @@
     {
       "path": "ModuleData/stratlords-servers.json",
       "size": 3963,
-      "sha256": "f44498d4b2c6540d94907906792fd26fcd0196bb4f7fd7ff1c9d1fa0ce136616"
+      "sha256": "abc5408ae78530854fc9c0fe849ff7c08e5b11023abdf28ef629c83ba95120be"
     },
     {
       "path": "ModuleData/stratlords-village-playlist.json",
@@ -6410,7 +6410,7 @@
     {
       "path": "SubModule.xml",
       "size": 7214,
-      "sha256": "c9b743de38012229bc71cf77aef9352a1ec5a3fe04ef1d0adef55924cd8ef44b"
+      "sha256": "60da6429967192326375cd05e456d9e82b251b8056cd950821bcc28d1c65e8c0"
     },
     {
       "path": "bin/Win64_Shipping_Client/0Harmony.dll",
@@ -6429,23 +6429,23 @@
     },
     {
       "path": "bin/Win64_Shipping_Client/MBWarlords.LastConcord.GauntletUI.dll",
-      "size": 1455104,
-      "sha256": "1958acdf2384a7e2f58e3b4da88c19b3d44c7077802eed0fffacf63ee4ee627c"
+      "size": 1455616,
+      "sha256": "f10f584b53582caff3725c0fed8d6a714f83ae77787872b1f41909412bd575f2"
     },
     {
       "path": "bin/Win64_Shipping_Client/MBWarlords.LastConcord.View.dll",
       "size": 35840,
-      "sha256": "58f7ca1b3da9cb8bb7e86eaf477e8dc5887fd2e91fd08fbb34587c318efa1376"
+      "sha256": "da53a2c4ab351c34105e6d4b71924e3c8c2e8491be905431f1ee8a405d8629b9"
     },
     {
       "path": "bin/Win64_Shipping_Client/MBWarlords.LastConcord.dll",
-      "size": 2460160,
-      "sha256": "a121438ca41dd63c1a46ceb6bd9b9b92bee4262d46ac3cc3318e0826c065a5a3"
+      "size": 2478080,
+      "sha256": "bf92e9153071c9ed0404fa31a00b930acdfdc7382f9096bbccd1976f2d8e1dc2"
     },
     {
       "path": "bin/Win64_Shipping_Client/StrategusBattleBridge.GauntletUI.dll",
       "size": 640000,
-      "sha256": "1983841654feb50fdba0d78fba65a6557ef74dfc8a4ddf5c648d06615e8374ba"
+      "sha256": "94da2955360a15ad40f99f0cf1a83e8e6a634ac0d0f3099511b883f4cb03e92b"
     }
   ]
 }
