@@ -2,15 +2,15 @@
   "schemaVersion": 1,
   "branch": "StratLords",
   "sourceRepository": "MB-Warlords/The-Last-Concord",
-  "sourceCommit": "8fc29d09a3320a07bffb4c30d528b1bbc69629d3",
-  "version": "2.0.4",
+  "sourceCommit": "180d070dd35e7cac85d0e8d5626bb9fbd5f97186",
+  "version": "2.0.5",
   "requiredGameVersion": "v1.5.7",
   "requiredArmoryVersion": "v1.0.0.17",
-  "buildId": "b0c3430812cda023c57029fca674553525218fe121774761a94c7496bdd8a606",
-  "createdUtc": "2026-12-25T00:19:27.908588+00:00",
-  "package": "https://github.com/extelonlabs/warlords-launcher/releases/download/client-8fc29d09a332-b43fa0cd8a3a/Warlords-StratLords-2.0.4-8fc29d0.zip",
-  "packageSha256": "b43fa0cd8a3ab3786adef1cd77101085254ddea9e0f168eabff76fc211ebd871",
-  "packageSize": 1172796444,
+  "buildId": "993f033dd6a0986481eec3f4dc8254b5b7dda8074de053fe0a39abf445847108",
+  "createdUtc": "2026-12-25T02:20:28.287494+00:00",
+  "package": "https://github.com/extelonlabs/warlords-launcher/releases/download/client-180d070dd35e-2e7edabdb8f5/Warlords-StratLords-2.0.5-180d070.zip",
+  "packageSha256": "2e7edabdb8f52309d6872f117026adb047ee0a60378647aa0e7940edbe0b3ef4",
+  "packageSize": 1171696280,
   "files": [
     {
       "path": "AssetPackages/banner.tpac",
@@ -544,8 +544,8 @@
     },
     {
       "path": "GUI/Prefabs/StrategusBattleStories.xml",
-      "size": 26972,
-      "sha256": "c09d03d21cf944079045c65722b70a862c8ba8698f49d7377e1c57db838c6e5a"
+      "size": 26566,
+      "sha256": "f9323670b5f86e169427315dc12ebe4e2a518c4d0dc1efb05b0fe0b2f15ef737"
     },
     {
       "path": "GUI/Prefabs/StrategusCommanders.xml",
@@ -965,7 +965,7 @@
     {
       "path": "ModuleData/stratlords-protocol.json",
       "size": 110181,
-      "sha256": "0d3c151577669a29e493ef342731bc7935a201580fdb04ac0ec3864f081f727a"
+      "sha256": "fef08a9306c541332d5cc532dc2230c5b958f65463fd7d25665f662f90064bde"
     },
     {
       "path": "ModuleData/stratlords-river-crossings.json",
@@ -975,12 +975,12 @@
     {
       "path": "ModuleData/stratlords-servers.json",
       "size": 3963,
-      "sha256": "8ade48b7f9c77a85d55836662dbcd20967f59ddc2906310f4f15a8eeeb6f819c"
+      "sha256": "becb50739c28e7a4fe2a019ffe067470bbff708493d14db0ae5772967783ad6f"
     },
     {
       "path": "ModuleData/stratlords-village-playlist.json",
       "size": 81074,
-      "sha256": "31929ca294e1f2d25dbdf4a852b9d7d1fafe1cee56ea59dc772686059edbd641"
+      "sha256": "5d50edae219d7c3c79e331dc9e864d4389ee9b8123e03b3a8411947572000f2d"
     },
     {
       "path": "ModuleData/wl_badges.xml",
@@ -1389,8 +1389,8 @@
     },
     {
       "path": "SceneObj/Baravenos_Encirclement/scene.xscene",
-      "size": 1523785,
-      "sha256": "89e3150ff8caad9eb74afd86774c3a5baad871533fee429bb44a1b7bec42fae7"
+      "size": 1516554,
+      "sha256": "e4a3b1989d5e2fe9667987ebc348b4eeec82439c94f8d2b27dc7e38bac48f714"
     },
     {
       "path": "SceneObj/Baravenos_Encirclement/terrain.bin",
@@ -1414,8 +1414,8 @@
     },
     {
       "path": "SceneObj/CarribeanQueenBTL/scene.xscene",
-      "size": 98267,
-      "sha256": "d04918f3f4e699e1f00d077829610307c22961474d17f4c957bb1c59225d7a32"
+      "size": 95638,
+      "sha256": "ba107e184abd07b9431762aefaeead13e554c95ce02ba87fcf25960dfa9bf997"
     },
     {
       "path": "SceneObj/CarribeanQueenBTL/terrain.bin",
@@ -1439,8 +1439,8 @@
     },
     {
       "path": "SceneObj/CarribeanQueenTDM/scene.xscene",
-      "size": 71162,
-      "sha256": "f5622bac0e8846a513f880bb43bf8a4e72ded567c26671fc38f6c3cfb0e090ab"
+      "size": 69085,
+      "sha256": "15c3ae9819aa76384974937857ff3490840a458e0581533f7bbe1793ab96439d"
     },
     {
       "path": "SceneObj/CarribeanQueenTDM/terrain.bin",
@@ -1499,8 +1499,8 @@
     },
     {
       "path": "SceneObj/Fort_Of_Honour/scene.xscene",
-      "size": 727894,
-      "sha256": "11b147066fd1dca411017bf924c37addd9a13eee57b5566ee11d9104ab5a7093"
+      "size": 717961,
+      "sha256": "9c5b8568dfc38dc1efeb941be337ac753ff93e1ad2bcaeb0e10411e97cb002fb"
     },
     {
       "path": "SceneObj/Fort_Of_Honour/terrain.bin",
@@ -1599,8 +1599,8 @@
     },
     {
       "path": "SceneObj/HauntedTownBTL/scene.xscene",
-      "size": 177921,
-      "sha256": "1b1f13eea56b2535503026d39854ba1f131d6abcd6836993f92ae0b1cd52a822"
+      "size": 172397,
+      "sha256": "366d5d3c54f7fb50297662d152c3fd4483bd399b8f1ffb3a354c109153c32c86"
     },
     {
       "path": "SceneObj/HauntedTownBTL/terrain.bin",
@@ -1629,8 +1629,8 @@
     },
     {
       "path": "SceneObj/HauntedTownTDM/scene.xscene",
-      "size": 175138,
-      "sha256": "ac8eda1e830ab22882acb2a7d0fac4140c96f2c7ad41c12fec6c6710d55f3fb2"
+      "size": 169614,
+      "sha256": "2181698350bce2380c8bf5dc14ae1449993d36f5930df37384302648ffd133ef"
     },
     {
       "path": "SceneObj/HauntedTownTDM/terrain.bin",
@@ -1654,8 +1654,8 @@
     },
     {
       "path": "SceneObj/Neuenburg/scene.xscene",
-      "size": 1161585,
-      "sha256": "1430ed3c965848bf018e9683cd8afae805edf4eaf1538813f7ee13a98c6b3aaa"
+      "size": 1161446,
+      "sha256": "04d5c6932193b85028a68187278dada750f2b26e8f2b9780b387a25518fc8bbc"
     },
     {
       "path": "SceneObj/Neuenburg/terrain.bin",
@@ -1714,8 +1714,8 @@
     },
     {
       "path": "SceneObj/Strat_Arena_1/scene.xscene",
-      "size": 221046,
-      "sha256": "8d8c83d9d36533c445297decdf7334d3c6e5bd26817bcb1cacf774a7ec037e1e"
+      "size": 220789,
+      "sha256": "59b8742ded893736dd9e6a69baa1537d8f41dab220503f757a823d898ac818d8"
     },
     {
       "path": "SceneObj/Strat_Arena_1/terrain.bin",
@@ -1744,8 +1744,8 @@
     },
     {
       "path": "SceneObj/Strat_Arena_Exp/scene.xscene",
-      "size": 220725,
-      "sha256": "1544c17354edb22d139a531cbf591a85f746f22c87d5f7b15e1ccf1154e53f20"
+      "size": 220476,
+      "sha256": "d04698ccc1a70fcbd644506abdd9074d56310ccc63ee818d73fed9461c896545"
     },
     {
       "path": "SceneObj/Strat_Arena_Exp/terrain.bin",
@@ -1769,8 +1769,8 @@
     },
     {
       "path": "SceneObj/Strat_T_1/scene.xscene",
-      "size": 1462226,
-      "sha256": "e2bc0793e732f60865f8207a5480ded0cc58d2c4590591cf3d08f8e4c450d87a"
+      "size": 1400041,
+      "sha256": "69a29692a0eda74c5da510d4c2d18ca860157e1887013a4d090f1715a4b240b8"
     },
     {
       "path": "SceneObj/Strat_T_1/terrain.bin",
@@ -1794,8 +1794,8 @@
     },
     {
       "path": "SceneObj/Strat_T_10/scene.xscene",
-      "size": 2580794,
-      "sha256": "b39d52dcccb1ee4a3cd48dd8c49e22afaca029e218157398ca0dd5dd9b48cc6e"
+      "size": 2579780,
+      "sha256": "2f60c41e457490478eb5f28a90deee39665aba564d74b8923151929cdb88778b"
     },
     {
       "path": "SceneObj/Strat_T_10/terrain.bin",
@@ -1820,7 +1820,7 @@
     {
       "path": "SceneObj/Strat_T_11/scene.xscene",
       "size": 1442109,
-      "sha256": "6cd0c4e6fd9478af3d0edb1ba4a08d5900355ef880ce550935016b11e1739c03"
+      "sha256": "211cbf404d7e57b1081f408f037f56db03b1ae548f4727297edeb763c8b697b5"
     },
     {
       "path": "SceneObj/Strat_T_11/terrain.bin",
@@ -1894,8 +1894,8 @@
     },
     {
       "path": "SceneObj/Strat_T_14/scene.xscene",
-      "size": 2035741,
-      "sha256": "f8a15325d289e005e72224bbd230c02875e4f0fc1f07e21673538b34bee97548"
+      "size": 2035583,
+      "sha256": "005fabcc11aa9138b76dfbe947ff8aa43486e7bbbb7b3199de7ae800f333d0d6"
     },
     {
       "path": "SceneObj/Strat_T_14/terrain.bin",
@@ -1920,7 +1920,7 @@
     {
       "path": "SceneObj/Strat_T_15/scene.xscene",
       "size": 866773,
-      "sha256": "9a4f8ade098cf8e3be5256d15d5cf5bbd78fc71e470937153c028da57e2ca053"
+      "sha256": "1ebfb49d37feabd6eb7197ac4a034b7ac606a3ba4aa9e8d02a731694a180dae6"
     },
     {
       "path": "SceneObj/Strat_T_15/terrain.bin",
@@ -1944,8 +1944,8 @@
     },
     {
       "path": "SceneObj/Strat_T_16/scene.xscene",
-      "size": 1986846,
-      "sha256": "222e8442f9e4891e459921ae700b3483dcc2ca57765d07f27162d73eee825619"
+      "size": 1986845,
+      "sha256": "4c0b6813aae12a033facf68319bb0f31016f9541f2c715675499c595381b8ad7"
     },
     {
       "path": "SceneObj/Strat_T_16/terrain.bin",
@@ -1969,8 +1969,8 @@
     },
     {
       "path": "SceneObj/Strat_T_17/scene.xscene",
-      "size": 2222963,
-      "sha256": "dbe89e07a37895030d03528a21ac0a74ecf2f6ef7f8b7201da41fd30e21df5e5"
+      "size": 2222596,
+      "sha256": "30e7f7a3385d5093952f8fc031b07eeecfe9f433efd8b9b1c8482c15af69061c"
     },
     {
       "path": "SceneObj/Strat_T_17/terrain.bin",
@@ -2019,8 +2019,8 @@
     },
     {
       "path": "SceneObj/Strat_T_19/scene.xscene",
-      "size": 1105868,
-      "sha256": "62ed543a6f5974fc2ae39a2e5496663aeb87914d8b0ecdf078cff0f2be443277"
+      "size": 1105705,
+      "sha256": "d61d5885a4c736bd6464d3faecd5bb9101053e4728a53f4de20a03ec4529bf2e"
     },
     {
       "path": "SceneObj/Strat_T_19/terrain.bin",
@@ -2044,8 +2044,8 @@
     },
     {
       "path": "SceneObj/Strat_T_2/scene.xscene",
-      "size": 1592585,
-      "sha256": "b3721b576250e7c8aa500ff806fcedea93a6b430b283f7413d1b23a5dc67618e"
+      "size": 1393802,
+      "sha256": "e9a25aa9b5d841e7ce5e84540256fb18451ec326bc2bad556a8e044c949f0533"
     },
     {
       "path": "SceneObj/Strat_T_2/terrain.bin",
@@ -2069,8 +2069,8 @@
     },
     {
       "path": "SceneObj/Strat_T_20/scene.xscene",
-      "size": 2459137,
-      "sha256": "1b17de665ba5945e145d5fa4baaf30a3f5708f28e30b63ff3c6a96f20f5df474"
+      "size": 2459136,
+      "sha256": "74dc94073b1518135d1adebaee7d6533506c61238e4741d2a276d291435f9272"
     },
     {
       "path": "SceneObj/Strat_T_20/terrain.bin",
@@ -2144,8 +2144,8 @@
     },
     {
       "path": "SceneObj/Strat_T_23/scene.xscene",
-      "size": 1067530,
-      "sha256": "d460ccd74e22a8f48bbb1eacbf0d015ef3413513263bc07fd0266626318080de"
+      "size": 1023197,
+      "sha256": "fd51c00a2f5aa92e62ca1dde95ff07752f358daa11f609b03d0176715f37fad4"
     },
     {
       "path": "SceneObj/Strat_T_23/terrain.bin",
@@ -2169,8 +2169,8 @@
     },
     {
       "path": "SceneObj/Strat_T_24/scene.xscene",
-      "size": 1005191,
-      "sha256": "28d10e0f85df24eedc9baef949638f8adc7efb3a402ce41989b0d5b6983436b2"
+      "size": 1004828,
+      "sha256": "3b13ada0ba2b5edafdfee8970bbb66091aa29bde4882578f4753fb20ec9687c5"
     },
     {
       "path": "SceneObj/Strat_T_24/terrain.bin",
@@ -2219,8 +2219,8 @@
     },
     {
       "path": "SceneObj/Strat_T_26/scene.xscene",
-      "size": 1304157,
-      "sha256": "a48124855ec3c031053ce4c9b55f70c53213a09ab858a9025ce6900c2d1b4df1"
+      "size": 1298261,
+      "sha256": "3c7ef30af6472ef25861b32e089ee9584dc80b39caaf6e9a089c5651e75adad1"
     },
     {
       "path": "SceneObj/Strat_T_26/terrain.bin",
@@ -2244,8 +2244,8 @@
     },
     {
       "path": "SceneObj/Strat_T_27/scene.xscene",
-      "size": 1949218,
-      "sha256": "476acfbf0b4280218f9a1d86667120e35bffdfb2976f9522de5c5a7e4d7c95dc"
+      "size": 1878349,
+      "sha256": "7976d33d5fb5a73f64c146bd6345a3289c99db9c34c19018e97a7c987be749ab"
     },
     {
       "path": "SceneObj/Strat_T_27/terrain.bin",
@@ -2269,8 +2269,8 @@
     },
     {
       "path": "SceneObj/Strat_T_28/scene.xscene",
-      "size": 2931703,
-      "sha256": "ad129d94f4a1403dfb04bbe0d28a57dd9bd81e58ff794d24a111cc431c733ca0"
+      "size": 2813792,
+      "sha256": "8b1b204d3edf89e522498fd16e9f2eed0a498cfdec970cb0b8d93286e51ba963"
     },
     {
       "path": "SceneObj/Strat_T_28/terrain.bin",
@@ -2294,8 +2294,8 @@
     },
     {
       "path": "SceneObj/Strat_T_29/scene.xscene",
-      "size": 1794787,
-      "sha256": "a44632742337a03184c63294d8affa570fd7e5e3a177fba355252a42a73e933e"
+      "size": 1660429,
+      "sha256": "2b925ab0c945d1295df8da77236ca8112884dc298c0a0127aea387b24abc54c3"
     },
     {
       "path": "SceneObj/Strat_T_29/terrain.bin",
@@ -2344,8 +2344,8 @@
     },
     {
       "path": "SceneObj/Strat_T_30/scene.xscene",
-      "size": 2416142,
-      "sha256": "7f8aa672173113d592f4021d759e6ef46713c2826db6c7ff33ac83e881bacaef"
+      "size": 2338610,
+      "sha256": "782e2b0aba1fdf844284a98541d2d3a32e72802fcb224c13c85464fbbe69232b"
     },
     {
       "path": "SceneObj/Strat_T_30/terrain.bin",
@@ -2369,8 +2369,8 @@
     },
     {
       "path": "SceneObj/Strat_T_32/scene.xscene",
-      "size": 2506972,
-      "sha256": "e03c95c1e07d696e57fc7fc74dbfca27f84e28c5c5f6d10f3ce64222d58ffff0"
+      "size": 2506971,
+      "sha256": "9f1da35903bd8c9b39eb19a0d52f2fc13010aacc711d8e8db5cac82cf08158ca"
     },
     {
       "path": "SceneObj/Strat_T_32/terrain.bin",
@@ -2394,8 +2394,8 @@
     },
     {
       "path": "SceneObj/Strat_T_33/scene.xscene",
-      "size": 2367531,
-      "sha256": "2dbf5c1e12f6e1999b8e669abab97891d55809284375a126f2297df37dc6ff91"
+      "size": 2296926,
+      "sha256": "f41508a3694922a6f26c265ec672fe399413cfc7c98fed488b04d83ac929450f"
     },
     {
       "path": "SceneObj/Strat_T_33/terrain.bin",
@@ -2419,8 +2419,8 @@
     },
     {
       "path": "SceneObj/Strat_T_4/scene.xscene",
-      "size": 1545546,
-      "sha256": "b52b7d7fd9bbaf714e9a089dd059e027b5f9f3979837db8b1e2ec1c6097e1293"
+      "size": 1544971,
+      "sha256": "d3f7b24243d10f080359311adee1b4e55b233f3fe3cf0d074f67a25ebc3a47eb"
     },
     {
       "path": "SceneObj/Strat_T_4/terrain.bin",
@@ -2444,8 +2444,8 @@
     },
     {
       "path": "SceneObj/Strat_T_5/scene.xscene",
-      "size": 926702,
-      "sha256": "68b73d3bba3b2e9a0d07b49afaa3d94c2f8d93d0c25ea3387d0aac5b8584130d"
+      "size": 926549,
+      "sha256": "e940ee040585710a122ebde5a37c0877bf98fb184e2575fcf7c02ee3a544bccb"
     },
     {
       "path": "SceneObj/Strat_T_5/terrain.bin",
@@ -2494,8 +2494,8 @@
     },
     {
       "path": "SceneObj/Strat_T_7/scene.xscene",
-      "size": 1872062,
-      "sha256": "31f28cf5f93dc0f37681b8ec24f6be2d080af546be9297f8b11cc93308d3353d"
+      "size": 1872061,
+      "sha256": "0257cd2f1b5ceb409adb5e944709d3fe171fe75b4158a4a7fdafb6b7e039699e"
     },
     {
       "path": "SceneObj/Strat_T_7/terrain.bin",
@@ -2519,8 +2519,8 @@
     },
     {
       "path": "SceneObj/Strat_T_8/scene.xscene",
-      "size": 1639735,
-      "sha256": "3445b0391fef41f0a02ed33702292887b46aff6d73db4a1b60245791b5ec08c9"
+      "size": 1632017,
+      "sha256": "f44efc9d8794202f29e69c3c0ef992b49ac806cf8d109111d211240c69f54b7c"
     },
     {
       "path": "SceneObj/Strat_T_8/terrain.bin",
@@ -2574,8 +2574,8 @@
     },
     {
       "path": "SceneObj/SwampBrawlBTL/scene.xscene",
-      "size": 190344,
-      "sha256": "2c920f6b792c13a211bac1f7694f43ecc07b31f793f1ad1f41d3acbafec32e40"
+      "size": 185097,
+      "sha256": "fe93704981a14082a37b2c5f343371bf104104850ebde2eb14ce166c06a8e1d2"
     },
     {
       "path": "SceneObj/SwampBrawlBTL/terrain.bin",
@@ -2604,8 +2604,8 @@
     },
     {
       "path": "SceneObj/SwampBrawlTDM/scene.xscene",
-      "size": 187558,
-      "sha256": "fe3291117816a846c79f0a490666fefd4df9222ac72fd583f14bd2fe0f8ae91c"
+      "size": 182311,
+      "sha256": "e85408001cc5c2edec6dbbd615a9bc34184102c1d2b72e659401b6b68b04e4ff"
     },
     {
       "path": "SceneObj/SwampBrawlTDM/terrain.bin",
@@ -2629,8 +2629,8 @@
     },
     {
       "path": "SceneObj/ThunderDomeTDM/scene.xscene",
-      "size": 147956,
-      "sha256": "4126844aaf2bdceec2cc3bfef1184e7c8be6826e9030f5032651d6364b8eb4c7"
+      "size": 145611,
+      "sha256": "dcf8fc94b8c6ef753f6bdf7212c43b4284aeae13652261a87af8c2517f7cf57a"
     },
     {
       "path": "SceneObj/ThunderDomeTDM/terrain.bin",
@@ -2769,8 +2769,8 @@
     },
     {
       "path": "SceneObj/crpg_battle_canyon/scene.xscene",
-      "size": 401614,
-      "sha256": "f8e4ab2134791fcec698a2d9bb425a0857711804a67954efb0733d1f29ac007f"
+      "size": 376636,
+      "sha256": "d2d3269d91df44cb92138ed44294fd960d21b863f539c7f2e9c1a93cc88a9a63"
     },
     {
       "path": "SceneObj/crpg_battle_canyon/terrain.bin",
@@ -2809,8 +2809,8 @@
     },
     {
       "path": "SceneObj/crpg_battle_drakenburg/scene.xscene",
-      "size": 1076342,
-      "sha256": "58e1eb0411959a5bae93d3658ee871dc720185ed63d03f523c6a0f6cee6f23fb"
+      "size": 1068053,
+      "sha256": "c7b80576bd89ba6d12bc51d0f298e19df75f0bb8f50211c3009a1923db40ef05"
     },
     {
       "path": "SceneObj/crpg_battle_drakenburg/terrain.bin",
@@ -2874,8 +2874,8 @@
     },
     {
       "path": "SceneObj/crpg_battle_festival/scene.xscene",
-      "size": 3043561,
-      "sha256": "398fbf5b1e27341c88559c020b43909a477067fd741b6134e717bfab87a235f6"
+      "size": 3033564,
+      "sha256": "ad9190d5c7aaa96972efcb6969df7bd67cbfce7618387d52fc5abd5d2767e50c"
     },
     {
       "path": "SceneObj/crpg_battle_festival/terrain.bin",
@@ -2909,8 +2909,8 @@
     },
     {
       "path": "SceneObj/crpg_battle_fieldbytheriver/scene.xscene",
-      "size": 675916,
-      "sha256": "25dae8a5b1c00ff2ac6ab1c4e2ac92543d1ada08ac1b5dca9ba220518571c8fa"
+      "size": 666384,
+      "sha256": "b655614c637255edffdc1ea7fe783fb1ddcc0ee3031c76da4f3f65acee4bb969"
     },
     {
       "path": "SceneObj/crpg_battle_fieldbytheriver/terrain.bin",
@@ -2974,8 +2974,8 @@
     },
     {
       "path": "SceneObj/crpg_battle_ghosttown/scene.xscene",
-      "size": 274290,
-      "sha256": "caefd81cce90ecc6b0ebd01311a5e9968ac2349f2d227c201dcc56b117de2009"
+      "size": 273324,
+      "sha256": "0066a4921c9f9a8c58163e9daed22a3573746b54d1bc52d779c239cb348509be"
     },
     {
       "path": "SceneObj/crpg_battle_ghosttown/terrain.bin",
@@ -3009,8 +3009,8 @@
     },
     {
       "path": "SceneObj/crpg_battle_hadiiqa/scene.xscene",
-      "size": 790177,
-      "sha256": "2c4a231a348e9e99f87473773fbbf821a36a61a09f93c9d3ab370858c04e8b50"
+      "size": 786863,
+      "sha256": "77101653b9e5c70646c61da245e286d49c876a94c5c7ff41cf623d9f4a5625aa"
     },
     {
       "path": "SceneObj/crpg_battle_hadiiqa/terrain.bin",
@@ -3049,8 +3049,8 @@
     },
     {
       "path": "SceneObj/crpg_battle_islandvillage/scene.xscene",
-      "size": 983056,
-      "sha256": "e9264822e9bc3a1aecaf7e24fb84e61881c183693085254adfb044476a9f3a19"
+      "size": 982729,
+      "sha256": "b19aaa46ed31064159ea5fdad1f98bfa621d5e7f1b25bc526ee667eafc2912a4"
     },
     {
       "path": "SceneObj/crpg_battle_islandvillage/terrain.bin",
@@ -3084,8 +3084,8 @@
     },
     {
       "path": "SceneObj/crpg_battle_ketilsfarm/scene.xscene",
-      "size": 444725,
-      "sha256": "f6721361bf9f03bf9867044557d59702f1d23be2ad3e9051a402bffe8f59a007"
+      "size": 442241,
+      "sha256": "484b307c95e62348b19efc3fb21ea41f3d5c4b8e57d692309ad664ac851b0637"
     },
     {
       "path": "SceneObj/crpg_battle_ketilsfarm/terrain.bin",
@@ -3119,8 +3119,8 @@
     },
     {
       "path": "SceneObj/crpg_battle_killington/scene.xscene",
-      "size": 458215,
-      "sha256": "88710d13a65e2e060d7694d38d6da691e5def1e423ea935e193960ff10fd0dbe"
+      "size": 456973,
+      "sha256": "76590286cb83abf083d32a0c5e506ae409282c97743be3aa1b7cbc41cf9cfdb0"
     },
     {
       "path": "SceneObj/crpg_battle_killington/terrain.bin",
@@ -3149,8 +3149,8 @@
     },
     {
       "path": "SceneObj/crpg_battle_kingsroad/scene.xscene",
-      "size": 406303,
-      "sha256": "28ee92e9edf29397486ec9fd55db9e2890935098d9c2ffe9b92a6657124fadde"
+      "size": 393326,
+      "sha256": "3dfab6debec21becd7b1ce8b526e7f4000c3d7a522da3cfc5651ce7be26acda5"
     },
     {
       "path": "SceneObj/crpg_battle_kingsroad/terrain.bin",
@@ -3184,8 +3184,8 @@
     },
     {
       "path": "SceneObj/crpg_battle_moonlittownship/scene.xscene",
-      "size": 1422234,
-      "sha256": "ddb5478ff8c8149c58f5912c9da8948f12057dfa0bd636adffde3bdb4880eb04"
+      "size": 1422096,
+      "sha256": "775cd0d8d8fef0b02cacc51c82663a4a69e3a5eeed5ad23c3c6c9bd9cebb98d7"
     },
     {
       "path": "SceneObj/crpg_battle_moonlittownship/terrain.bin",
@@ -3219,8 +3219,8 @@
     },
     {
       "path": "SceneObj/crpg_battle_morass/scene.xscene",
-      "size": 1098641,
-      "sha256": "61d2d0fba4e8eefaa19dedc342463ce312c3704f8707c0ac2b02ef30cbceab84"
+      "size": 1092426,
+      "sha256": "55ba60431decacd08861ea57c1eba88eab09a3b6ae4846fc85bbfc57ab4b8895"
     },
     {
       "path": "SceneObj/crpg_battle_morass/terrain.bin",
@@ -3254,8 +3254,8 @@
     },
     {
       "path": "SceneObj/crpg_battle_orsennia/scene.xscene",
-      "size": 1919659,
-      "sha256": "5094d53df425ef1e6e39198647abe8b13f4947acda7e7e29c68a662bc9b11783"
+      "size": 1898722,
+      "sha256": "37fca8c33678289a02f1d5338b87c34d57acfb7b3fe00ea65dae4187d207e8ca"
     },
     {
       "path": "SceneObj/crpg_battle_orsennia/terrain.bin",
@@ -3359,8 +3359,8 @@
     },
     {
       "path": "SceneObj/crpg_battle_verloren/scene.xscene",
-      "size": 1066572,
-      "sha256": "13495c4bc756e84637142cbc11f48055aa4094eb068657b9786add9e01de9515"
+      "size": 1066155,
+      "sha256": "4c5821a207c07e96b353da658eafab654c7e1200b5a58f09cfe93def1856a1f2"
     },
     {
       "path": "SceneObj/crpg_battle_verloren/terrain.bin",
@@ -3394,8 +3394,8 @@
     },
     {
       "path": "SceneObj/crpg_battle_waterwaytojelkala/scene.xscene",
-      "size": 271906,
-      "sha256": "132a435685928caacab354b98299697f34472c72f3b58f16a211cd5e83e87c50"
+      "size": 269007,
+      "sha256": "53095ee54fac01f84399ac3c73d03bc01fe608857186eb741a2f2ca6b78c01e7"
     },
     {
       "path": "SceneObj/crpg_battle_waterwaytojelkala/terrain.bin",
@@ -3429,8 +3429,8 @@
     },
     {
       "path": "SceneObj/crpg_battle_westveen/scene.xscene",
-      "size": 786123,
-      "sha256": "25af0f9c611df2d5afaee1243a228d3b6509f5322ad283a9dac258ec758330aa"
+      "size": 781826,
+      "sha256": "3b5821494787cf993dc45fef84278fc40004a99dd21bedff959a0c6489d6f633"
     },
     {
       "path": "SceneObj/crpg_battle_westveen/terrain.bin",
@@ -3464,8 +3464,8 @@
     },
     {
       "path": "SceneObj/crpg_battle_whitebridge/scene.xscene",
-      "size": 1028098,
-      "sha256": "afdc27db3644d716602bc720da5ecb5d943ebcf8056b5ed848374830356c9aa9"
+      "size": 986141,
+      "sha256": "38ca537267d3c7d3cead77d4d25af7c9b9f09617531ee024bb91b4655cbaa452"
     },
     {
       "path": "SceneObj/crpg_battle_whitebridge/terrain.bin",
@@ -3539,8 +3539,8 @@
     },
     {
       "path": "SceneObj/crpg_conquest_fjallborn/scene.xscene",
-      "size": 2779046,
-      "sha256": "f16711348df7b592c6cd6ac410b80484a4ac7cbe399a563323644685811491da"
+      "size": 2769452,
+      "sha256": "3c7b2b6e00245c68527781cad2c99a8c32bf625d27429a14af30249d1c53e04c"
     },
     {
       "path": "SceneObj/crpg_conquest_fjallborn/terrain.bin",
@@ -3574,8 +3574,8 @@
     },
     {
       "path": "SceneObj/crpg_conquest_thewhitecity/scene.xscene",
-      "size": 8312436,
-      "sha256": "e6e57e3a92504fc7c4471a1eb7a37d5697d5bc4fe3a9cb595d847fa4b70288a1"
+      "size": 8300571,
+      "sha256": "e73b478f87b29bdd50e54da94051dbdfdcb153a8f82b021acf58439d66727e38"
     },
     {
       "path": "SceneObj/crpg_conquest_thewhitecity/terrain.bin",
@@ -3614,8 +3614,8 @@
     },
     {
       "path": "SceneObj/mp_adimiduel_empire/scene.xscene",
-      "size": 286505,
-      "sha256": "8f0c3864b60068f7f1435ad711f1a948a3517bd6aa1f0c2ec1cea344bb0ff663"
+      "size": 284718,
+      "sha256": "05795be8e23ccfed57cace1a3a492a40c4cda653d0290a71854e28bd3f562634"
     },
     {
       "path": "SceneObj/mp_adimiduel_empire/terrain.bin",
@@ -3649,8 +3649,8 @@
     },
     {
       "path": "SceneObj/mp_adimiduel_vlandia/scene.xscene",
-      "size": 271789,
-      "sha256": "1463d458cac77936f16d66e5b4e43d31d83d3abed1f791fc2b29208d9aa73acc"
+      "size": 269729,
+      "sha256": "8da6251bea24d7a17a986efc2ae9902a5a8a3b1b5950f9fb374f6b38007c1772"
     },
     {
       "path": "SceneObj/mp_adimiduel_vlandia/terrain.bin",
@@ -3739,8 +3739,8 @@
     },
     {
       "path": "SceneObj/mp_bnl_abandoned_v2/scene.xscene",
-      "size": 1524786,
-      "sha256": "aa8825e9672a66f0160307b6fdf53ec123f9ca6025607190dc585bbdbcb2cd58"
+      "size": 1522816,
+      "sha256": "7e0bdd24240173109c6b1782e12472d18f499e91b66b91aba83390e69e2776e4"
     },
     {
       "path": "SceneObj/mp_bnl_abandoned_v2/terrain.bin",
@@ -3779,8 +3779,8 @@
     },
     {
       "path": "SceneObj/mp_bnl_lighthouse/scene.xscene",
-      "size": 633728,
-      "sha256": "f0db4f411bf17b1cec48b79e71c37c3ef29fdcf594e3331d68e81fa9e56ce7ad"
+      "size": 630911,
+      "sha256": "0834ac194dea35b0f249a10abc9ac8c3785614daa7684c0cb2e7114dd0a46a93"
     },
     {
       "path": "SceneObj/mp_bnl_lighthouse/terrain.bin",
@@ -3814,8 +3814,8 @@
     },
     {
       "path": "SceneObj/mp_bnl_lycaronsdistricts/scene.xscene",
-      "size": 655486,
-      "sha256": "789273e12377025d083c7f193433352da0e63bd5c38728cd5303a050a95c6076"
+      "size": 651696,
+      "sha256": "faef00bae45ac9e98c77b4f807aaf08bc277f5d6be6914c665acaba5433c7732"
     },
     {
       "path": "SceneObj/mp_bnl_lycaronsdistricts/terrain.bin",
@@ -3854,8 +3854,8 @@
     },
     {
       "path": "SceneObj/mp_bnl_purplehaze/scene.xscene",
-      "size": 1122384,
-      "sha256": "0d220b15a5c28c83de297e44769aa2be0751837ec0aee0f7d7feedb63b8ca49f"
+      "size": 1117028,
+      "sha256": "e217e5cafdedbb3400f6d1b0153f02acb4db1c006366a58aff124f696c6f5d06"
     },
     {
       "path": "SceneObj/mp_bnl_purplehaze/terrain.bin",
@@ -3884,8 +3884,8 @@
     },
     {
       "path": "SceneObj/mp_bnl_quarry/scene.xscene",
-      "size": 534381,
-      "sha256": "ae31385360dc8b0548cd448cfa1e64550f34afe2c214f7e14ee301de739a9435"
+      "size": 526888,
+      "sha256": "5a78ed953883d1d363f95c2269deb57fe67e9a3abb5a21391150616afde846be"
     },
     {
       "path": "SceneObj/mp_bnl_quarry/terrain.bin",
@@ -3919,8 +3919,8 @@
     },
     {
       "path": "SceneObj/mp_bnl_vatnborg/scene.xscene",
-      "size": 513188,
-      "sha256": "1e6acc7c64ac43e3241abcc48a9de5425db02ddfe43681ebb4162e698d120994"
+      "size": 512908,
+      "sha256": "20f5a2a09458248ac42932ba20b834a434aa4116171ab06b342631ac6135ac5c"
     },
     {
       "path": "SceneObj/mp_bnl_vatnborg/terrain.bin",
@@ -3944,8 +3944,8 @@
     },
     {
       "path": "SceneObj/mp_contest_ankiniyas/scene.xscene",
-      "size": 1968122,
-      "sha256": "85dabfc0c504e1cd50e6734fd1e53ac132ed862eceeb29efcfeac93b449f3093"
+      "size": 1967708,
+      "sha256": "9fcee949818e386833d03c0898639622437a3537f8f882ffd18602340eeac99d"
     },
     {
       "path": "SceneObj/mp_contest_ankiniyas/terrain.bin",
@@ -4114,8 +4114,8 @@
     },
     {
       "path": "SceneObj/scn_nm_turin_castle/scene.xscene",
-      "size": 1012439,
-      "sha256": "b4b4b1271b151de096b0b0884d153bea53460deab22f30a6b89d9a0a71c1586c"
+      "size": 1012300,
+      "sha256": "5ad2b2cb57b447a619a9621afc34a8eb42cfac72aa7e28fe3233e51769a44228"
     },
     {
       "path": "SceneObj/scn_nm_turin_castle/terrain.bin",
@@ -4259,8 +4259,8 @@
     },
     {
       "path": "SceneObj/strat_site_village_pilot_aeoria_01/scene.xscene",
-      "size": 831385,
-      "sha256": "fd6cc9d7db8d249ad80513f7610ecd823cfd7cc3dc07f887aad6b4ced86df5ca"
+      "size": 709821,
+      "sha256": "3ad081f98e3b2ae772573b79840636863d7d6831635616588db7dfeceecdb346"
     },
     {
       "path": "SceneObj/strat_site_village_pilot_aeoria_01/terrain.bin",
@@ -4284,8 +4284,8 @@
     },
     {
       "path": "SceneObj/strat_site_village_pilot_agalmon_01/scene.xscene",
-      "size": 301602,
-      "sha256": "486ad95a0f958a44a343800ad536b3d736a31443d58ee3dacce3575fc3cdbedb"
+      "size": 223137,
+      "sha256": "083a97fc3c8609119748f274efc4f90f8f79507d9aa37555e2c819ac8a3af21a"
     },
     {
       "path": "SceneObj/strat_site_village_pilot_agalmon_01/terrain.bin",
@@ -4309,8 +4309,8 @@
     },
     {
       "path": "SceneObj/strat_site_village_pilot_ain_baliq_01/scene.xscene",
-      "size": 453189,
-      "sha256": "7ab3ec23aad1a22594af6144392004c84aaed0e82f974d7deac8091ae7f942aa"
+      "size": 327499,
+      "sha256": "c1f213a976162bd84c6232e4f59db90f96378baf32283719fe6f3919414f266c"
     },
     {
       "path": "SceneObj/strat_site_village_pilot_ain_baliq_01/terrain.bin",
@@ -4334,8 +4334,8 @@
     },
     {
       "path": "SceneObj/strat_site_village_pilot_alision_01/scene.xscene",
-      "size": 308391,
-      "sha256": "459b017e5bac5abd14e26f324898023489264802d3ea4bd441978403b2e369c6"
+      "size": 243062,
+      "sha256": "adba91e65c41ba7e4fab1de1fe182c5298a5d80f2465f8e6308969e143cee836"
     },
     {
       "path": "SceneObj/strat_site_village_pilot_alision_01/terrain.bin",
@@ -4359,8 +4359,8 @@
     },
     {
       "path": "SceneObj/strat_site_village_pilot_asalig_01/scene.xscene",
-      "size": 331251,
-      "sha256": "38ac796097e3ea7ed0ec5d4895877374d610be18bff7cae3a7cb7ad9fd5da9b0"
+      "size": 235812,
+      "sha256": "fdd11daedb22fda11bb9bfabbfa4d0d5430bc5c18d8406e542b3fefc5b2bc2c3"
     },
     {
       "path": "SceneObj/strat_site_village_pilot_asalig_01/terrain.bin",
@@ -4384,8 +4384,8 @@
     },
     {
       "path": "SceneObj/strat_site_village_pilot_asmait_01/scene.xscene",
-      "size": 613408,
-      "sha256": "11dd551273079cc9aff5398062032b4ef55d31746a68cdbe0f2fc14a10979523"
+      "size": 491194,
+      "sha256": "51334578f26064aa6337bb90d2fc7c3b9085071c0326315de8a3bb15e35429e8"
     },
     {
       "path": "SceneObj/strat_site_village_pilot_asmait_01/terrain.bin",
@@ -4409,8 +4409,8 @@
     },
     {
       "path": "SceneObj/strat_site_village_pilot_ath_cafal_01/scene.xscene",
-      "size": 461017,
-      "sha256": "01b1cdfeb5399b20b72ff4603b6cde6216e665efc9ee3a29f2b5d6df3defafcd"
+      "size": 331992,
+      "sha256": "5ced121fad51823ec20bf3b443e8f5503d801af4e9a4cbcbc5a62524f044139c"
     },
     {
       "path": "SceneObj/strat_site_village_pilot_ath_cafal_01/terrain.bin",
@@ -4434,8 +4434,8 @@
     },
     {
       "path": "SceneObj/strat_site_village_pilot_avalyps_01/scene.xscene",
-      "size": 685560,
-      "sha256": "1217dd13b9d11684110c7e2b30a863b44e5e72a2004d9bc30e0692773803c031"
+      "size": 559309,
+      "sha256": "85cc237502da71cc70b480c7bc2aa645e3f69537ba98678d7906a8ce0d0fc985"
     },
     {
       "path": "SceneObj/strat_site_village_pilot_avalyps_01/terrain.bin",
@@ -4459,8 +4459,8 @@
     },
     {
       "path": "SceneObj/strat_site_village_pilot_bergum_01/scene.xscene",
-      "size": 443858,
-      "sha256": "10eb987f23bdaa4b1616b02881b1e26869ebafc1827299f4503a40021189cba6"
+      "size": 347487,
+      "sha256": "4feab74391a753a038ef61e2bf38927c591d20105ed2bdff5906b4958bec6614"
     },
     {
       "path": "SceneObj/strat_site_village_pilot_bergum_01/terrain.bin",
@@ -4484,8 +4484,8 @@
     },
     {
       "path": "SceneObj/strat_site_village_pilot_bir_seif_01/scene.xscene",
-      "size": 582232,
-      "sha256": "43ff3ce47c828678f9e6cc16ab9506a726dca353984a9cb145659df3ae74efd5"
+      "size": 470738,
+      "sha256": "9fbad620fbc68d68d6d772c0ffdf1f2d24be51abe850cbafdda878a8537cbb1e"
     },
     {
       "path": "SceneObj/strat_site_village_pilot_bir_seif_01/terrain.bin",
@@ -4509,8 +4509,8 @@
     },
     {
       "path": "SceneObj/strat_site_village_pilot_bog_beth_01/scene.xscene",
-      "size": 422967,
-      "sha256": "28c625a44836c18b386a61496f3b8329befb1def4deff69eedd4c485812ac8a2"
+      "size": 345766,
+      "sha256": "5803b00d3b886adfb5a8d81602e8862dbcb6f76f971563447f47629b7353fc3f"
     },
     {
       "path": "SceneObj/strat_site_village_pilot_bog_beth_01/terrain.bin",
@@ -4534,8 +4534,8 @@
     },
     {
       "path": "SceneObj/strat_site_village_pilot_bryn_glas_01/scene.xscene",
-      "size": 470944,
-      "sha256": "37cbc3e58bd348aa03bcaefa02482db57497fa6e7000ae6336cb8d000b1cfa9f"
+      "size": 392321,
+      "sha256": "5033d323786c1423755ead0d58b874511f8192a6abec90254d8dbcc79ca45631"
     },
     {
       "path": "SceneObj/strat_site_village_pilot_bryn_glas_01/terrain.bin",
@@ -4559,8 +4559,8 @@
     },
     {
       "path": "SceneObj/strat_site_village_pilot_bukits_01/scene.xscene",
-      "size": 267597,
-      "sha256": "0c3f82b228e868b9285dfd0ee71e13533c85cb9a78d5ca84a9c30cceab7f7937"
+      "size": 202936,
+      "sha256": "0efa6cd3fd3059b5c66204a48fbb6c1f7072210abf761464ba26c177ac66cc9c"
     },
     {
       "path": "SceneObj/strat_site_village_pilot_bukits_01/terrain.bin",
@@ -4584,8 +4584,8 @@
     },
     {
       "path": "SceneObj/strat_site_village_pilot_canterion_01/scene.xscene",
-      "size": 269272,
-      "sha256": "4a0b0569f17a9b349cc496c4a8009055e7fa9015e0368c7689b9967e70bb90c1"
+      "size": 197981,
+      "sha256": "87733ce15837ca343a9c68616e08cfe0baccef02eb20fbd095e0c0677dfa45a4"
     },
     {
       "path": "SceneObj/strat_site_village_pilot_canterion_01/terrain.bin",
@@ -4609,8 +4609,8 @@
     },
     {
       "path": "SceneObj/strat_site_village_pilot_carphenion_01/scene.xscene",
-      "size": 353708,
-      "sha256": "9a6396d541bf139c9007ccc8da4102f2574c12efa779ac9cb8d721d05f1916b5"
+      "size": 265491,
+      "sha256": "52c29a0b1891f388369fcf66e2185ab8c41a74fa4f35b2275750d6d3d62a5def"
     },
     {
       "path": "SceneObj/strat_site_village_pilot_carphenion_01/terrain.bin",
@@ -4634,8 +4634,8 @@
     },
     {
       "path": "SceneObj/strat_site_village_pilot_chornobas_01/scene.xscene",
-      "size": 337717,
-      "sha256": "350b1b0391fc5561736fabbb0ce1e76ad0a6cd5449cae8a98e05680da3d34559"
+      "size": 280876,
+      "sha256": "3431cadf34f5705e5d06e141b471e79a65bfcd6d1be1be50bdc7e6a88013e8e9"
     },
     {
       "path": "SceneObj/strat_site_village_pilot_chornobas_01/terrain.bin",
@@ -4659,8 +4659,8 @@
     },
     {
       "path": "SceneObj/strat_site_village_pilot_crios_01/scene.xscene",
-      "size": 382028,
-      "sha256": "8dece8e7e7897b34a155b6afc607e876833e75563c1a47025e0e9d44a28533a5"
+      "size": 236407,
+      "sha256": "2bbe7a941e5b3a35ab9bffde583573ee0587c7f59c369bc9cedf447bcd08b1a7"
     },
     {
       "path": "SceneObj/strat_site_village_pilot_crios_01/terrain.bin",
@@ -4684,8 +4684,8 @@
     },
     {
       "path": "SceneObj/strat_site_village_pilot_dinar_01/scene.xscene",
-      "size": 395438,
-      "sha256": "bb0d5a222e622dc10f2008fd538d300cc3ee912881cbfc888e7b51c31e62f7df"
+      "size": 220363,
+      "sha256": "e83edf4242ecfd914d51bcf1b9e9b3d88005a77ca11f34234ebd274cf23eae93"
     },
     {
       "path": "SceneObj/strat_site_village_pilot_dinar_01/terrain.bin",
@@ -4709,8 +4709,8 @@
     },
     {
       "path": "SceneObj/strat_site_village_pilot_drapand_01/scene.xscene",
-      "size": 446919,
-      "sha256": "01d605f88747d44d340daf88ad1ee68f3fe283f9c84b3de708dc457099e247b2"
+      "size": 259946,
+      "sha256": "79456a705a7d2374b2b08a9a99254fb41440274f638f4c9cab224fc48532dbc5"
     },
     {
       "path": "SceneObj/strat_site_village_pilot_drapand_01/terrain.bin",
@@ -4734,8 +4734,8 @@
     },
     {
       "path": "SceneObj/strat_site_village_pilot_dyopalis_01/scene.xscene",
-      "size": 418484,
-      "sha256": "a509bd2a6711128728b5ec0ada33ee56180bf607be7ae6a5e694e38d988d2c31"
+      "size": 281102,
+      "sha256": "d78210975f20ff04a041e33c2283222b1d97971976199cc6e939588f5b1a6feb"
     },
     {
       "path": "SceneObj/strat_site_village_pilot_dyopalis_01/terrain.bin",
@@ -4759,8 +4759,8 @@
     },
     {
       "path": "SceneObj/strat_site_village_pilot_epinosa_01/scene.xscene",
-      "size": 352245,
-      "sha256": "7722d9b214dc02ffa2f8638cbf469f5afe21cb00161042539fa9149252319dde"
+      "size": 269757,
+      "sha256": "c2fddaba39d94b5d5d70faa763edf1bc508692cd232d7554cf346bdb9729125f"
     },
     {
       "path": "SceneObj/strat_site_village_pilot_epinosa_01/terrain.bin",
@@ -4784,8 +4784,8 @@
     },
     {
       "path": "SceneObj/strat_site_village_pilot_erzenur_01/scene.xscene",
-      "size": 295171,
-      "sha256": "cd7ea0d286c47f0e6506ef8d17bd1a41708ba459a24e49dd942d4902500396fd"
+      "size": 188451,
+      "sha256": "bae3562085a9102c726994d442470f17577647189d3d00000b5b1a5f5ca9892a"
     },
     {
       "path": "SceneObj/strat_site_village_pilot_erzenur_01/terrain.bin",
@@ -4809,8 +4809,8 @@
     },
     {
       "path": "SceneObj/strat_site_village_pilot_etirfurd_01/scene.xscene",
-      "size": 349014,
-      "sha256": "0c9668520e29b8917aae724a98b970231549bead018e8fab0f39bcf53d34c739"
+      "size": 248103,
+      "sha256": "4db54ddb5a89fbbcf958e4349f676bd044d4d49c9b7be22c296f553e98eae3fb"
     },
     {
       "path": "SceneObj/strat_site_village_pilot_etirfurd_01/terrain.bin",
@@ -4834,8 +4834,8 @@
     },
     {
       "path": "SceneObj/strat_site_village_pilot_forin_01/scene.xscene",
-      "size": 342171,
-      "sha256": "189cac99230f252546f758f8081a0aed0d7e10c70fa11d6c8ff7525bff02474c"
+      "size": 275703,
+      "sha256": "c4967cff625aa62ad4a5bb0c8834849f875a5d1b5a45d93336ebbe7c2a0096a4"
     },
     {
       "path": "SceneObj/strat_site_village_pilot_forin_01/terrain.bin",
@@ -4859,8 +4859,8 @@
     },
     {
       "path": "SceneObj/strat_site_village_pilot_fregian_01/scene.xscene",
-      "size": 427733,
-      "sha256": "07a36f03cba5886f037ddc773b73460ef183d6495d36b849a2b86e0dca7c6832"
+      "size": 285400,
+      "sha256": "83b881a062b80f567cd4c30241a74f1ba8b70b5aefff03b2f879c5ed66fc83eb"
     },
     {
       "path": "SceneObj/strat_site_village_pilot_fregian_01/terrain.bin",
@@ -4884,8 +4884,8 @@
     },
     {
       "path": "SceneObj/strat_site_village_pilot_gamardan_01/scene.xscene",
-      "size": 952297,
-      "sha256": "dd37e725bedbae2f2d3659eccbf1c8ae48bb073f790798455c3cf1812f891303"
+      "size": 836929,
+      "sha256": "635b4e9e54195b0bd1218163c09b3847890af7e05573c69216ba3d18d5a15be8"
     },
     {
       "path": "SceneObj/strat_site_village_pilot_gamardan_01/terrain.bin",
@@ -4909,8 +4909,8 @@
     },
     {
       "path": "SceneObj/strat_site_village_pilot_gaos_01/scene.xscene",
-      "size": 656655,
-      "sha256": "cb800eef2d43b1110481357b71357620bbdfdb8b12d80c19bc67989f64361f2c"
+      "size": 551096,
+      "sha256": "3a3f0dfa1be63d6c04f7dc26c938fdc740bc7e4c09777abb95bbce8a8f13b104"
     },
     {
       "path": "SceneObj/strat_site_village_pilot_gaos_01/terrain.bin",
@@ -4934,8 +4934,8 @@
     },
     {
       "path": "SceneObj/strat_site_village_pilot_gersegos_01/scene.xscene",
-      "size": 739760,
-      "sha256": "ffc08b6ebb67eee33dcaaf954ee97b43c823c3602f390e062b2a4dff23866f0c"
+      "size": 651749,
+      "sha256": "0329d1a079af397657fd27102d8ce020f9d2ae4a326aba4edd935ca02f2be0b2"
     },
     {
       "path": "SceneObj/strat_site_village_pilot_gersegos_01/terrain.bin",
@@ -4959,8 +4959,8 @@
     },
     {
       "path": "SceneObj/strat_site_village_pilot_geunat_nal_01/scene.xscene",
-      "size": 669284,
-      "sha256": "7af320f52c673ac1b79b7b5c14023884706f854a7b18b2d536cff49b1aa87f70"
+      "size": 541384,
+      "sha256": "3a9b9ced673f4b3fdda2a0804756d4eee7a9a9d6c9c80cb49eedd584d13aac09"
     },
     {
       "path": "SceneObj/strat_site_village_pilot_geunat_nal_01/terrain.bin",
@@ -4984,8 +4984,8 @@
     },
     {
       "path": "SceneObj/strat_site_village_pilot_glenlithrig_01/scene.xscene",
-      "size": 602909,
-      "sha256": "e5d8e40509e5dad2de493fb036c370dc8d7161849beca8dd678a09f5f71f7a9f"
+      "size": 489858,
+      "sha256": "a654175737f8dbb95084fec67b34210a47bda69f548a991f35caaf56db13e305"
     },
     {
       "path": "SceneObj/strat_site_village_pilot_glenlithrig_01/terrain.bin",
@@ -5009,8 +5009,8 @@
     },
     {
       "path": "SceneObj/strat_site_village_pilot_goleryn_01/scene.xscene",
-      "size": 520951,
-      "sha256": "33c565ccf4baec30aefa2b6f2deef3dcf88ce3f742f2abc64ac63f2368d27f22"
+      "size": 397342,
+      "sha256": "052009e1a791a6c5256d2e12ad1940f6adf6eaa1acc64b26d0a6d8339c4214e0"
     },
     {
       "path": "SceneObj/strat_site_village_pilot_goleryn_01/terrain.bin",
@@ -5034,8 +5034,8 @@
     },
     {
       "path": "SceneObj/strat_site_village_pilot_halisvust_01/scene.xscene",
-      "size": 365250,
-      "sha256": "931babe6b058958d83d6ab38af0c19e23d8bd3266842bef2b108489ca9f17640"
+      "size": 262202,
+      "sha256": "ef416f56b62cd8a5ee7eef19fdfc3fa99539913fa8beaaffc124b66de4a8f7dd"
     },
     {
       "path": "SceneObj/strat_site_village_pilot_halisvust_01/terrain.bin",
@@ -5059,8 +5059,8 @@
     },
     {
       "path": "SceneObj/strat_site_village_pilot_hertogea_01/scene.xscene",
-      "size": 253648,
-      "sha256": "44309e1039b15528f6c8af1d0fa2ace8c839f0451c52d122af36df66acb96d3c"
+      "size": 189835,
+      "sha256": "2f85320b707874c96ca8a1bd51a2ef1c84cf8b3df7f4f31b37fad69bc813fef7"
     },
     {
       "path": "SceneObj/strat_site_village_pilot_hertogea_01/terrain.bin",
@@ -5084,8 +5084,8 @@
     },
     {
       "path": "SceneObj/strat_site_village_pilot_hongard_01/scene.xscene",
-      "size": 338493,
-      "sha256": "7b5501a59d175e3a2730e616bcc90b2014f44529b308e6a8860a82260b3e155a"
+      "size": 248900,
+      "sha256": "546b72daf2a3d3fc50500deca2743a542773127286c3b2c02167b8afc9e654a6"
     },
     {
       "path": "SceneObj/strat_site_village_pilot_hongard_01/terrain.bin",
@@ -5109,8 +5109,8 @@
     },
     {
       "path": "SceneObj/strat_site_village_pilot_hoqqa_01/scene.xscene",
-      "size": 776951,
-      "sha256": "f571f59274a0ac6bba6845da0d886c9eb64cedbf6aadb8bc8c14ccab1c5bcbd2"
+      "size": 670787,
+      "sha256": "8e5095cfa2ac8e8d5f4b4c878e05a9af076423bf1f5ecc01f18e7cbddc815fe2"
     },
     {
       "path": "SceneObj/strat_site_village_pilot_hoqqa_01/terrain.bin",
@@ -5134,8 +5134,8 @@
     },
     {
       "path": "SceneObj/strat_site_village_pilot_jeracos_01/scene.xscene",
-      "size": 459423,
-      "sha256": "b56b95bf15f7aea7d938c1921ca17b5998cda0ad817a50be006d614cab53dd88"
+      "size": 358716,
+      "sha256": "c87607440685482e0aef9b82621f82c4e5060be7823b9137c0ea2cc011dd81cd"
     },
     {
       "path": "SceneObj/strat_site_village_pilot_jeracos_01/terrain.bin",
@@ -5159,8 +5159,8 @@
     },
     {
       "path": "SceneObj/strat_site_village_pilot_jogurys_01/scene.xscene",
-      "size": 868464,
-      "sha256": "642cd5b9b2123a2b9a9528dc25b3fef90a70155049d9a4a3f9771e84b8b0ef87"
+      "size": 783977,
+      "sha256": "692b45eddf7a8b3ed9e1b179b4fba0160c7552aa2f103a3e827291ca2c4ff0df"
     },
     {
       "path": "SceneObj/strat_site_village_pilot_jogurys_01/terrain.bin",
@@ -5184,8 +5184,8 @@
     },
     {
       "path": "SceneObj/strat_site_village_pilot_karahan_01/scene.xscene",
-      "size": 271011,
-      "sha256": "5fe796d545356250173a7df15434b9bb9d797eb3cf7ac155a3959d7d283151b9"
+      "size": 194741,
+      "sha256": "718bf3f7bd17d519fffc3006c72fa0bd73f7523e2b3aaf1a0996762a9fe3b504"
     },
     {
       "path": "SceneObj/strat_site_village_pilot_karahan_01/terrain.bin",
@@ -5209,8 +5209,8 @@
     },
     {
       "path": "SceneObj/strat_site_village_pilot_kiraz_01/scene.xscene",
-      "size": 467134,
-      "sha256": "9dd9c312dbce3a78b6c9906a1a94d024d7c93f672e019ea1085d903eda89bf73"
+      "size": 404746,
+      "sha256": "7fcf2cfe207950bf6b55a6ce4ea194e0b0a97c6d33009021aa173f36ee3a1455"
     },
     {
       "path": "SceneObj/strat_site_village_pilot_kiraz_01/terrain.bin",
@@ -5234,8 +5234,8 @@
     },
     {
       "path": "SceneObj/strat_site_village_pilot_korsyas_01/scene.xscene",
-      "size": 724036,
-      "sha256": "45ad571008fe9f7e9b4e0121bff35cf73f37d060ce4fbf2ce15a5dd9fbfd4f3e"
+      "size": 633210,
+      "sha256": "4a80c066c658e865037d88dea867d20d7d56de94a55c0e19cfbead62550ccdee"
     },
     {
       "path": "SceneObj/strat_site_village_pilot_korsyas_01/terrain.bin",
@@ -5259,8 +5259,8 @@
     },
     {
       "path": "SceneObj/strat_site_village_pilot_kuruluk_01/scene.xscene",
-      "size": 332449,
-      "sha256": "8e5cae0de8f7df4fd400350bc6461067e7da2b1347777556ca1d1e3d0013478d"
+      "size": 257746,
+      "sha256": "87ea641f0d0398b5410da67c4908a8f80c180fc22454a3f7cc116bd24cb0db49"
     },
     {
       "path": "SceneObj/strat_site_village_pilot_kuruluk_01/terrain.bin",
@@ -5284,8 +5284,8 @@
     },
     {
       "path": "SceneObj/strat_site_village_pilot_kvol_01/scene.xscene",
-      "size": 330447,
-      "sha256": "e4acd5d5c7ebd59def87d172cd06421a9ef74a483201a183f4e770a270da791b"
+      "size": 235695,
+      "sha256": "c6ed414446fec6b303a79b79b3004a2f6720c5f5ead889e33157f10d1ffb5bf9"
     },
     {
       "path": "SceneObj/strat_site_village_pilot_kvol_01/terrain.bin",
@@ -5309,8 +5309,8 @@
     },
     {
       "path": "SceneObj/strat_site_village_pilot_leblenion_01/scene.xscene",
-      "size": 393270,
-      "sha256": "83d89b10ec896970cc38fa76315d3962ad8984c73489b43b580ebf5b463c85c0"
+      "size": 252485,
+      "sha256": "2291b8155000c2d68f285345d1e2257acabfeda83659ce2178886b6c51d5c85a"
     },
     {
       "path": "SceneObj/strat_site_village_pilot_leblenion_01/terrain.bin",
@@ -5334,8 +5334,8 @@
     },
     {
       "path": "SceneObj/strat_site_village_pilot_lochana_01/scene.xscene",
-      "size": 422452,
-      "sha256": "d5018bb15ec613319f8687f59f18b97f51d754676802412a5f7cc206f2c6b39f"
+      "size": 311176,
+      "sha256": "7b349321d49ae673252370f0e35283566220d6312e5327107870ffd39b17c021"
     },
     {
       "path": "SceneObj/strat_site_village_pilot_lochana_01/terrain.bin",
@@ -5359,8 +5359,8 @@
     },
     {
       "path": "SceneObj/strat_site_village_pilot_mareiven_01/scene.xscene",
-      "size": 654369,
-      "sha256": "15398adb7af9548e32fbed01b6fe5342917de64f065af569499eba7c9c0ddc29"
+      "size": 495378,
+      "sha256": "345e6c0b37c908019a9c07e23c073ab69e28a9110c6a90a7aaea2ca367585b07"
     },
     {
       "path": "SceneObj/strat_site_village_pilot_mareiven_01/terrain.bin",
@@ -5384,8 +5384,8 @@
     },
     {
       "path": "SceneObj/strat_site_village_pilot_mazhadan_01/scene.xscene",
-      "size": 403377,
-      "sha256": "8a6737899d7e89e626ba1de3ed1ec3dfc71173fa6c3b2f3632fc45cbc4387548"
+      "size": 319483,
+      "sha256": "e82d25ccd29d2dd7b590dd30045bced16a9906f7ed10bf08a6090b03e954caa7"
     },
     {
       "path": "SceneObj/strat_site_village_pilot_mazhadan_01/terrain.bin",
@@ -5409,8 +5409,8 @@
     },
     {
       "path": "SceneObj/strat_site_village_pilot_melion_01/scene.xscene",
-      "size": 678311,
-      "sha256": "8fb89a11685833b5ab8dbbb551e36e5c729b1351da5bc62b22fa77a6a61bc1cf"
+      "size": 559410,
+      "sha256": "677d69c7c70636f90022632680efff2cf442a387bbb5d863af9b7a04bd1fee5e"
     },
     {
       "path": "SceneObj/strat_site_village_pilot_melion_01/terrain.bin",
@@ -5434,8 +5434,8 @@
     },
     {
       "path": "SceneObj/strat_site_village_pilot_morenia_01/scene.xscene",
-      "size": 484393,
-      "sha256": "609030013160e2d5c241f16a76c9994b146592e37b9b92f83759956bad735061"
+      "size": 386306,
+      "sha256": "00ec94ef2e8b6dd976cf4f711638211afe59ee4f53295dac2b18c390e0c8a23c"
     },
     {
       "path": "SceneObj/strat_site_village_pilot_morenia_01/terrain.bin",
@@ -5459,8 +5459,8 @@
     },
     {
       "path": "SceneObj/strat_site_village_pilot_morihig_01/scene.xscene",
-      "size": 452468,
-      "sha256": "e2d836308ed1e86403b75dc318d8f96b765102b0da89efd49efb5029ca53e164"
+      "size": 353202,
+      "sha256": "d2b450923b90882a77445626517a1ded1e50c138c0742f10f9d72b56f0b25889"
     },
     {
       "path": "SceneObj/strat_site_village_pilot_morihig_01/terrain.bin",
@@ -5484,8 +5484,8 @@
     },
     {
       "path": "SceneObj/strat_site_village_pilot_mossom_01/scene.xscene",
-      "size": 556970,
-      "sha256": "d9b299c2f21704c4ca245d6abc1e287931c4ba82f095aa2c61eb9f4d803a8c9c"
+      "size": 398486,
+      "sha256": "943e9b05f97e7d0d996db78c7cba3a700b850ad00e007c1ab08d1ee0a1e52828"
     },
     {
       "path": "SceneObj/strat_site_village_pilot_mossom_01/terrain.bin",
@@ -5509,8 +5509,8 @@
     },
     {
       "path": "SceneObj/strat_site_village_pilot_mot_01/scene.xscene",
-      "size": 313338,
-      "sha256": "0f6b12d6b402f96a3d267c66f99dd23d1f333f5f8b7034343bbfdb2084af1e8f"
+      "size": 227807,
+      "sha256": "f51bc3f1ec0c4b4a4a6fcf30babf8aa2c93436cd66700853e61437cf687daf4e"
     },
     {
       "path": "SceneObj/strat_site_village_pilot_mot_01/terrain.bin",
@@ -5534,8 +5534,8 @@
     },
     {
       "path": "SceneObj/strat_site_village_pilot_nogrent_01/scene.xscene",
-      "size": 346236,
-      "sha256": "130c4fae11b06d6f3ed3b45cc48c41be42b3ef4d900c9352c0553b2219867868"
+      "size": 255665,
+      "sha256": "ef296c0c05995631b47c493bb34c571d24134086c9b9d9ba65f904a1be234c32"
     },
     {
       "path": "SceneObj/strat_site_village_pilot_nogrent_01/terrain.bin",
@@ -5559,8 +5559,8 @@
     },
     {
       "path": "SceneObj/strat_site_village_pilot_nutyuk_01/scene.xscene",
-      "size": 305038,
-      "sha256": "c2ef02e7a65d79d4951ca699bf9d0490c11cd63c096d1379fdcbabd7dd2b7923"
+      "size": 219630,
+      "sha256": "a8145da77f4f90bca10c7cd1becfc86ba31ce6e8d3ce38be6eef154e1a8da7ec"
     },
     {
       "path": "SceneObj/strat_site_village_pilot_nutyuk_01/terrain.bin",
@@ -5584,8 +5584,8 @@
     },
     {
       "path": "SceneObj/strat_site_village_pilot_ormanfard_01/scene.xscene",
-      "size": 612723,
-      "sha256": "b92bf7c171a7aaa57d1e4b46496eb6099b1a0de60d57fe540cc2c5eb53d502cb"
+      "size": 437712,
+      "sha256": "4f40f4483b94912110a1b77e37af4fab366207b5ea91cc82d43f8c86e5d2dea2"
     },
     {
       "path": "SceneObj/strat_site_village_pilot_ormanfard_01/terrain.bin",
@@ -5609,8 +5609,8 @@
     },
     {
       "path": "SceneObj/strat_site_village_pilot_palisont_01/scene.xscene",
-      "size": 1167278,
-      "sha256": "397e628f28670d0887500c4d6a305103f7da4a5c733bdaf0b2c179dd1fc89941"
+      "size": 1014900,
+      "sha256": "b189d3ef46b5c1c9ba8f125602e1e66bd9a429cd6695e95d01f47080a7dfc93c"
     },
     {
       "path": "SceneObj/strat_site_village_pilot_palisont_01/terrain.bin",
@@ -5634,8 +5634,8 @@
     },
     {
       "path": "SceneObj/strat_site_village_pilot_popsia_01/scene.xscene",
-      "size": 532247,
-      "sha256": "71ba82123a27a6c01a2f0f860b37a8d761d9c1397b9de551e9484e622ff94651"
+      "size": 439514,
+      "sha256": "4a44c7241d5f5d8239195d2e86eaf0d5a00c13c74f2fa724688b599a4d20532d"
     },
     {
       "path": "SceneObj/strat_site_village_pilot_popsia_01/terrain.bin",
@@ -5659,8 +5659,8 @@
     },
     {
       "path": "SceneObj/strat_site_village_pilot_primessos_01/scene.xscene",
-      "size": 473784,
-      "sha256": "500f78ba86fc228f0644efc852f70145fbb01a9a3e9951c5eaf35dd9dadda148"
+      "size": 385899,
+      "sha256": "fe58bf407a0d607a0a9989d8c82b143d5b27835cf154fce50feba89add7aede4"
     },
     {
       "path": "SceneObj/strat_site_village_pilot_primessos_01/terrain.bin",
@@ -5684,8 +5684,8 @@
     },
     {
       "path": "SceneObj/strat_site_village_pilot_remental_01/scene.xscene",
-      "size": 318739,
-      "sha256": "0e92fea65189df510ee19ef63ca32595323f888d6939c6b089d593724b5ed7e3"
+      "size": 219137,
+      "sha256": "03f8b70afc6e9e52d03c42545261831c9dafb99d9ecd89ed39f822ddb6d32863"
     },
     {
       "path": "SceneObj/strat_site_village_pilot_remental_01/terrain.bin",
@@ -5709,8 +5709,8 @@
     },
     {
       "path": "SceneObj/strat_site_village_pilot_rhemtoil_01/scene.xscene",
-      "size": 802970,
-      "sha256": "1c79b2000784302c4f6243470d9f21adea57127e173ee9d200cb335892d9edee"
+      "size": 653227,
+      "sha256": "9e390b3864c2bb567456ef6e7a86c21502bf5f60ec92dc04795b41d432f9b500"
     },
     {
       "path": "SceneObj/strat_site_village_pilot_rhemtoil_01/terrain.bin",
@@ -5734,8 +5734,8 @@
     },
     {
       "path": "SceneObj/strat_site_village_pilot_rhesos_01/scene.xscene",
-      "size": 408166,
-      "sha256": "9e7a439cf0f15c604da28957d9f63259a61ebe92ffa54208efd61ad5b9ac76f4"
+      "size": 341879,
+      "sha256": "a2c4489fd61bb405a39280a7c919bf7c84d78862bcca384336520105d7877db5"
     },
     {
       "path": "SceneObj/strat_site_village_pilot_rhesos_01/terrain.bin",
@@ -5759,8 +5759,8 @@
     },
     {
       "path": "SceneObj/strat_site_village_pilot_rodobas_01/scene.xscene",
-      "size": 300204,
-      "sha256": "986ae596e2ef01960e408e89f327d6c4bf213c04f7f029be144f5183e2664f8a"
+      "size": 208847,
+      "sha256": "948885c129e6ab50b59a5cf604d3116acd4faf8968ce503d5907877d4836717e"
     },
     {
       "path": "SceneObj/strat_site_village_pilot_rodobas_01/terrain.bin",
@@ -5784,8 +5784,8 @@
     },
     {
       "path": "SceneObj/strat_site_village_pilot_samatha_01/scene.xscene",
-      "size": 354418,
-      "sha256": "288c0aefcb13e13d81f8345cd937d4dd32d588defb06ca5f3cedd26038c90399"
+      "size": 272176,
+      "sha256": "c31d40fd30985abb17ff6e88a189df3b194a8dcb9dbd0aedfa454f1677997498"
     },
     {
       "path": "SceneObj/strat_site_village_pilot_samatha_01/terrain.bin",
@@ -5809,8 +5809,8 @@
     },
     {
       "path": "SceneObj/strat_site_village_pilot_shapeshte_01/scene.xscene",
-      "size": 538563,
-      "sha256": "7ec436a8b3d49fd243d0fe35790e34aabe03b77d895e946e4de0ac5559bfdd4f"
+      "size": 392681,
+      "sha256": "b40a59686d3d382bbcca88b6f02578103610fc34b5492745818cf461e7b38094"
     },
     {
       "path": "SceneObj/strat_site_village_pilot_shapeshte_01/terrain.bin",
@@ -5834,8 +5834,8 @@
     },
     {
       "path": "SceneObj/strat_site_village_pilot_syratos_01/scene.xscene",
-      "size": 286182,
-      "sha256": "942a5775b55ffa8909cb61ccd09cec049f1eaa4a32e1f0823eb5ae36f8a5f737"
+      "size": 202434,
+      "sha256": "fb15a8cf0d11bd8e3525a32ab014560266ccce115810f412b389c85091945701"
     },
     {
       "path": "SceneObj/strat_site_village_pilot_syratos_01/terrain.bin",
@@ -5859,8 +5859,8 @@
     },
     {
       "path": "SceneObj/strat_site_village_pilot_tasheba_01/scene.xscene",
-      "size": 584840,
-      "sha256": "e4f0ba377de3f59f6fdef1dc4e5ce738636d5e8ce57f7a8f2027b2e0cfe302e2"
+      "size": 484834,
+      "sha256": "a4d7dcfe97971a7472348367cf06c2ae050317ba459ca47a2f764818c2f75f34"
     },
     {
       "path": "SceneObj/strat_site_village_pilot_tasheba_01/terrain.bin",
@@ -5884,8 +5884,8 @@
     },
     {
       "path": "SceneObj/strat_site_village_pilot_tepes_01/scene.xscene",
-      "size": 343212,
-      "sha256": "7b1a786065af98c9bb960ef997118b9d56fe4adb4b2ea976b3f3c9890879c9fe"
+      "size": 218951,
+      "sha256": "ad3ac99eb4fc06ff5963dedcf0e114374be69f69559b8d6e28af4883a980b60f"
     },
     {
       "path": "SceneObj/strat_site_village_pilot_tepes_01/terrain.bin",
@@ -5909,8 +5909,8 @@
     },
     {
       "path": "SceneObj/strat_site_village_pilot_thorios_01/scene.xscene",
-      "size": 369263,
-      "sha256": "0249168e1fe6b10e1e0209e255e5c65033c792367b93a8c2e6bf6eb979601532"
+      "size": 288141,
+      "sha256": "ac4d9b2c7f8c5a1da95c7eb6a0c5023000ddeb8f87f7e7d5fc63af676289bd46"
     },
     {
       "path": "SceneObj/strat_site_village_pilot_thorios_01/terrain.bin",
@@ -5934,8 +5934,8 @@
     },
     {
       "path": "SceneObj/strat_site_village_pilot_tismil_01/scene.xscene",
-      "size": 418225,
-      "sha256": "85dbb728ec8a9a3f9c1e7fd918613a063eabcf5eca2b2fbce8001e5dfd18dd58"
+      "size": 292392,
+      "sha256": "2bed37a9d4e57410a0837be03b943afb1441b1849ad32fb8db6aeb6ec3e83ca6"
     },
     {
       "path": "SceneObj/strat_site_village_pilot_tismil_01/terrain.bin",
@@ -5959,8 +5959,8 @@
     },
     {
       "path": "SceneObj/strat_site_village_pilot_tor_melina_01/scene.xscene",
-      "size": 493225,
-      "sha256": "3c499ccc663dae2960225f2fb1b2a708ce3ba4231d791a45d7047612b471bdd2"
+      "size": 281898,
+      "sha256": "4104586deff92f34aecebb1a20b1b936f2089d5f67104abb24c8db45acdfe62d"
     },
     {
       "path": "SceneObj/strat_site_village_pilot_tor_melina_01/terrain.bin",
@@ -5984,8 +5984,8 @@
     },
     {
       "path": "SceneObj/strat_site_village_pilot_uqba_01/scene.xscene",
-      "size": 704262,
-      "sha256": "8dc25a6aab797bfbd62534e61fbf52e759c3e6de99c190c8d1c207e5138366f2"
+      "size": 595891,
+      "sha256": "e8e0291aeab74176cf9691c9832b81167edd032b0fd3a7f30cf98a7af8bb5fd1"
     },
     {
       "path": "SceneObj/strat_site_village_pilot_uqba_01/terrain.bin",
@@ -6009,8 +6009,8 @@
     },
     {
       "path": "SceneObj/strat_site_village_pilot_urikskala_01/scene.xscene",
-      "size": 589517,
-      "sha256": "9a0e660ac7b4845a6df37598b171f0d163d24a0a408f762bf8311b7f70a64d7e"
+      "size": 495666,
+      "sha256": "bac2112fceeeaabe0fb00fb6ac7e5f5a71271c2ba2fec6e447d16498637e3a72"
     },
     {
       "path": "SceneObj/strat_site_village_pilot_urikskala_01/terrain.bin",
@@ -6034,8 +6034,8 @@
     },
     {
       "path": "SceneObj/strat_site_village_pilot_usek_01/scene.xscene",
-      "size": 440169,
-      "sha256": "82749d0beaea9f94f7bc73042fb86d887b46248d183fc558c967546d5571eb7c"
+      "size": 292853,
+      "sha256": "bf40606a8fcd51279967d386a74d0b48f8ea3206f8158ee97d9bbf30e2059f0f"
     },
     {
       "path": "SceneObj/strat_site_village_pilot_usek_01/terrain.bin",
@@ -6059,8 +6059,8 @@
     },
     {
       "path": "SceneObj/strat_site_village_pilot_vargornis_01/scene.xscene",
-      "size": 593405,
-      "sha256": "6d5fba64898e5a85e854531c94cc12874a2aec9965a72d7f708c5bee860ff18b"
+      "size": 467516,
+      "sha256": "1a2a4fb7a363025caff3d5f722962ec9565a0e4260f175c84bc098c29c3933fa"
     },
     {
       "path": "SceneObj/strat_site_village_pilot_vargornis_01/terrain.bin",
@@ -6084,8 +6084,8 @@
     },
     {
       "path": "SceneObj/strat_site_village_pilot_vathea_01/scene.xscene",
-      "size": 328636,
-      "sha256": "39883a1b8fbc805b130e6e1c9b93d656c0b9ffa84b1581911a8da8bd8a88a519"
+      "size": 201118,
+      "sha256": "d910f94a956eccc86293066b3203d5a2cba85670d7576b950d0b63388ea04fcf"
     },
     {
       "path": "SceneObj/strat_site_village_pilot_vathea_01/terrain.bin",
@@ -6109,8 +6109,8 @@
     },
     {
       "path": "SceneObj/strat_site_village_pilot_vealos_01/scene.xscene",
-      "size": 493455,
-      "sha256": "3e53fb20e481fd9855256aff3dc074b3fa9220c966e4466417cf0d53aacfebb0"
+      "size": 382315,
+      "sha256": "f1e298233d63d4652e3d800ab7a43803339d5c4a3c5c06a2aa140ae3ad684dcf"
     },
     {
       "path": "SceneObj/strat_site_village_pilot_vealos_01/terrain.bin",
@@ -6134,8 +6134,8 @@
     },
     {
       "path": "SceneObj/strat_site_village_pilot_verecsand_01/scene.xscene",
-      "size": 828184,
-      "sha256": "f7e874b6eb6a2652b17a76adec7f33f6b6378d67c3dfe61483a8c1266de3f378"
+      "size": 686046,
+      "sha256": "160ebbc09bebc2f5e1807e23954a8d7a33a5689788eed47e5fe8efc687fdb07e"
     },
     {
       "path": "SceneObj/strat_site_village_pilot_verecsand_01/terrain.bin",
@@ -6159,8 +6159,8 @@
     },
     {
       "path": "SceneObj/strat_site_village_pilot_vesin_01/scene.xscene",
-      "size": 560011,
-      "sha256": "ff4f018dc16fd41f47681d9f1be104798987a0382502eb7f674cc743ad156a2a"
+      "size": 437558,
+      "sha256": "88cd624cfff8a8434c3c8162420458c9b8ec31af06a671d7af18d5065fb34818"
     },
     {
       "path": "SceneObj/strat_site_village_pilot_vesin_01/terrain.bin",
@@ -6184,8 +6184,8 @@
     },
     {
       "path": "SceneObj/strat_site_village_pilot_visibrot_01/scene.xscene",
-      "size": 278257,
-      "sha256": "3f0df170df0cde5fe760e605ebea660b2a1df7aecf819ade3b6fe95edfb97e09"
+      "size": 198586,
+      "sha256": "0ea8b6395fb607b55a889ff9fee86b619584e71b2424fc3b82b8e8a2df09add2"
     },
     {
       "path": "SceneObj/strat_site_village_pilot_visibrot_01/terrain.bin",
@@ -6209,8 +6209,8 @@
     },
     {
       "path": "SceneObj/strat_site_village_pilot_vladiv_01/scene.xscene",
-      "size": 267524,
-      "sha256": "6575fdff92661d1c5805db64131d13ad7f8783f87f1a32a22868236c741621de"
+      "size": 196710,
+      "sha256": "1ca3c1248438a79968bce951b28c82d2e1e236110dbc9a204726ec013e13cc95"
     },
     {
       "path": "SceneObj/strat_site_village_pilot_vladiv_01/terrain.bin",
@@ -6234,8 +6234,8 @@
     },
     {
       "path": "SceneObj/strat_site_village_pilot_wadar_01/scene.xscene",
-      "size": 500605,
-      "sha256": "4dd25c2753f4ee5be7d5d31f1b9613d846f4c019b9dc69e4e03fc56f649f0c06"
+      "size": 408937,
+      "sha256": "c4d043302bba3dfb3106d521bee398f64c478ca5ec50b8a45b35a692f037677d"
     },
     {
       "path": "SceneObj/strat_site_village_pilot_wadar_01/terrain.bin",
@@ -6259,8 +6259,8 @@
     },
     {
       "path": "SceneObj/strat_site_village_pilot_yangutum_01/scene.xscene",
-      "size": 481313,
-      "sha256": "3be982f38c302baa4ae1a03561f80d7115fd37d125d3f5f4f2f8b1ad2b222bb8"
+      "size": 363280,
+      "sha256": "32a399b8f495282802c074402d1fe98779cc960cbdbbae5d664013324a36fa46"
     },
     {
       "path": "SceneObj/strat_site_village_pilot_yangutum_01/terrain.bin",
@@ -6284,8 +6284,8 @@
     },
     {
       "path": "SceneObj/strat_site_village_pilot_zestea_01/scene.xscene",
-      "size": 722811,
-      "sha256": "032d1f8393e74fbcde7cab920004eec2ffe3e32ecf22388bd5369b3c31902223"
+      "size": 604037,
+      "sha256": "8981d5d91c0fe16ddb6a28b576cdf7b10cf503537b6648cdc7589096928f6445"
     },
     {
       "path": "SceneObj/strat_site_village_pilot_zestea_01/terrain.bin",
@@ -6309,8 +6309,8 @@
     },
     {
       "path": "SceneObj/strat_throne_hall/scene.xscene",
-      "size": 263324,
-      "sha256": "2d8441113eb5a93c8481ce19cc32b76438d95669ef66f292f2ccd80d1cfe4461"
+      "size": 263052,
+      "sha256": "1b194b91fd58ea39faffd56b68fcf3c723c8ab5bbf54f4dd7cf0647a21404d7a"
     },
     {
       "path": "SceneObj/strategus_war_council/atmosphere.xml",
@@ -6349,8 +6349,8 @@
     },
     {
       "path": "SceneObj/wl_Upbourn/scene.xscene",
-      "size": 616390,
-      "sha256": "c965c97ed6ec1c67a40977d34a795b03adfbbc06896e08083f0bf0a19df3de88"
+      "size": 614731,
+      "sha256": "98066df21fa1c912095e03d023d19c9224617ceca5be3c411f9d20c75f04bd54"
     },
     {
       "path": "SceneObj/wl_Upbourn/terrain.bin",
@@ -6410,7 +6410,7 @@
     {
       "path": "SubModule.xml",
       "size": 7214,
-      "sha256": "7070a45a5ef8e3237013a9dc955a30edb909990120d82ebca3fae031f950e573"
+      "sha256": "34c2836a311964a3864ffa13b4c9c73d938fb5ff7e129934ea5a462bfca2efe1"
     },
     {
       "path": "bin/Win64_Shipping_Client/0Harmony.dll",
@@ -6430,22 +6430,22 @@
     {
       "path": "bin/Win64_Shipping_Client/MBWarlords.LastConcord.GauntletUI.dll",
       "size": 1455616,
-      "sha256": "24edae62f2c5382a5409475c6cafc98b739b74b265a0f6c1501adc808ea390d9"
+      "sha256": "3b2ade0c6fdf6a8611206f6eaae89e881428a125d57df328676adca40e4c640d"
     },
     {
       "path": "bin/Win64_Shipping_Client/MBWarlords.LastConcord.View.dll",
       "size": 35840,
-      "sha256": "6c0015d9ff42e82f68fa776501747f26b64fe377b5fcfc0ddd7294dd1a2a6a65"
+      "sha256": "398f2b638cbf64095d2cf1470d6923bc9d742c915ac559c581b3277cee45fdb5"
     },
     {
       "path": "bin/Win64_Shipping_Client/MBWarlords.LastConcord.dll",
       "size": 2479616,
-      "sha256": "021b4c87175059ec4223ee7eeb1215fd70794c7f99000768b7513b79adcb019c"
+      "sha256": "afcdeba54c6a1d6a6a6ac7fa91b50483d54e5cf77cb92027ac33f9789d746839"
     },
     {
       "path": "bin/Win64_Shipping_Client/StrategusBattleBridge.GauntletUI.dll",
       "size": 640000,
-      "sha256": "d297c2eeda3ee96db75574c72648e0004db680d290b9faf1bb2a3ed2189dd393"
+      "sha256": "3647917e5996ec5fa9296e337c88efc681d79ed4e6ad2b8c6fa5e0f53ec905d3"
     }
   ]
 }
