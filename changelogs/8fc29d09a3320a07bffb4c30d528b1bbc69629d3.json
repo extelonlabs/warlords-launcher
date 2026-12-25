@@ -1,0 +1,161 @@
+{
+  "schemaVersion": 1,
+  "sourceCommit": "8fc29d09a3320a07bffb4c30d528b1bbc69629d3",
+  "version": "2.0.4",
+  "entries": [
+    {
+      "version": "2.0.4",
+      "date": "2026-12-24",
+      "sections": [
+        {
+          "title": "Fixed",
+          "items": [
+            "Ring Knockout: the trumpet after a knockout and the war horn after the final now play for everyone in the arena."
+          ]
+        },
+        {
+          "title": "Adjusted",
+          "items": [
+            "If less than half of the players are in the arena when a tournament should start, it waits up to 3 more minutes. It starts sooner once half are there. After 3 minutes it starts with the players who came.",
+            "The winner of a ring fight is healed right away.",
+            "After a tournament the arena stays open for 3 minutes."
+          ]
+        }
+      ]
+    },
+    {
+      "version": "2.0.3",
+      "date": "2026-12-24",
+      "sections": [
+        {
+          "title": "New",
+          "items": [
+            "Daily quests finished on the Battle and Siege servers now also give Stratlords rewards. Easy: 50 gold. Medium: 100 gold and 0.05 Honour. Hard: 150 gold, 0.10 Honour and 2 recruitment tickets. Finish all three in a day and 6 soldiers join your company.",
+            "Your Steam account must be linked on the Stratlords website. If it isn't yet, we keep your reward for 7 days.",
+            "The quest list in the lobby shows the Stratlords reward next to the normal one.",
+            "The chat on Battle, Siege, Free for All, Team Deathmatch and Duel servers now tells you 10 and 5 minutes before a StratLords battle starts, who is fighting, and where to apply or join."
+          ]
+        },
+        {
+          "title": "Adjusted",
+          "items": [
+            "Daily quests now count from 10 players on the server instead of 20."
+          ]
+        }
+      ]
+    },
+    {
+      "version": "2.0.2",
+      "date": "2026-12-24",
+      "sections": [
+        {
+          "title": "New",
+          "items": [
+            "Prepared a snowy morning siege of Reyvadin for development testing. Campaign sieges still use their current maps."
+          ]
+        },
+        {
+          "title": "Fixed",
+          "items": [
+            "In StratLords battles, teammates should no longer lose the banner above their head after they spawn."
+          ]
+        },
+        {
+          "title": "Adjusted",
+          "items": [
+            "AI soldiers in campaign battles and sieges are tougher: their armour bonus is now 40% instead of 20%, and they deal 20% more damage. Players are unchanged."
+          ]
+        }
+      ]
+    },
+    {
+      "version": "2.0.1",
+      "date": "2026-12-23",
+      "sections": [
+        {
+          "title": "New",
+          "items": [
+            "Before a server restarts for an update, the chat now counts down from 60 seconds, so you know it is coming."
+          ]
+        }
+      ]
+    },
+    {
+      "version": "2.0.0",
+      "date": "2026-12-23",
+      "sections": [
+        {
+          "title": "New",
+          "items": [
+            "Everyone in Ring Knockout hears a short trumpet when a fighter falls and the StratLords war horn when the final opponent falls."
+          ]
+        },
+        {
+          "title": "Fixed",
+          "items": [
+            "AI fighters in Ring Knockout are no longer invisible."
+          ]
+        },
+        {
+          "title": "Adjusted",
+          "items": [
+            "Warlords is now version 2.0.0. The next update will be 2.0.1.",
+            "In arena tournaments you now fight as the Warlords character you pick, with its own gear and skills. Horses stay outside the rings.",
+            "Tournaments now start at their set time with the signed-up players who are in the arena. They no longer start early when everyone has arrived."
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.1.173",
+      "date": "2026-12-23",
+      "sections": [
+        {
+          "title": "Fixed",
+          "items": [
+            "Clan members in the Throne Hall no longer float above the benches."
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.1.172",
+      "date": "2026-12-23",
+      "sections": [
+        {
+          "title": "New",
+          "items": [
+            "Campaign battle servers now record what caused a slow moment, which helps us find and fix lag. Nothing changes in how you play."
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.1.171",
+      "date": "2026-12-23",
+      "sections": [
+        {
+          "title": "New",
+          "items": [
+            "In campaign battles and sieges, army commanders and promoted commanders can type /a and a message to show an announcement to their team."
+          ]
+        },
+        {
+          "title": "Fixed",
+          "items": [
+            "Killing a teammate no longer adds all your earlier kills again in the history of campaign battles.",
+            "Clan banners above heads no longer show as a plain grey square while they load."
+          ]
+        },
+        {
+          "title": "Adjusted",
+          "items": [
+            "In StratLords battles, the marker above an ally shows their clan banner from the website. Without one, it shows the personal sigil they bought, or the army banner.",
+            "Armour protects less in campaign battles and sieges. The extra protection on worn armour is now 20% instead of 60%, for players and AI soldiers. Hits do more damage.",
+            "Moved a rock and lowered the ground near a corner of the walls at Jamiche and Vyincourd castles."
+          ]
+        }
+      ]
+    }
+  ]
+}
