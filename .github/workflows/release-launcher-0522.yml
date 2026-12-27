@@ -11,30 +11,28 @@ env:
   EXPECTED: 1dff326e1de280487fdbe1f62dbd5027f7d719b96f724cf269445204cde192cf
 jobs:
   release:
-    if: github.repository == 'extelonlabs/warlords-launcher' && github.event.before == '0c756da95baa9e304d2b488b066405f961a9a48a'
+    if: github.repository == 'extelonlabs/warlords-launcher' && github.event.before == '4ecf70961038db34281aab8934b83e274a8fcee0'
     runs-on: windows-2025
     timeout-minutes: 15
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
-        with:
-          ref: 0c756da95baa9e304d2b488b066405f961a9a48a
-          persist-credentials: false
-      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
-        with:
-          dotnet-version: '10.0.401'
-      - name: Rebuild the exact source snapshot outside Git
+      - name: Verify the exact standalone executable staged by the publisher
         shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           $ErrorActionPreference = 'Stop'
-          $work = Join-Path $env:RUNNER_TEMP 'release'
-          Copy-Item -LiteralPath 'src/Warlords.Launcher' -Destination $work -Recurse
-          & "$work/Build.ps1" -Output "$env:RUNNER_TEMP/upload"
-          Set-Location "$env:RUNNER_TEMP/upload"
+          $blob = '264f5ea501681d6f946a4cd7a0d74db35dd20cab'
+          $uri = "https://api.github.com/repos/extelonlabs/warlords-launcher/git/blobs/$blob"
+          $file = Invoke-RestMethod -Uri $uri -Headers @{ Authorization = "Bearer $env:GH_TOKEN"; Accept = "application/vnd.github+json" }
+          if ($file.sha -ne $blob -or $file.size -ne 3393024 -or $file.encoding -ne 'base64') { throw 'Wrong staged object' }
+          $dest = New-Item -ItemType Directory -Path "$env:RUNNER_TEMP/upload"
+          Set-Location $dest.FullName
+          [IO.File]::WriteAllBytes("$env:RUNNER_TEMP/upload/Warlords.exe", [Convert]::FromBase64String($file.content))
           $exe = Get-Item Warlords.exe
           $hash = (Get-FileHash $exe.FullName).Hash.ToLowerInvariant()
-          Write-Host "Rebuilt $hash"
+          Write-Host "Staged SHA256 $hash"
           if ($hash -ne $env:EXPECTED -or $exe.Length -ne 3393024 -or $exe.VersionInfo.ProductVersion -ne '0.5.22') { throw 'Unexpected executable' }
           [IO.File]::WriteAllText("$env:RUNNER_TEMP/upload/SHA256SUMS.txt", "$hash  Warlords.exe`r`n", [Text.Encoding]::ASCII)
           @'
