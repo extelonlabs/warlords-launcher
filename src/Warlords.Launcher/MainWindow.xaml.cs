@@ -5,7 +5,6 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
-using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Runtime.InteropServices;
@@ -36,6 +35,7 @@ public partial class MainWindow : Window
     private bool NeedsCode => IsDev && !_channelOverride && DevAccess.Code is null;
     private CancellationTokenSource? _operation;
     private bool _busy;
+    private bool _uninstalling;
     private bool _closeAfterOperation;
     private bool _releaseReady;
     private bool _localChannelMode;
@@ -43,7 +43,7 @@ public partial class MainWindow : Window
     private bool _hadError;
     private bool _wasCancelled;
     private bool _steamOpened;
-    private bool _showVerifyResult;
+    private bool _showOperationResult;
     private string _busyTitle = "Checking your setup";
     private CancellationTokenSource? _changelogOperation;
     private string? _changelogLoadedKey;
@@ -254,7 +254,7 @@ public partial class MainWindow : Window
         // A killed update leaves a record behind. Put the last good copy back before judging the files.
         if (_inspection?.GameReady == true && await Task.Run(() => InstallService.Recover(root), token))
             await InspectGameAsync(token);
-        if (!IsManagedInstallation(root))
+        if (!InstallService.IsManagedInstallation(root))
         {
             // Install is the next step only once the game and Armory are ready.
             SetStatus(_inspection?.GameFound != true ? "Choose your Bannerlord folder to continue."
@@ -301,38 +301,11 @@ public partial class MainWindow : Window
         EndSteps(true);
         if (result.BackupPath is not null) Append("Windows could not remove temporary old-version files at " + result.BackupPath + ". Cleanup will be retried at the next update.");
         await InspectGameAsync(token);
-        _releaseReady = _inspection?.CanPlay == true && IsManagedInstallation(root);
+        _releaseReady = _inspection?.CanPlay == true && InstallService.IsManagedInstallation(root);
         Progress.Value = 100;
         SetStatus(_releaseReady
             ? $"Warlords {source.Release.Version} is up to date."
             : "Warlords is installed. Finish the remaining setup steps before playing.");
-    }
-
-    private static bool IsManagedInstallation(string root)
-    {
-        try
-        {
-            var target = Path.Combine(root, "Modules", "StratLords");
-            var statePath = Path.Combine(target, ".warlords-launcher-state.json");
-            SafeFiles.NoLinks(statePath);
-            if (!File.Exists(statePath) || new FileInfo(statePath).Length > 8192) return false;
-            using var state = JsonDocument.Parse(File.ReadAllText(statePath));
-            var value = state.RootElement;
-            if (!value.TryGetProperty("schemaVersion", out var schema) || !schema.TryGetInt32(out var schemaVersion) || schemaVersion != 1
-                || !value.TryGetProperty("version", out var version) || version.ValueKind != JsonValueKind.String
-                || !value.TryGetProperty("sourceCommit", out var commit) || commit.ValueKind != JsonValueKind.String
-                || !Regex.IsMatch(commit.GetString() ?? "", "^[0-9a-f]{40}$")
-                || !value.TryGetProperty("buildId", out var build) || build.ValueKind != JsonValueKind.String || string.IsNullOrWhiteSpace(build.GetString())
-                || !value.TryGetProperty("transaction", out var transaction) || transaction.ValueKind != JsonValueKind.String
-                || !Regex.IsMatch(transaction.GetString() ?? "", "^[0-9a-f]{32}$")) return false;
-            var module = SafeFiles.ReadXml(Path.Combine(target, "SubModule.xml")).Root;
-            return module?.Name == "Module" && module.Element("Id")?.Attribute("value")?.Value == Profile.ModuleId
-                && module.Element("Version")?.Attribute("value")?.Value.TrimStart('v') == version.GetString();
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or System.Xml.XmlException or ArgumentException or NotSupportedException or InvalidOperationException)
-        {
-            return false;
-        }
     }
 
     private async Task InspectGameAsync(CancellationToken token)
@@ -349,7 +322,7 @@ public partial class MainWindow : Window
             ArmoryStatusText.Text = "Checked after Bannerlord is found.";
             return;
         }
-        var result = await Task.Run(() => (Inspection: _game.Inspect(root), Managed: IsManagedInstallation(root)), token);
+        var result = await Task.Run(() => (Inspection: _game.Inspect(root), Managed: InstallService.IsManagedInstallation(root)), token);
         _inspection = result.Inspection;
         _managedInstallation = result.Managed;
         ShowSetupStatus(_inspection);
@@ -556,15 +529,16 @@ public partial class MainWindow : Window
         lineText.Foreground = (Brush)FindResource(brush == "Muted" ? "Muted" : "Text");
     }
 
-    private async Task RunAsync(Func<CancellationToken, Task> action)
+    private async Task RunAsync(Func<CancellationToken, Task> action, bool uninstalling = false)
     {
         if (_busy) return;
         StopDiagnosis();
         _busy = true;
+        _uninstalling = uninstalling;
         _hadError = false;
         _wasCancelled = false;
         _steamOpened = false;
-        _showVerifyResult = false;
+        _showOperationResult = false;
         _busyTitle = "Checking your setup";
         _operation = new CancellationTokenSource();
         ResetDownloadDetail();
@@ -612,6 +586,7 @@ public partial class MainWindow : Window
             _operation.Dispose();
             _operation = null;
             _busy = false;
+            _uninstalling = false;
             Progress.IsIndeterminate = false;
             if (_source is null && ChangelogExpander.IsExpanded) ShowChangelogNeedsBuild();
             UpdateButtons();
@@ -642,11 +617,12 @@ public partial class MainWindow : Window
         SwitchChannelButton.Content = IsDev ? "Switch to _Main" : "Switch to _DEV";
         SwitchChannelButton.IsEnabled = TesterPanel.IsEnabled = !_busy;
         InstallButton.IsEnabled = !_busy && hasRelease && inspection?.CanInstall == true;
+        UninstallButton.IsEnabled = !_busy && hasGame && _managedInstallation;
         DiagnoseButton.IsEnabled = !_busy && hasGame;
         VerifyButton.IsEnabled = !_busy && hasGame && hasRelease;
         PrimaryButton.IsEnabled = !_busy;
         CancelButton.IsEnabled = _busy && _operation?.IsCancellationRequested != true;
-        CancelButton.Visibility = _busy ? Visibility.Visible : Visibility.Collapsed;
+        CancelButton.Visibility = _busy && !_uninstalling ? Visibility.Visible : Visibility.Collapsed;
         GameStartHelpButton.Visibility = !_busy && _steamOpened ? Visibility.Visible : Visibility.Collapsed;
         Progress.Visibility = ProgressPercentText.Visibility = _busy ? Visibility.Visible : Visibility.Collapsed;
         if (!_busy) ProgressDetailText.Visibility = Visibility.Collapsed;
@@ -684,7 +660,7 @@ public partial class MainWindow : Window
         // When the primary button is Get Armory, the card button would only repeat it.
         ArmoryButton.Visibility = hasGame && inspection?.ArmoryReady != true && inspection?.ArmoryCopies.Count == 0 && next != PrimaryAction.GetArmory ? Visibility.Visible : Visibility.Collapsed;
         // The operation line only repeats the heading in these states. Verify files keeps it, as the answer the player asked for.
-        OperationRow.Visibility = !_busy && !_hadError && !_wasCancelled && !_showVerifyResult
+        OperationRow.Visibility = !_busy && !_hadError && !_wasCancelled && !_showOperationResult
             && next is PrimaryAction.Play or PrimaryAction.Install or PrimaryAction.ChooseFolder or PrimaryAction.CheckAgain or PrimaryAction.GetArmory ? Visibility.Collapsed : Visibility.Visible;
 
         // Badges: "Done" = check, "Action" = needs the player, empty = step number.
@@ -722,7 +698,8 @@ public partial class MainWindow : Window
         else if (_busy)
         {
             StatusTitleText.Text = _busyTitle;
-            StatusHintText.Text = "Keep this window open while this finishes. You can cancel safely.";
+            StatusHintText.Text = _uninstalling ? "Keep Bannerlord closed until removal finishes."
+                : "Keep this window open while this finishes. You can cancel safely.";
         }
         else if (_hadError)
         {
@@ -1109,6 +1086,34 @@ public partial class MainWindow : Window
 
     private async void Install_Click(object sender, RoutedEventArgs e) => await RunAsync(InstallWithConsentAsync);
 
+    private async void Uninstall_Click(object sender, RoutedEventArgs e)
+    {
+        if (_busy || !_managedInstallation) return;
+        var root = GameRootBox.Text.Trim();
+        if (MessageBox.Show(this,
+            "Remove the Warlords mod from this folder?\n\n" + Path.Combine(root, "Modules", "StratLords") +
+            "\n\nVerified mod files will be deleted. Player options, modified files and extra files will be kept in .warlords-recovery beside Modules." +
+            "\n\nThe launcher, Bannerlord, Armory and Steam Workshop subscriptions will stay in place.",
+            "Uninstall Warlords", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+
+        await RunAsync(async token =>
+        {
+            _releaseReady = false;
+            SetStatus("Checking the installation…", "Uninstalling Warlords");
+            var progress = Reporter();
+            var release = _source?.Release;
+            var result = await Task.Run(() => InstallService.UninstallAsync(root, release, progress, token), token);
+            _managedInstallation = false;
+            await InspectGameAsync(token);
+            _showOperationResult = true;
+            SetStatus(result.CleanupIncomplete ? "Warlords was removed from Bannerlord, but cleanup was incomplete. Review the remaining files in " + result.SavedPath
+                : result.SavedPath == null ? "Warlords uninstalled." : "Warlords uninstalled. Your saved files are in " + result.SavedPath);
+            if (!_closeAfterOperation)
+                MessageBox.Show(this, OperationText.Text, "Uninstall Warlords", MessageBoxButton.OK,
+                    result.CleanupIncomplete ? MessageBoxImage.Warning : MessageBoxImage.Information);
+        }, uninstalling: true);
+    }
+
     private async Task InstallWithConsentAsync(CancellationToken token)
     {
         await LoadChannelAsync(_channelLocation, token);
@@ -1120,7 +1125,7 @@ public partial class MainWindow : Window
         }
         var root = GameRootBox.Text.Trim();
         var target = Path.Combine(root, "Modules", "StratLords");
-        if (Directory.Exists(target) && !IsManagedInstallation(root))
+        if (Directory.Exists(target) && !InstallService.IsManagedInstallation(root))
         {
             if (MessageBox.Show(this,
                 "Let Warlords manage this existing installation and download the latest version?\n\nYour player options are preserved. Old-version files are removed after a successful update. Future updates are automatic.\n\n" + target,
@@ -1140,7 +1145,7 @@ public partial class MainWindow : Window
         await InspectGameAsync(token);
         _releaseReady = valid && _inspection?.CanPlay == true && _managedInstallation;
         if (_releaseReady) RememberSelection();
-        _showVerifyResult = true;
+        _showOperationResult = true;
         SetStatus(_releaseReady ? "Your Warlords files are up to date."
             : valid && _inspection?.CanPlay != true ? "The Warlords files passed verification. Finish the setup steps before playing."
             : valid ? "Files are up to date. Choose Install Warlords once to enable automatic updates."
@@ -1177,7 +1182,7 @@ public partial class MainWindow : Window
         if (!_busy) return;
         e.Cancel = true;
         _closeAfterOperation = true;
-        _operation?.Cancel();
+        if (!_uninstalling) _operation?.Cancel();
         SetStatus("Finishing the current file operation before closing…");
     }
 

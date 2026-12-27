@@ -15,7 +15,7 @@ using System.Xml.Linq;
 
 namespace Warlords.Launcher;
 
-public sealed class InstallService
+public sealed partial class InstallService
 {
     private const long MaximumPackage = 16L * 1024 * 1024 * 1024;
     private const long MaximumRelease = 100L * 1024 * 1024 * 1024;
@@ -82,7 +82,8 @@ public sealed class InstallService
             if (file is null || file.Path is null || file.Sha256 is null || !Hash.IsMatch(file.Sha256) || file.Size < 0 || file.Size > MaximumPackage)
                 throw new InvalidDataException("The package inventory contains invalid file metadata.");
             string path = SafeFiles.Relative(file.Path);
-            if (!paths.Add(path) || path.Equals(StateName, StringComparison.OrdinalIgnoreCase) || path.Equals(OwnerName, StringComparison.OrdinalIgnoreCase))
+            if (!paths.Add(path) || path.Equals(StateName, StringComparison.OrdinalIgnoreCase) || path.Equals(OwnerName, StringComparison.OrdinalIgnoreCase)
+                || path.Equals(InventoryName, StringComparison.OrdinalIgnoreCase))
                 throw new InvalidDataException("The package inventory contains duplicate or reserved files.");
             int archive = file.Archive ?? -1;
             if (incremental)
@@ -188,7 +189,9 @@ public sealed class InstallService
                 Directory.CreateDirectory(Path.GetDirectoryName(options)!);
                 File.Copy(oldOptions, options, true);
             }
-            File.WriteAllText(Path.Combine(stage, StateName), JsonSerializer.Serialize(new InstalledState(1, source.Release.Version, source.Release.SourceCommit, source.Release.BuildId, transaction), Profile.Json));
+            var installed = new InstalledState(1, source.Release.Version, source.Release.SourceCommit, source.Release.BuildId, transaction);
+            File.WriteAllText(Path.Combine(stage, InventoryName), JsonSerializer.Serialize(new InstallInventory(installed, source.Release.Files), Profile.Json));
+            File.WriteAllText(Path.Combine(stage, StateName), JsonSerializer.Serialize(installed, Profile.Json));
             File.Delete(Path.Combine(stage, OwnerName));
             WriteJournal(modules, journal with { Phase = "prepared" });
             cancellationToken.ThrowIfCancellationRequested();
@@ -291,7 +294,8 @@ public sealed class InstallService
         {
             string relative = SafeFiles.RelativeTo(target, path).Replace('\\', '/');
             if (!actual.Add(relative)) return false;
-            if (relative.Equals(StateName, StringComparison.OrdinalIgnoreCase) || relative.Equals(OptionsPath, StringComparison.OrdinalIgnoreCase)) continue;
+            if (relative.Equals(StateName, StringComparison.OrdinalIgnoreCase) || relative.Equals(OptionsPath, StringComparison.OrdinalIgnoreCase)
+                || relative.Equals(InventoryName, StringComparison.OrdinalIgnoreCase)) continue;
             if (!expected.ContainsKey(relative)) return false;
         }
         // An install of another build needs the update anyway, so reading every file first only wastes time.

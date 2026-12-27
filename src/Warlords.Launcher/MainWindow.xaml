@@ -295,6 +295,8 @@
               <WrapPanel>
                 <Button x:Name="VerifyButton" Content="_Verify files" Click="Verify_Click" Margin="0,0,8,8"/>
                 <Button x:Name="InstallButton" Content="_Reinstall / repair" Click="Install_Click" Margin="0,0,8,8"/>
+                <Button x:Name="UninstallButton" Content="Uninstall Warlords…" Click="Uninstall_Click" Margin="0,0,8,8"
+                        ToolTipService.ShowOnDisabled="True" ToolTip="Remove the mod installed by this launcher. Steam Workshop copies are left alone."/>
                 <Button x:Name="LogsButton" Content="Open _logs" Click="OpenLogs_Click" Margin="0,0,8,8"/>
                 <Button x:Name="ChoosePackButton" Content="Choose test _pack" Click="ChoosePack_Click" Margin="0,0,0,8"/>
               </WrapPanel>

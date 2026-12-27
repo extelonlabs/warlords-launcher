@@ -18,8 +18,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "3ed634d549d0c64ab08aaeb51af24b54da36b12a480b67cde3a11f73c40c8fe1",
-      "size": 5285
+      "sha256": "84b35ec3706d3ce7873190d05431ab648fc46173d4e8175fcbd4b9f7d168443f",
+      "size": 5499
     },
     {
       "path": "SECURITY.md",
@@ -93,22 +93,22 @@
     },
     {
       "path": "src/Warlords.Launcher/InstallService.cs",
-      "sha256": "3f89e78d8a8ae459b87d9bb5437f8b9f54ded2106cdbff3c6f829dcb51a295bf",
-      "size": 63694
+      "sha256": "48025aeecc5d5a5d18ba1c505b154df9decb1ea5d32188194a95c67922e8373a",
+      "size": 64071
     },
     {
       "path": "src/Warlords.Launcher/MainWindow.xaml",
-      "sha256": "0c5e0428f5c5c0ecaca50b7ebdf5a14852995563a1e8e5257b3179e392398f12",
-      "size": 38123
+      "sha256": "c1feb71101417e971711ca2e80f6c8bd6a82093878689ff01443234a8217df98",
+      "size": 38399
     },
     {
       "path": "src/Warlords.Launcher/MainWindow.xaml.cs",
-      "sha256": "0421b2f049b5fcea31cef9b9f87ce4d8bc07c260e2abb891cca1c4ff6e3de8fb",
-      "size": 67514
+      "sha256": "8caa76bc0aa3ac1ddadc7fd7d3f32054b047acf1851c51c7e29dc9923aa88ff2",
+      "size": 67762
     },
     {
       "path": "src/Warlords.Launcher/Models.cs",
-      "sha256": "6bbc04c46778073fba506aa2c7178d2b53eaf106e289be5ba8511f7004a92e32",
+      "sha256": "636fc0f2b93e858a2217264774d445c6c0a1507ca0e6a27141b367e5a120bf60",
       "size": 6198
     },
     {
@@ -137,8 +137,13 @@
       "size": 5896
     },
     {
+      "path": "src/Warlords.Launcher/UninstallService.cs",
+      "sha256": "8e7b3e320b26303adbf684417bf07ee672122ffcbf4713e2d9cf6569f015b15f",
+      "size": 8762
+    },
+    {
       "path": "src/Warlords.Launcher/Warlords.Launcher.csproj",
-      "sha256": "f47bf02c9f8c349f662ffe6427322546ed5141aa2a267c3b0b8fa1120b2e72d6",
+      "sha256": "8bb69214a40ec5b5f07c8995788a1c237c4ff1b358b47d7661bbaf4836cf1546",
       "size": 1870
     },
     {
@@ -147,7 +152,7 @@
       "size": 4265
     }
   ],
-  "launcherVersion": "0.5.21",
+  "launcherVersion": "0.5.22",
   "license": "MIT",
   "schemaVersion": 1,
   "scope": "launcher-app-with-named-branding-assets"

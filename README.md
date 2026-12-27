@@ -10,11 +10,11 @@ Mount & Blade II: Bannerlord and keeps it up to date. That is all it does.
 
 ## Check your download
 
-- **Virus scan:** [VirusTotal scan of Warlords.exe 0.5.21](https://www.virustotal.com/gui/file/d561b50122597b2ec9b9a92080c9208cb4cf15f9e577d48088aac68f153105b1).
+- **Virus scan:** [VirusTotal scan of Warlords.exe 0.5.22](https://www.virustotal.com/gui/file/1dff326e1de280487fdbe1f62dbd5027f7d719b96f724cf269445204cde192cf).
   VirusTotal checks a file with dozens of antivirus programs at once.
 - **Same file:** in PowerShell, run `Get-FileHash .\Warlords.exe`.
-  For launcher 0.5.21 it must show
-  `D561B50122597B2EC9B9A92080C9208CB4CF15F9E577D48088AAC68F153105B1`.
+  For launcher 0.5.22 it must show
+  `1DFF326E1DE280487FDBE1F62DBD5027F7D719B96F724CF269445204CDE192CF`.
   This is the file's fingerprint. It is the same one VirusTotal scanned, and the
   release page lists it in `SHA256SUMS.txt`.
 - **Open code:** every line of the app is in [src/Warlords.Launcher](src/Warlords.Launcher).
@@ -74,8 +74,11 @@ Bannerlord from Linux Steam and choose Multiplayer.
 
 After setup, it checks for updates each time you open it and again before you
 play. The newest notes show on the main screen, and **Read all** opens the full
-list. **Settings & help** has **Verify files**, **Reinstall / repair** and
-**Open logs**. Leave Warlords open after Play to check startup for up to three minutes.
+list. **Settings & help** has **Verify files**, **Reinstall / repair**,
+**Uninstall Warlords** and **Open logs**. Uninstall removes the launcher-managed
+mod and keeps player options, changed files and extra files in the folder shown
+afterwards. Steam subscriptions and the launcher itself stay in place.
+Leave Warlords open after Play to check startup for up to three minutes.
 Choose **Diagnose startup problems** for a recent failure. It reads recent Bannerlord
 and Windows security events locally and compares mod DLLs with the selected build.
 Only **Copy report** puts a summary on your clipboard. Nothing is uploaded.
