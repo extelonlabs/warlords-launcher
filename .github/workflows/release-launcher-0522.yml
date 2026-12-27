@@ -1,0 +1,102 @@
+name: Publish verified Warlords 0.5.22
+on:
+  push:
+    branches: [StratLords]
+    paths:
+      - .github/workflows/release-launcher-0522.yml
+      - launcher.json
+permissions:
+  contents: read
+env:
+  EXPECTED: 1dff326e1de280487fdbe1f62dbd5027f7d719b96f724cf269445204cde192cf
+jobs:
+  release:
+    if: github.repository == 'extelonlabs/warlords-launcher' && github.event.before == '0c756da95baa9e304d2b488b066405f961a9a48a'
+    runs-on: windows-2025
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: 0c756da95baa9e304d2b488b066405f961a9a48a
+          persist-credentials: false
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
+        with:
+          dotnet-version: '10.0.401'
+      - name: Rebuild the exact source snapshot outside Git
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = Join-Path $env:RUNNER_TEMP 'release'
+          Copy-Item -LiteralPath 'src/Warlords.Launcher' -Destination $work -Recurse
+          & "$work/Build.ps1" -Output "$env:RUNNER_TEMP/upload"
+          Set-Location "$env:RUNNER_TEMP/upload"
+          $exe = Get-Item Warlords.exe
+          $hash = (Get-FileHash $exe.FullName).Hash.ToLowerInvariant()
+          Write-Host "Rebuilt $hash"
+          if ($hash -ne $env:EXPECTED -or $exe.Length -ne 3393024 -or $exe.VersionInfo.ProductVersion -ne '0.5.22') { throw 'Unexpected executable' }
+          [IO.File]::WriteAllText("$env:RUNNER_TEMP/upload/SHA256SUMS.txt", "$hash  Warlords.exe`r`n", [Text.Encoding]::ASCII)
+          @'
+          ## Uninstall Warlords from the launcher
+
+          Close Bannerlord and its game launcher. Open **Settings & help → Uninstall Warlords**, check the folder and confirm. The launcher removes verified mod files and shows where it kept player options, modified files and extra files.
+
+          The launcher, Bannerlord, Armory and Steam Workshop subscriptions stay in place. Choose **Install Warlords** whenever you want to reinstall.
+
+          **Already using the standalone launcher?** Version 0.4.3 and later can check for updates when you open them. Choose **Update launcher** and confirm. To update manually, download **Warlords.exe** below.
+          '@ | Set-Content "$env:RUNNER_TEMP/notes.md" -Encoding utf8
+      - name: Publish only the approved executable and checksum
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Set-Location "$env:RUNNER_TEMP/upload"
+          if ((Get-FileHash Warlords.exe).Hash -ne $env:EXPECTED) { throw 'Executable changed' }
+          $latest = gh release view --repo $env:GITHUB_REPOSITORY --json tagName --jq .tagName
+          if ($LASTEXITCODE -ne 0 -or $latest -ne 'v0.5.21') { throw 'Unexpected latest release' }
+          gh release create v0.5.22 Warlords.exe SHA256SUMS.txt --repo $env:GITHUB_REPOSITORY --target 0c756da95baa9e304d2b488b066405f961a9a48a --latest --title 'Warlords Launcher 0.5.22' --notes-file "$env:RUNNER_TEMP/notes.md"
+          if ($LASTEXITCODE -ne 0) { throw 'Release creation failed' }
+      - name: Verify anonymous GitHub downloads
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          foreach ($route in 'download/v0.5.22','latest/download') {
+            foreach ($try in 1..8) {
+              try {
+                $target = "$env:RUNNER_TEMP/fetched.exe"
+                Invoke-WebRequest "https://github.com/extelonlabs/warlords-launcher/releases/$route/Warlords.exe" -OutFile $target
+                if ((Get-FileHash $target).Hash -ne $env:EXPECTED) { throw 'Unexpected download' }
+                Write-Host "Verified $route"
+                break
+              } catch { if ($try -eq 8) { throw }; Start-Sleep 10 }
+            }
+          }
+  verify:
+    if: github.repository == 'extelonlabs/warlords-launcher' && github.event.head_commit.message == 'Offer launcher 0.5.22 to self-updating launchers'
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - name: Test the live update with the previous public binary
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $prev = "$env:RUNNER_TEMP/Warlords.exe"
+          Invoke-WebRequest -UseBasicParsing 'https://github.com/extelonlabs/warlords-launcher/releases/download/v0.5.21/Warlords.exe' -OutFile $prev
+          if ((Get-FileHash $prev).Hash -ne 'd561b50122597b2ec9b9a92080c9208cb4cf15f9e577d48088aac68f153105b1') { throw 'Unexpected previous client' }
+          $assembly = [Reflection.Assembly]::LoadFrom($prev)
+          $assembly.GetType('Warlords.Launcher.Net48').GetMethod('LoadEmbeddedLibraries').Invoke($null,$null)
+          $client = New-Object Warlords.Launcher.ChannelService
+          $token = [Threading.CancellationToken]::None
+          foreach ($try in 1..12) {
+            $offer = $client.CheckLauncherUpdateAsync($token).GetAwaiter().GetResult()
+            if ($offer) { break }
+            Start-Sleep 15
+          }
+          if (!$offer -or $offer.Version -ne '0.5.22' -or $offer.Sha256 -ne $env:EXPECTED -or $offer.Url -ne 'https://github.com/extelonlabs/warlords-launcher/releases/download/v0.5.22/Warlords.exe') { throw 'Missing or incorrect offer' }
+          $download = "$env:RUNNER_TEMP/checked.exe"
+          $progress = New-Object 'System.Progress[Warlords.Launcher.OperationProgress]'
+          $client.DownloadLauncherAsync($offer,$download,$progress,$token).GetAwaiter().GetResult()
+          if ((Get-FileHash $download).Hash -ne $env:EXPECTED) { throw 'Unexpected download' }
+          Write-Host '0.5.21 verified the live update and downloaded 0.5.22'
