@@ -42,9 +42,10 @@ public sealed partial class InstallService
     public static void ValidateRelease(ReleaseChannel release)
     {
         if (release is null) throw new ArgumentNullException(nameof(release));
-        if (release.SchemaVersion is not (1 or 2) || release.Branch is not (Profile.Branch or Profile.PreviousBranch or DevAccess.Branch) || release.SourceRepository != Profile.Repository
-            || release.RequiredGameVersion != Profile.GameVersion || release.RequiredArmoryVersion != Profile.ArmoryVersion)
+        if (release.SchemaVersion is not (1 or 2) || release.Branch is not (Profile.Branch or Profile.PreviousBranch or DevAccess.Branch) || release.SourceRepository != Profile.Repository)
             throw new InvalidDataException("This update is not for your version of the game. Check for a newer launcher.");
+        if (!ReleaseChannel.ValidRequirements(release.RequiredGameVersion, release.RequiredArmoryVersion))
+            throw new InvalidDataException("The update must specify exact Bannerlord and Armory versions. Check again later.");
         if (release.SourceCommit is null || !Commit.IsMatch(release.SourceCommit) || release.Version is null || !ModuleVersion.IsMatch(release.Version)
             || string.IsNullOrWhiteSpace(release.BuildId) || release.BuildId.Length > 200 || release.BuildId.Any(char.IsControl))
             throw new InvalidDataException("The update information is damaged. Try again later.");
@@ -151,7 +152,8 @@ public sealed partial class InstallService
     }
 
     // repair reads every kept file. An update trusts files whose size and date still match the last stamp.
-    public async Task<InstallResult> InstallAsync(string gameRoot, ChannelSource source, IProgress<OperationProgress> progress, CancellationToken cancellationToken, bool repair = false)
+    public async Task<InstallResult> InstallAsync(string gameRoot, ChannelSource source, IProgress<OperationProgress> progress,
+        CancellationToken cancellationToken, bool repair = false, Action? recheckSetup = null)
     {
         ValidateRelease(source.Release);
         using IDisposable exclusive = AcquireLock(gameRoot);
@@ -197,6 +199,8 @@ public sealed partial class InstallService
             cancellationToken.ThrowIfCancellationRequested();
             GameService.EnsureClosed();
             ValidateRelease(source.Release);
+            // Steam may have changed either dependency while the package downloaded.
+            recheckSetup?.Invoke();
             ValidateExistingTarget(target);
             string backup = Path.Combine(recovery, journal.BackupName);
             SafeFiles.NoLinks(backup);
@@ -413,13 +417,15 @@ public sealed partial class InstallService
             || (module.Element("ModuleCategory")?.Attribute("value")?.Value != "Multiplayer"
                 && !string.Equals(module.Element("MultiplayerModule")?.Attribute("value")?.Value, "true", StringComparison.OrdinalIgnoreCase)))
             throw new InvalidDataException("The packaged module descriptor does not match this multiplayer build.");
-        List<XElement> dependencies = module.Element("DependedModules")?.Elements("DependedModule").ToList() ?? [];
+        if (module.Elements("DependedModules").Count() != 1)
+            throw new InvalidDataException("The packaged module must have one dependency list.");
+        List<XElement> dependencies = module.Element("DependedModules")!.Elements("DependedModule").ToList();
         if (dependencies.Select(element => element.Attribute("Id")?.Value).Distinct(StringComparer.OrdinalIgnoreCase).Count() != dependencies.Count)
             throw new InvalidDataException("The module descriptor has duplicate dependencies.");
         foreach (string id in Profile.Modules.Take(3))
         {
             XElement? dependency = dependencies.SingleOrDefault(element => element.Attribute("Id")?.Value == id);
-            string version = id == "MBWarlords.Armory" ? Profile.ArmoryVersion : Profile.GameVersion;
+            string version = id == "MBWarlords.Armory" ? release.RequiredArmoryVersion : release.RequiredGameVersion;
             if (dependency is null || dependency.Attribute("DependentVersion")?.Value != version || !string.Equals(dependency.Attribute("Optional")?.Value, "false", StringComparison.OrdinalIgnoreCase))
                 throw new InvalidDataException("The packaged module has an incompatible dependency: " + id);
         }

@@ -28,8 +28,13 @@ public sealed class GameService
         return root is not null && IsGameRoot(root) ? root : null;
     }
 
-    public GameInspection Inspect(string gameRoot)
+    public GameInspection Inspect(string gameRoot, ReleaseChannel? release) =>
+        Inspect(gameRoot, release, SteamLibraries());
+
+    internal GameInspection Inspect(string gameRoot, ReleaseChannel? release, IEnumerable<string> libraries)
     {
+        if (release != null && !ReleaseChannel.ValidRequirements(release.RequiredGameVersion, release.RequiredArmoryVersion))
+            release = null;
         var messages = new List<string>();
         string root;
         try
@@ -51,8 +56,9 @@ public sealed class GameService
         var folders = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         string localModules = Path.Combine(root, "Modules");
         bool ready = true;
+        bool changingVersion = false;
         bool inventoryReadable = true;
-        foreach (string container in ModuleContainers(root))
+        foreach (string container in ModuleContainers(root, libraries))
         {
             try
             {
@@ -74,7 +80,7 @@ public sealed class GameService
                         AssertNotLink(folder);
                         AssertNotLink(descriptor);
                         ModuleDescriptor module = ReadModule(descriptor);
-                        // Bannerlord 1.5.7 resolves selected IDs from physical modules before
+                        // Bannerlord resolves selected IDs from physical modules before
                         // Workshop modules. Steam can keep this legacy subscription and its files.
                         if (module.Id.Equals(Profile.ModuleId, StringComparison.OrdinalIgnoreCase)
                             && Path.GetFileName(folder) == LegacyWarlordsWorkshopId
@@ -141,6 +147,11 @@ public sealed class GameService
                         : $"{id} is missing. Verify Bannerlord's files in Steam.");
                 continue;
             }
+            if (release is null && id != Profile.ModuleId)
+            {
+                Issue("Check for updates to confirm the required Bannerlord and Armory versions.");
+                continue;
+            }
             if (id == ArmoryId && (matches.Count > 1 || saved != null))
             {
                 // Steam launches by app ID. Only allow confirmation of its own library's
@@ -148,10 +159,11 @@ public sealed class GameService
                 string? apps = Directory.GetParent(root)?.Parent?.FullName;
                 string? expectedFile = apps == null ? null : Path.Combine(apps, "workshop", "content", SteamAppId, ArmoryItem, "SubModule.xml");
                 bool IsLocal(ModuleDescriptor m) => Path.GetDirectoryName(m.Folder).Equals(localModules, StringComparison.OrdinalIgnoreCase);
-                bool registered = root.Equals(Discover(), StringComparison.OrdinalIgnoreCase);
+                bool registered = root.Equals(RegisteredSteamGameRoot(libraries), StringComparison.OrdinalIgnoreCase);
                 bool workshopOnly = matches.All(m => Path.GetFileName(m.Folder) == ArmoryItem && !IsLocal(m));
                 var active = matches.FirstOrDefault(m => m.File.Equals(expectedFile, StringComparison.OrdinalIgnoreCase));
-                bool eligible = matches.Count > 1 && registered && inventoryReadable && workshopOnly && active is { Id: ArmoryId, Version: Profile.ArmoryVersion };
+                bool eligible = matches.Count > 1 && registered && inventoryReadable && workshopOnly
+                    && active is { Id: ArmoryId } && active.Version == release!.RequiredArmoryVersion;
                 copies = matches.Select(m => new ArmoryCopy(m.Folder, m.Version,
                     m == active ? "Bannerlord library" : IsLocal(m) ? "Local Modules folder" : "Other Workshop folder", eligible && m == active))
                     .OrderByDescending(c => c.CanConfirm).ThenBy(c => c.Folder, StringComparer.OrdinalIgnoreCase).ToArray();
@@ -174,7 +186,7 @@ public sealed class GameService
                             : !workshopOnly ? "Move extra local copies outside Modules or resolve duplicate subscriptions in Steam."
                             : !registered ? "Check which Bannerlord installation Steam has registered under Manage → Browse local files."
                             : !inventoryReadable ? "Finish checking the game folders first."
-                            : $"Steam needs Armory {Profile.ArmoryVersion} in Bannerlord’s library. Check Steam downloads and storage.");
+                            : $"Steam needs Armory {release!.RequiredArmoryVersion} in Bannerlord’s library. Check Steam downloads and storage.");
                         continue;
                     }
                     matches = [active!];
@@ -191,8 +203,8 @@ public sealed class GameService
             {
                 Issue($"{id} has an unexpected module identity. Repair or reinstall its official package.");
             }
-            string? requiredVersion = id is "Native" or "Multiplayer" ? Profile.GameVersion
-                : id == ArmoryId ? Profile.ArmoryVersion : null;
+            string? requiredVersion = id is "Native" or "Multiplayer" ? release?.RequiredGameVersion
+                : id == ArmoryId ? release?.RequiredArmoryVersion : null;
             if (requiredVersion != null && !module.Version.Equals(requiredVersion, StringComparison.Ordinal))
             {
                 Issue($"{id}: found {module.Version}; requires exactly {requiredVersion}.");
@@ -210,9 +222,25 @@ public sealed class GameService
                 {
                     Issue("The Warlords module descriptor does not declare a multiplayer module. Repair this installation.");
                 }
-                foreach ((string dependency, string version) in new[] { ("Native", Profile.GameVersion), ("Multiplayer", Profile.GameVersion), (ArmoryId, Profile.ArmoryVersion) })
+                if (release is null) continue;
+                // A managed installation can switch after Steam has already switched.
+                // An inconsistent old descriptor still needs an explicit repair.
+                bool Matches(string dependency, string version) =>
+                    module.Dependencies.TryGetValue(dependency, out string? actual) && actual == version;
+                changingVersion = ready
+                    && module.Dependencies.TryGetValue("Native", out string? installedGame)
+                    && module.Dependencies.TryGetValue(ArmoryId, out string? installedArmory)
+                    && ReleaseChannel.ValidRequirements(installedGame, installedArmory)
+                    && Matches("Multiplayer", installedGame)
+                    && (installedGame != release.RequiredGameVersion || installedArmory != release.RequiredArmoryVersion);
+                if (changingVersion)
                 {
-                    if (!module.Dependencies.TryGetValue(dependency, out string? actual) || actual != version)
+                    Issue($"Update Warlords for Bannerlord {release.RequiredGameVersion} and Armory {release.RequiredArmoryVersion}.");
+                    continue;
+                }
+                foreach ((string dependency, string version) in new[] { ("Native", release.RequiredGameVersion), ("Multiplayer", release.RequiredGameVersion), (ArmoryId, release.RequiredArmoryVersion) })
+                {
+                    if (!Matches(dependency, version))
                     {
                         Issue($"Warlords must declare dependency {dependency} {version}. Repair this installation.");
                     }
@@ -225,6 +253,7 @@ public sealed class GameService
         return new GameInspection(root, installedVersion, ready, messages)
         {
             GameFound = true,
+            CanUpdate = ready || changingVersion,
             GameReady = inventoryReadable && moduleReady["Native"] && moduleReady["Multiplayer"],
             ArmoryReady = inventoryReadable && moduleReady[ArmoryId],
             ArmoryDetected = inventory.ContainsKey(ArmoryId),
@@ -237,21 +266,15 @@ public sealed class GameService
         };
     }
 
-    public void Play(string gameRoot)
-    {
-        using IDisposable updateLock = InstallService.AcquireLock(gameRoot);
-        PlayUnderLock(gameRoot);
-    }
-
     // Called by InstallService's verified-launch callback while it owns the same installation lock.
-    internal void PlayUnderLock(string gameRoot)
+    internal void PlayUnderLock(string gameRoot, ReleaseChannel release)
     {
         EnsureClosed();
         // Recovery changes the installation and belongs to the install operation, never to Play.
         string modules = Path.Combine(Path.GetFullPath(gameRoot), "Modules");
         if (File.Exists(Path.Combine(modules, ".StratLords.warlords-update.json")))
             throw new InvalidOperationException("An interrupted update needs recovery. Choose Check again.");
-        GameInspection inspection = Inspect(gameRoot);
+        GameInspection inspection = Inspect(gameRoot, release);
         if (!inspection.CanPlay)
             throw new InvalidOperationException(string.Join(Environment.NewLine, inspection.Messages));
         string root = Net48.TrimEndingSeparator(Path.GetFullPath(gameRoot));
@@ -321,10 +344,10 @@ public sealed class GameService
         return null;
     }
 
-    private static IEnumerable<string> ModuleContainers(string gameRoot)
+    private static IEnumerable<string> ModuleContainers(string gameRoot, IEnumerable<string> libraries)
     {
         var containers = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { Path.Combine(gameRoot, "Modules") };
-        foreach (string library in SteamLibraries())
+        foreach (string library in libraries)
         {
             string workshop = Path.Combine(library, "steamapps", "workshop", "content", SteamAppId);
             if (Directory.Exists(workshop)) containers.Add(workshop);
@@ -421,11 +444,18 @@ public sealed class GameService
         string version = (string?)root.Element("Version")?.Attribute("value") ?? "";
         if (string.IsNullOrWhiteSpace(id) || string.IsNullOrWhiteSpace(version))
             throw new InvalidDataException("Missing module Id or Version.");
+        if (Profile.Modules.Contains(id, StringComparer.OrdinalIgnoreCase)
+            && (root.Elements("Id").Count() != 1 || root.Elements("Version").Count() != 1))
+            throw new InvalidDataException("Duplicate module Id or Version.");
+        if (id == Profile.ModuleId && root.Elements("DependedModules").Count() > 1)
+            throw new InvalidDataException("Duplicate dependency list.");
         var dependencies = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (XElement element in root.Element("DependedModules")?.Elements("DependedModule") ?? [])
         {
             string dependency = (string?)element.Attribute("Id") ?? "";
             string required = (string?)element.Attribute("DependentVersion") ?? "";
+            if (id == Profile.ModuleId && !string.Equals((string?)element.Attribute("Optional"), "false", StringComparison.OrdinalIgnoreCase))
+                required = "";
             if (!dependencies.TryAdd(dependency, required)) throw new InvalidDataException("Duplicate dependency declaration.");
         }
         bool multiplayer = (string?)root.Element("ModuleCategory")?.Attribute("value") == "Multiplayer"

@@ -32,6 +32,8 @@ public partial class MainWindow : Window
     private readonly bool _channelOverride;
     private string _savedCredential;
     private bool IsDev => _channelLocation == DevAccess.Catalog;
+    private string? RequiredGameVersion => _source?.Release.RequiredGameVersion;
+    private string? RequiredArmoryVersion => _source?.Release.RequiredArmoryVersion;
     private bool NeedsCode => IsDev && !_channelOverride && DevAccess.Code is null;
     private CancellationTokenSource? _operation;
     private bool _busy;
@@ -240,11 +242,15 @@ public partial class MainWindow : Window
     private async Task<bool> RefreshAndSynchronizeAsync(string location, CancellationToken token)
     {
         _releaseReady = false;
-        // The selected folder must be reflected in setup even if the feed is offline.
-        await InspectGameAsync(token);
         if (string.IsNullOrWhiteSpace(location))
             throw new InvalidOperationException("Connect the owner's HTTPS update channel first.");
-        var source = await LoadChannelAsync(location, token);
+        ChannelSource source;
+        try { source = await LoadChannelAsync(location, token); }
+        finally
+        {
+            // Each upload can change both requirements. Never guess them offline.
+            await InspectGameAsync(token);
+        }
         if (string.IsNullOrWhiteSpace(GameRootBox.Text))
         {
             SetStatus("Choose your Bannerlord folder to continue.");
@@ -262,13 +268,13 @@ public partial class MainWindow : Window
                 : "Finish the setup steps below, then choose Check again.");
             return false;
         }
-        if (_inspection?.CanPlay != true)
+        if (_inspection?.CanUpdate != true)
         {
             SetStatus("Finish the setup steps below, then choose Check again.");
             return false;
         }
         SetStatus("Checking your installed files…", "Checking your files");
-        if (await _installer.VerifyAsync(root, source.Release, Reporter(), token, fullCheck: false))
+        if (_inspection.CanPlay && await _installer.VerifyAsync(root, source.Release, Reporter(), token, fullCheck: false))
         {
             RememberSelection();
             _releaseReady = true;
@@ -294,9 +300,13 @@ public partial class MainWindow : Window
         // first installations where the managed module does not yet exist.
         var modules = SafeFiles.Modules(root);
         foreach (var id in new[] { "Native", "Multiplayer" })
-            if (SafeFiles.ReadXml(Path.Combine(modules, id, "SubModule.xml")).Root?.Element("Version")?.Attribute("value")?.Value != Profile.GameVersion)
-                throw new InvalidOperationException("This build requires Bannerlord " + Profile.GameVersion + ". Select the matching Steam installation.");
-        var result = await _installer.InstallAsync(root, source, Reporter(), token, repair);
+            if (SafeFiles.ReadXml(Path.Combine(modules, id, "SubModule.xml")).Root?.Element("Version")?.Attribute("value")?.Value != source.Release.RequiredGameVersion)
+                throw new InvalidOperationException("This build requires Bannerlord " + source.Release.RequiredGameVersion + ". Select the matching Steam installation.");
+        var result = await _installer.InstallAsync(root, source, Reporter(), token, repair, () =>
+        {
+            if (!_game.Inspect(root, source.Release).CanInstall)
+                throw new InvalidOperationException("The game setup changed during the download. Finish Steam updates and choose Check again.");
+        });
         RememberSelection();
         EndSteps(true);
         if (result.BackupPath is not null) Append("Windows could not remove temporary old-version files at " + result.BackupPath + ". Cleanup will be retried at the next update.");
@@ -322,7 +332,8 @@ public partial class MainWindow : Window
             ArmoryStatusText.Text = "Checked after Bannerlord is found.";
             return;
         }
-        var result = await Task.Run(() => (Inspection: _game.Inspect(root), Managed: InstallService.IsManagedInstallation(root)), token);
+        var required = _source?.Release;
+        var result = await Task.Run(() => (Inspection: _game.Inspect(root, required), Managed: InstallService.IsManagedInstallation(root)), token);
         _inspection = result.Inspection;
         _managedInstallation = result.Managed;
         ShowSetupStatus(_inspection);
@@ -344,11 +355,11 @@ public partial class MainWindow : Window
         ArmoryCopiesList.ItemsSource = confirmed
             ? inspection.ArmoryCopies.Select(c => c with { CanConfirm = false }).ToArray() : inspection.ArmoryCopies;
         GameStatusText.Text = inspection.GameReady
-            ? $"Bannerlord {Profile.GameVersion.TrimStart('v')} found."
+            ? $"Bannerlord {RequiredGameVersion?.TrimStart('v')} found."
             : FirstMessage(inspection.GameMessages,
                 inspection.GameFound ? "The required game files need attention. Open logs in Settings & help has the details." : FirstMessage(inspection.Messages, "Choose a valid Bannerlord folder."));
         ArmoryStatusText.Text = inspection.ArmoryReady
-            ? $"Armory {Profile.ArmoryVersion.TrimStart('v')} is installed."
+            ? $"Armory {RequiredArmoryVersion?.TrimStart('v')} is installed."
             : inspection.GameFound
                 ? FirstMessage(inspection.ArmoryMessages, "Armory could not be checked. Finish the Bannerlord step first.")
                 : "Checked after Bannerlord is found.";
@@ -665,9 +676,9 @@ public partial class MainWindow : Window
 
         // Badges: "Done" = check, "Action" = needs the player, empty = step number.
         var playReady = _releaseReady && inspection?.CanPlay == true;
-        var gameVersion = Profile.GameVersion.TrimStart('v');
-        var armoryVersion = Profile.ArmoryVersion.TrimStart('v');
-        var setupDone = inspection is { CanInstall: true };
+        var gameVersion = RequiredGameVersion?.TrimStart('v');
+        var armoryVersion = RequiredArmoryVersion?.TrimStart('v');
+        var setupDone = hasRelease && inspection is { CanInstall: true };
         SetupExpander.Tag = setupDone ? "Done" : _busy ? null : "Action";
         SetupExpander.Header = playReady ? $"Everything is ready  ·  Bannerlord {gameVersion}  ·  Armory {armoryVersion}  ·  Warlords {_source?.Release.Version}"
             : setupDone ? $"Bannerlord {gameVersion} and Armory {armoryVersion} are ready"
@@ -730,7 +741,10 @@ public partial class MainWindow : Window
         else if (!inspection.GameReady)
         {
             StatusTitleText.Text = "Check your Bannerlord setup";
-            StatusHintText.Text = $"Warlords needs Bannerlord {Profile.GameVersion.TrimStart('v')} with its Multiplayer files. Fix the problem shown below, then choose Check again.";
+            StatusHintText.Text = gameVersion is null ? "Check for updates to confirm the required Bannerlord and Armory versions."
+                : inspection.GameMessages.Any(IsVersionMismatch)
+                ? SteamVersionInstructions
+                : $"Warlords needs Bannerlord {gameVersion} with its Multiplayer files. Fix the problem shown below, then choose Check again.";
         }
         else if (!inspection.ArmoryReady && inspection.ArmoryCandidate != null)
         {
@@ -1049,7 +1063,8 @@ public partial class MainWindow : Window
             }
             else
             {
-                var now = await Task.Run(() => _game.Inspect(root));
+                var required = _source?.Release;
+                var now = await Task.Run(() => _game.Inspect(root, required));
                 if (Superseded()) return;
                 var better = (now.GameFound && before?.GameFound != true)
                     || (now.GameReady && before?.GameReady != true)
@@ -1156,11 +1171,12 @@ public partial class MainWindow : Window
     {
         if (!await RefreshAndSynchronizeAsync(_channelLocation, token) || _source is null) return;
         var root = GameRootBox.Text.Trim();
+        var release = _source.Release;
         DateTime started = default;
-        var valid = await _installer.VerifyAndRunAsync(root, _source.Release, Reporter(), token, () =>
+        var valid = await _installer.VerifyAndRunAsync(root, release, Reporter(), token, () =>
         {
             started = DateTime.UtcNow;
-            _game.PlayUnderLock(root);
+            _game.PlayUnderLock(root, release);
         });
         _releaseReady = valid;
         _steamOpened = valid;

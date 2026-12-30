@@ -14,6 +14,13 @@ public partial class MainWindow
     private CancellationTokenSource? _diagnosis;
     private string _startupReport = "";
 
+    private static bool IsVersionMismatch(string message) =>
+        message.StartsWith("Native: found ", StringComparison.Ordinal)
+        || message.StartsWith("Multiplayer: found ", StringComparison.Ordinal);
+
+    private string SteamVersionInstructions =>
+        $"In Steam, open Bannerlord → Properties → Betas. Select {RequiredGameVersion} (None if it’s the current release). Wait for the download, then choose Check again.";
+
     private void StopDiagnosis()
     {
         _diagnosis?.Cancel();
@@ -165,13 +172,11 @@ public partial class MainWindow
             "success" => ("The latest Warlords session reached the lobby", "If a later attempt failed, try Diagnose startup problems again after the error appears."),
             _ => ("Startup problem unconfirmed", "Close Bannerlord. Choose Settings & help → Verify files. If it fails, choose Reinstall / repair. If it passes, try Play again with Warlords open. " + support)
         };
-        var mismatch = _inspection?.GameMessages.FirstOrDefault(m => m.StartsWith("Native: found ", StringComparison.Ordinal)
-            || m.StartsWith("Multiplayer: found ", StringComparison.Ordinal));
-        if (mismatch != null && issue.Kind is not ("policy" or "defender"))
+        var mismatch = _inspection?.GameMessages.FirstOrDefault(IsVersionMismatch);
+        if (mismatch != null && RequiredGameVersion != null && issue.Kind is not ("policy" or "defender"))
         {
             title = "Bannerlord version mismatch";
-            steps = mismatch + " In Steam, right-click Bannerlord → Properties → Betas. Select the branch for " + Profile.GameVersion
-                + " (None if it is the current stable release). Wait for the update and choose Check again.";
+            steps = mismatch + " " + SteamVersionInstructions;
         }
         string file = issue.File.Length == 0 ? "" : issue.File + " · ";
         string summary = $"{file}{issue.TimeUtc.ToLocalTime():g}\n{issue.Detail}";
