@@ -71,9 +71,11 @@ public partial class MainWindow : Window
     {
         ("closed", "Make sure Bannerlord is closed"),
         ("download", "Download Warlords"),
-        ("check", "Check against the signed file list"),
+        ("check", "Check the downloaded archive"),
         ("unpack", "Unpack and check every file"),
         ("settings", "Keep your settings"),
+        ("verify", "Verify staged files"),
+        ("inventory", "Check staged folder and settings"),
         ("backup", "Prepare to replace the old version"),
         ("swap", "Put the new version in place"),
     };
@@ -262,8 +264,9 @@ public partial class MainWindow : Window
 
     private Task RefreshAndSynchronizeAsync(CancellationToken token) => RefreshAndSynchronizeAsync(_channelLocation, token);
 
-    private async Task<bool> RefreshAndSynchronizeAsync(string location, CancellationToken token)
+    private async Task RefreshAndSynchronizeAsync(string location, CancellationToken token, bool play = false)
     {
+        var shown = _inspection;
         _releaseReady = false;
         if (string.IsNullOrWhiteSpace(location))
             throw new InvalidOperationException("Connect the owner's HTTPS update channel first.");
@@ -281,7 +284,7 @@ public partial class MainWindow : Window
         if (string.IsNullOrWhiteSpace(GameRootBox.Text))
         {
             SetStatus("Choose your Bannerlord folder to continue.");
-            return false;
+            return;
         }
         var root = GameRootBox.Text.Trim();
         if (!InstallService.IsManagedInstallation(root))
@@ -290,25 +293,39 @@ public partial class MainWindow : Window
             SetStatus(_inspection?.GameFound != true ? "Choose your Bannerlord folder to continue."
                 : _inspection.CanInstall ? "Choose Install Warlords to set up automatic updates."
                 : "Finish the setup steps below, then choose Check again.");
-            return false;
+            return;
         }
         if (_inspection?.CanUpdate != true)
         {
             SetStatus("Finish the setup steps below, then choose Check again.");
-            return false;
+            return;
         }
         SetStatus("Checking your installed files…", "Checking your files");
-        if (_inspection.CanPlay && await _installer.VerifyAsync(root, source.Release, Reporter(), token, fullCheck: false))
+        // On Play, the locked pre-launch check can also detect whether this install needs repair.
+        // A new warning still needs a verified installation and a fresh Play Anyway decision.
+        if (play && _inspection.CanPlay && !NewWarning(shown))
+        {
+            if (await LaunchVerifiedAsync(shown, root, source.Release, token, offline: false))
+            {
+                // Steam already received the request. A failed preference save must not suggest retrying Play.
+                try { RememberSelection(); }
+                catch (IOException) { ReleaseText.Text = "Launch requested. The selected channel could not be saved."; }
+                return;
+            }
+        }
+        else if (_inspection.CanPlay && await _installer.VerifyAsync(root, source.Release, Reporter(), token, fullCheck: false))
         {
             RememberSelection();
             _releaseReady = true;
             Progress.Value = 100;
-            SetStatus($"Warlords {source.Release.Version} is up to date.");
-            return true;
+            SetStatus(play ? "Review the version warning, then choose Play Anyway."
+                : $"Warlords {source.Release.Version} is up to date.");
+            return;
         }
         SetStatus($"Updating Warlords to {source.Release.Version}…", "Updating Warlords");
         await InstallCurrentAsync(token);
-        return _releaseReady;
+        if (play && _releaseReady)
+            await LaunchVerifiedAsync(shown, root, source.Release, token, offline: false);
     }
 
     private async Task InstallCurrentAsync(CancellationToken token, bool repair = false)
@@ -388,8 +405,17 @@ public partial class MainWindow : Window
         {
             if (!_busy || !ReferenceEquals(_operation, operation) || operation?.IsCancellationRequested == true) return;
             OperationText.Text = value.Message;
-            ShowDownloadDetail(value);
-            if (value.Step is { } step)
+            if (value.Step == "verify")
+            {
+                ResetDownloadDetail();
+                const double MiB = 1024 * 1024;
+                var bytes = $"{value.DoneBytes / MiB:0.0} / {value.TotalBytes / MiB:0.0} MiB read";
+                ProgressDetailText.Text = bytes + "  ·  Checking files on disk";
+                ProgressDetailText.Visibility = Visibility.Visible;
+                ShowStep("verify", value.Message + "  ·  " + bytes);
+            }
+            else ShowDownloadDetail(value);
+            if (value.Step is { } step && step != "verify")
                 ShowStep(step, value.DoneBytes is { } done && value.TotalBytes is { } total
                     ? $"{value.Message}  {done / (1024.0 * 1024):0.0} / {total / (1024.0 * 1024):0.0} MB"
                     : value.Message);
@@ -1229,21 +1255,19 @@ public partial class MainWindow : Window
         await LaunchVerifiedAsync(shown, root, cached.Release, token, offline: true);
     });
 
-    private async Task PlayCurrentAsync(CancellationToken token)
-    {
-        var shown = _inspection;
-        if (!await RefreshAndSynchronizeAsync(_channelLocation, token) || _source is null) return;
-        await LaunchVerifiedAsync(shown, GameRootBox.Text.Trim(), _source.Release, token, offline: false);
-    }
+    private Task PlayCurrentAsync(CancellationToken token) =>
+        RefreshAndSynchronizeAsync(_channelLocation, token, play: true);
 
-    private async Task LaunchVerifiedAsync(GameInspection? shown, string root, ReleaseChannel release, CancellationToken token, bool offline)
+    private bool NewWarning(GameInspection? shown) =>
+        _inspection is { GameVersionMismatch: true } current && (shown?.GameVersionMismatch != true
+            || shown.InstalledGameVersion != current.InstalledGameVersion || shown.RecommendedGameVersion != current.RecommendedGameVersion);
+
+    private async Task<bool> LaunchVerifiedAsync(GameInspection? shown, string root, ReleaseChannel release, CancellationToken token, bool offline)
     {
-        // A Steam update or a new mod can introduce a different warning during the Play check.
-        if (_inspection is { GameVersionMismatch: true } current && (shown?.GameVersionMismatch != true
-            || shown.InstalledGameVersion != current.InstalledGameVersion || shown.RecommendedGameVersion != current.RecommendedGameVersion))
+        if (NewWarning(shown))
         {
             SetStatus(offline ? "Review the version warning, then choose Play Anyway (offline)." : "Review the version warning, then choose Play Anyway.");
-            return;
+            return false;
         }
         DateTime started = default;
         var valid = await _installer.VerifyAndRunAsync(root, release, Reporter(), token, () =>
@@ -1258,6 +1282,7 @@ public partial class MainWindow : Window
             ? (WineSteam.Active ? "Launch requested. " : "Steam opened. ")
                 + $"In Bannerlord's launcher, enable Native, Multiplayer, Armory and Warlords {release.Version}, then Play."
             : "Some Warlords files need updating. Choose Repair Warlords before playing.");
+        return valid;
     }
 
     private void Cancel_Click(object sender, RoutedEventArgs e)

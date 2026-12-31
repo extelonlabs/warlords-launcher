@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
@@ -22,6 +23,9 @@ public sealed partial class InstallService
     private const int MaximumInventory = 32 * 1024 * 1024;
     private const int MaximumFiles = 50000;
     private const int MaximumArchives = 256;
+    // Reserve a visible part of the bar for the independent on-disk hash pass.
+    private const double StageReady = 0.75;
+    private const double HashesReady = 0.97;
     private const string StageName = ".StratLords.warlords-stage";
     private const string JournalName = ".StratLords.warlords-update.json";
     private const string StateName = ".warlords-launcher-state.json";
@@ -194,7 +198,7 @@ public sealed partial class InstallService
             bool keepOptions = File.Exists(oldOptions);
             if (keepOptions)
             {
-                progress.Report(new("Keeping your settings", 0.97, Step: "settings"));
+                progress.Report(new("Keeping your settings", StageReady, Step: "settings"));
                 if (new FileInfo(oldOptions).Length > MaximumOptions) throw new IOException("Player options are unexpectedly large; keep the current installation and contact the owner.");
                 string options = SafeFiles.Under(stage, OptionsPath);
                 Directory.CreateDirectory(Path.GetDirectoryName(options)!);
@@ -219,9 +223,8 @@ public sealed partial class InstallService
             ValidateExistingTarget(target);
             if (journal.TargetWasPresent != Directory.Exists(target))
                 throw new IOException("The previous installation changed during download. Check again.");
-            progress.Report(new("Verifying staged files", 0.98, Step: "check"));
             CatalogTrust.RequireInstall(source);
-            await VerifyStageAsync(stage, source.Release, installed, inventoryText, keepOptions ? oldOptions : null, cancellationToken).ConfigureAwait(false);
+            await VerifyStageAsync(stage, source.Release, installed, inventoryText, keepOptions ? oldOptions : null, progress, cancellationToken).ConfigureAwait(false);
             GameService.EnsureClosed();
             cancellationToken.ThrowIfCancellationRequested();
             CatalogTrust.RequireInstall(source);
@@ -269,8 +272,86 @@ public sealed partial class InstallService
         output.Flush(true);
     }
 
+    // Hash every signed payload file. Only user-owned settings are checked separately.
+    // Drain all readers before recovery, activation, launch or release of the installer lock.
+    private static async Task<ReleaseFile?> VerifyPayloadAsync(string root, ReleaseChannel release, bool preserveOptions,
+        bool staged, IProgress<OperationProgress> progress, CancellationToken token)
+    {
+        var files = release.Files.Where(f => !preserveOptions ||
+            !f.Path.Equals(OptionsPath, StringComparison.OrdinalIgnoreCase)).ToArray();
+        long total = files.Sum(f => f.Size), bytes = 0;
+        int next = 0, completed = 0;
+        ReleaseFile? failed = null;
+        object gate = new();
+        var clock = Stopwatch.StartNew();
+        bool firstPartial = true;
+        void Report()
+        {
+            double ratio = completed == files.Length ? 1 : Math.Min(0.99, (double)bytes / Math.Max(1, total));
+            progress.Report(staged
+                ? new($"Verifying staged files ({completed} / {files.Length})", StageReady + (HashesReady - StageReady) * ratio, bytes, total, "verify")
+                : new($"Checking your files ({completed} / {files.Length})", ratio, bytes, total, "verify"));
+            clock.Restart();
+        }
+
+        token.ThrowIfCancellationRequested();
+        Report();
+        using var stop = CancellationTokenSource.CreateLinkedTokenSource(token);
+        async Task Worker()
+        {
+            byte[] buffer = new byte[131072];
+            try
+            {
+                while (true)
+                {
+                    ReleaseFile file;
+                    lock (gate)
+                    {
+                        if (stop.IsCancellationRequested || failed != null || next == files.Length) return;
+                        file = files[next++];
+                    }
+                    long previous = 0;
+                    void OnRead(long position)
+                    {
+                        lock (gate)
+                        {
+                            if (stop.IsCancellationRequested || failed != null) return;
+                            bytes += position - previous;
+                            previous = position;
+                            if (position < file.Size && (firstPartial || clock.ElapsedMilliseconds >= 120))
+                            {
+                                firstPartial = false;
+                                Report();
+                            }
+                        }
+                    }
+                    bool valid = await SafeFiles.MatchesAsync(SafeFiles.Under(root, file.Path), file.Size,
+                        file.Sha256, stop.Token, buffer, OnRead).ConfigureAwait(false);
+                    lock (gate)
+                    {
+                        if (stop.IsCancellationRequested || failed != null) return;
+                        if (!valid) failed = file;
+                        else if (++completed == files.Length || clock.ElapsedMilliseconds >= 120) Report();
+                    }
+                    if (!valid) { stop.Cancel(); return; }
+                }
+            }
+            catch (OperationCanceledException) when (stop.IsCancellationRequested) { }
+            catch { stop.Cancel(); throw; }
+        }
+
+        int concurrency = Math.Min(files.Length, Math.Min(Environment.ProcessorCount, 4));
+        var workers = new Task[concurrency];
+        for (int n = 0; n < workers.Length; n++) workers[n] = Task.Run(Worker);
+        await Task.WhenAll(workers).ConfigureAwait(false);
+        token.ThrowIfCancellationRequested();
+        if (failed == null && (completed != files.Length || bytes != total))
+            throw new InvalidDataException("File verification did not finish.");
+        return failed;
+    }
+
     private static async Task VerifyStageAsync(string stage, ReleaseChannel release, InstalledState expectedState,
-        string inventory, string? previousOptions, CancellationToken token)
+        string inventory, string? previousOptions, IProgress<OperationProgress> progress, CancellationToken token)
     {
         ValidateDescriptor(stage, release);
         string inventoryPath = SafeFiles.Under(stage, InventoryName);
@@ -278,14 +359,11 @@ public sealed partial class InstallService
             || File.ReadAllText(inventoryPath) != inventory)
             throw new InvalidDataException("The staged installation records have changed.");
         var expected = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { StateName, InventoryName };
-        foreach (var file in release.Files)
-        {
-            token.ThrowIfCancellationRequested();
-            expected.Add(file.Path);
-            if (previousOptions != null && file.Path.Equals(OptionsPath, StringComparison.OrdinalIgnoreCase)) continue;
-            if (!await SafeFiles.MatchesAsync(SafeFiles.Under(stage, file.Path), file.Size, file.Sha256, token).ConfigureAwait(false))
-                throw new InvalidDataException("The staged file failed verification: " + file.Path);
-        }
+        foreach (var file in release.Files) expected.Add(file.Path);
+        var failed = await VerifyPayloadAsync(stage, release, previousOptions != null, true, progress, token).ConfigureAwait(false);
+        if (failed != null) throw new InvalidDataException("The staged file failed verification: " + failed.Path);
+        token.ThrowIfCancellationRequested();
+        progress.Report(new("Checking staged folder and settings", HashesReady, Step: "inventory"));
         if (previousOptions != null)
         {
             expected.Add(OptionsPath);
@@ -295,9 +373,12 @@ public sealed partial class InstallService
                 || !File.ReadAllBytes(previousOptions).SequenceEqual(File.ReadAllBytes(options)))
                 throw new InvalidDataException("Your options changed during the update. Try again.");
         }
-        foreach (string path in SafeFiles.TreeFiles(stage))
+        foreach (string path in SafeFiles.TreeFiles(stage, token))
+        {
+            token.ThrowIfCancellationRequested();
             if (!expected.Remove(SafeFiles.RelativeTo(stage, path).Replace('\\', '/')))
                 throw new InvalidDataException("The staged installation contains unexpected files.");
+        }
         if (expected.Count != 0) throw new InvalidDataException("The staged installation is incomplete.");
     }
 
@@ -397,14 +478,8 @@ public sealed partial class InstallService
         if (installed != null && (installed.SourceCommit != release.SourceCommit || installed.BuildId != release.BuildId
             || installed.Version != release.Version)) return false;
         if (!fullCheck && ManagedBuild(target) == null) return false;
-        int count = 0;
-        foreach (ReleaseFile file in release.Files)
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            if (!file.Path.Equals(OptionsPath, StringComparison.OrdinalIgnoreCase)
-                && !await SafeFiles.MatchesAsync(SafeFiles.Under(target, file.Path), file.Size, file.Sha256, cancellationToken).ConfigureAwait(false)) return false;
-            progress.Report(new("Checking your files (" + (++count) + " / " + release.Files.Count + ")", (double)count / release.Files.Count));
-        }
+        if (await VerifyPayloadAsync(target, release, true, false, progress, cancellationToken).ConfigureAwait(false) != null)
+            return false;
         ValidateDescriptor(target, release);
         return true;
     }
@@ -583,7 +658,7 @@ public sealed partial class InstallService
             string destination = SafeFiles.Under(stage, file.Path);
             if (!await CopyIfSameAsync(installed, destination, file, cancellationToken).ConfigureAwait(false))
                 missing.Add(file);
-            progress.Report(new("Keeping your unchanged files (" + (++done) + " / " + files.Count + ")", 0.6 * done / files.Count, Step: "download"));
+            progress.Report(new("Keeping your unchanged files (" + (++done) + " / " + files.Count + ")", 0.4 * done / files.Count, Step: "download"));
         }
         App.Log("Kept " + (files.Count - missing.Count) + " verified files.");
         return missing;
@@ -720,9 +795,9 @@ public sealed partial class InstallService
         {
             cancellationToken.ThrowIfCancellationRequested();
             byte[] bytes = await GetRangeAsync(client, allowDev, address, packageSize, start, (int)(end - start), cancellationToken, downloaded =>
-                progress.Report(new("Downloading changed files (" + written + " / " + changed.Count + ")", 0.6 + 0.37 * (received + downloaded) / total, received + downloaded, total, "download"))).ConfigureAwait(false);
+                progress.Report(new("Downloading changed files (" + written + " / " + changed.Count + ")", 0.4 + (StageReady - 0.4) * (received + downloaded) / total, received + downloaded, total, "download"))).ConfigureAwait(false);
             received += end - start;
-            progress.Report(new("Unpacking and checking files (" + written + " / " + changed.Count + ")", 0.6 + 0.37 * received / total, Step: "download"));
+            progress.Report(new("Unpacking and checking files (" + written + " / " + changed.Count + ")", 0.4 + (StageReady - 0.4) * received / total, Step: "download"));
             foreach (ReleaseFile file in files)
             {
                 ZipEntry entry = entries[file.Path];
@@ -751,7 +826,7 @@ public sealed partial class InstallService
                         throw new InvalidDataException("A downloaded file failed SHA-256 verification: " + file.Path);
                 }
                 written++;
-                progress.Report(new("Unpacking and checking files (" + written + " / " + changed.Count + ")", 0.6 + 0.37 * received / total, Step: "download"));
+                progress.Report(new("Unpacking and checking files (" + written + " / " + changed.Count + ")", 0.4 + (StageReady - 0.4) * received / total, Step: "download"));
             }
         }
     }
@@ -808,7 +883,7 @@ public sealed partial class InstallService
         PackageLocation download = await GetPackageAsync(location, archive, progress, cancellationToken).ConfigureAwait(false);
         try
         {
-            progress.Report(new("Checking the download", 0.82, Step: "check"));
+            progress.Report(new("Checking the download", 0.55, Step: "check"));
             if (!await SafeFiles.MatchesAsync(download.Path, archive.PackageSize, archive.PackageSha256, cancellationToken).ConfigureAwait(false))
                 throw new InvalidDataException("The download is damaged or incomplete. Choose Try again to download it again.");
             await ExtractAsync(download.Path, stage, files, allowOtherMembers, progress, cancellationToken).ConfigureAwait(false);
@@ -873,7 +948,7 @@ public sealed partial class InstallService
                     total += read;
                     if (total > archive.PackageSize) throw new InvalidDataException("The server sent more data than the approved package.");
                     await output.WriteAsync(buffer, 0, read, downloadToken).ConfigureAwait(false);
-                    progress.Report(new("Downloading Warlords", 0.8 * total / archive.PackageSize, total, archive.PackageSize, "download"));
+                    progress.Report(new("Downloading Warlords", 0.55 * total / archive.PackageSize, total, archive.PackageSize, "download"));
                 }
                 if (total != archive.PackageSize) throw new InvalidDataException("The package download ended early.");
                 return new PackageLocation(temporary, true);
@@ -945,7 +1020,7 @@ public sealed partial class InstallService
                 if (total != file.Size || !Net48.FixedTimeEquals(hash.GetHashAndReset(), Net48.FromHex(file.Sha256)))
                     throw new InvalidDataException("A ZIP file failed SHA-256 verification: " + relative);
             }
-            progress.Report(new("Unpacking files (" + (++completed) + " / " + files.Count + ")", 0.82 + 0.15 * completed / files.Count, Step: "unpack"));
+            progress.Report(new("Unpacking files (" + (++completed) + " / " + files.Count + ")", 0.60 + (StageReady - 0.60) * completed / files.Count, Step: "unpack"));
         }
         if (completed != files.Count) throw new InvalidDataException("The ZIP is missing approved files.");
     }

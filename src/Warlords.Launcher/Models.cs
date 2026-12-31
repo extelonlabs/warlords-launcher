@@ -6,7 +6,7 @@ namespace Warlords.Launcher;
 
 public static class Profile
 {
-    public const string LauncherVersion = "0.5.25";
+    public const string LauncherVersion = "0.5.26";
     public const string DefaultChannelUrl = "https://raw.githubusercontent.com/extelonlabs/warlords-launcher/StratLords/channel.json";
     // Launcher self-update: a manifest signed by the owner's offline key. Only this
     // pinned public key is trusted; it never comes from the feed.
@@ -16,7 +16,7 @@ public static class Profile
     public const string Net48DownloadUrl = "https://dotnet.microsoft.com/download/dotnet-framework/net48";
     public const string SmartAppControlGuideUrl = "https://support.microsoft.com/en-us/windows/security/threat-malware-protection/smart-app-control-frequently-asked-questions";
     public const string WebsiteUrl = "https://stratlords.online/";
-    public const string DiscordUrl = "https://discord.gg/W6ZEx2DqXF";
+    public const string DiscordUrl = "https://discord.com/invite/stratlords";
     public const string GitHubUrl = "https://github.com/extelonlabs/warlords-launcher";
     public const string Repository = "MB-Warlords/The-Last-Concord";
     // Mod source branch the launcher follows. The feed may still name the previous branch while it moves.

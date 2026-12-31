@@ -18,8 +18,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "ed77795a4bbb76462731bcefd0692df958795b2085f433767975828719aaee3d",
-      "size": 6647
+      "sha256": "056a67ef95a58cc1f1b62ca87a57cf902f1fc309d23bfd7d489f0f3c9a57b63e",
+      "size": 6657
     },
     {
       "path": "SECURITY.md",
@@ -108,8 +108,8 @@
     },
     {
       "path": "src/Warlords.Launcher/InstallService.cs",
-      "sha256": "641f041d4aa10a2b134ed638938c85216a72154e4cb5a17ad02d610721f1723d",
-      "size": 68642
+      "sha256": "9220a048549b8ac282b6f80234baf4c426b1a7d3c573ab309d647950073e85fd",
+      "size": 72353
     },
     {
       "path": "src/Warlords.Launcher/LauncherJson.cs",
@@ -128,13 +128,13 @@
     },
     {
       "path": "src/Warlords.Launcher/MainWindow.xaml.cs",
-      "sha256": "42e0283745110f7bda30a58f0b69e5c2ca6312cbb408da9516fa41035a2ec38b",
-      "size": 72004
+      "sha256": "7387bd49a9825eb81c8a1628452375b876c9015a300a867544301897ed164886",
+      "size": 73345
     },
     {
       "path": "src/Warlords.Launcher/Models.cs",
-      "sha256": "f803174ae80a642ac2ed69095eebc7a91739bb316a081bee980ce5fb939c37c8",
-      "size": 6750
+      "sha256": "7b915f2c73d04b0ef8680ee9ebbc3295c1b08f7108f833b8c7e1d17850dc18a0",
+      "size": 6758
     },
     {
       "path": "src/Warlords.Launcher/Net48.cs",
@@ -143,8 +143,8 @@
     },
     {
       "path": "src/Warlords.Launcher/SafeFiles.cs",
-      "sha256": "dc90e09eb9f1a29d1baece8dc4b768cf01238b216855414d07a8f68f3068e7e7",
-      "size": 10179
+      "sha256": "1864cd557b82cf19559a92503fbd68e94105094dd6c7c56f7728b1fe3cb819fa",
+      "size": 10438
     },
     {
       "path": "src/Warlords.Launcher/StartupDiagnostics.cs",
@@ -168,7 +168,7 @@
     },
     {
       "path": "src/Warlords.Launcher/Warlords.Launcher.csproj",
-      "sha256": "2c539c41ce3d5846cce5a936c69456a6cf4db410bdc0ee7d22325753a5833983",
+      "sha256": "de406f7956bb347c921fc7fde001beca745a01abf43880cc3d24e2014e52a4ca",
       "size": 1405
     },
     {
@@ -177,7 +177,7 @@
       "size": 4265
     }
   ],
-  "launcherVersion": "0.5.25",
+  "launcherVersion": "0.5.26",
   "license": "MIT",
   "schemaVersion": 1,
   "scope": "launcher-app-with-named-branding-assets"

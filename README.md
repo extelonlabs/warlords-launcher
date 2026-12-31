@@ -3,7 +3,7 @@
 Warlords.exe is a small Windows app. It installs the StratLords mod for
 Mount & Blade II: Bannerlord and keeps it up to date. That is all it does.
 
-> **Updating from 0.5.22?** Open the launcher, choose **Update launcher 0.5.25** and confirm. It checks the download and restarts.
+> **Updating from 0.5.22 or 0.5.25?** Open the launcher, choose **Update launcher 0.5.26** and confirm. It checks the download and restarts.
 > Microsoft flagged 0.5.23 and 0.5.24. Do not run those copies. Download the latest version directly and keep Windows protections enabled.
 
 **[Download Warlords.exe](https://github.com/extelonlabs/warlords-launcher/releases/latest/download/Warlords.exe)**
@@ -13,11 +13,11 @@ Mount & Blade II: Bannerlord and keeps it up to date. That is all it does.
 
 ## Check your download
 
-- **Virus scan:** [VirusTotal scan of Warlords.exe 0.5.25](https://www.virustotal.com/gui/file/41d0e92309a09300e6fda2118b154b03997e66aea415433420bc8488fea5c02d).
+- **Virus scan:** [VirusTotal scan of Warlords.exe 0.5.26](https://www.virustotal.com/gui/file/9abc9d278c84d083d792aa8912a3c2c1cb59e5938ca489a9f37f3a21034bad27).
   VirusTotal checks a file with dozens of antivirus programs at once.
 - **Same file:** in PowerShell, run `Get-FileHash .\Warlords.exe`.
-  For launcher 0.5.25 it must show
-  `41D0E92309A09300E6FDA2118B154B03997E66AEA415433420BC8488FEA5C02D`.
+  For launcher 0.5.26 it must show
+  `9ABC9D278C84D083D792AA8912A3C2C1CB59E5938CA489A9F37F3A21034BAD27`.
   This is the file's fingerprint. It is the same one VirusTotal scanned, and the
   release page lists it in `SHA256SUMS.txt`.
 - **Open code:** every line of the app is in [src/Warlords.Launcher](src/Warlords.Launcher).
