@@ -4,7 +4,8 @@ using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Security.Cryptography;
-using System.Text.Json;
+using System.Runtime.CompilerServices;
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -12,22 +13,23 @@ namespace Warlords.Launcher;
 
 public sealed class ChannelService
 {
-    private const int MaximumChannelBytes = 8 * 1024 * 1024;
+    private const int MaximumChannelBytes = CatalogTrust.MaxBytes;
     private const long MaximumLauncherBytes = 512L * 1024 * 1024;
+    private readonly ConditionalWeakTable<LauncherUpdate, object> _verifiedOffers = new();
     private static readonly HttpClient Http = CreateClient();
     // Same redirect rules, but long enough for the launcher exe itself.
     private static readonly HttpClient Downloads = CreateDownloadClient();
 
     private static HttpClient CreateDownloadClient()
     {
-        var client = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false }) { Timeout = TimeSpan.FromMinutes(20) };
+        var client = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false }) { Timeout = TimeSpan.FromMinutes(20) };
         client.DefaultRequestHeaders.UserAgent.ParseAdd("Warlords-Launcher/" + Profile.LauncherVersion);
         return client;
     }
 
     private static HttpClient CreateClient()
     {
-        var client = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false }) { Timeout = TimeSpan.FromSeconds(30) };
+        var client = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false }) { Timeout = TimeSpan.FromSeconds(30) };
         client.DefaultRequestHeaders.UserAgent.ParseAdd("Warlords-Closed-Test/" + Profile.LauncherVersion);
         client.DefaultRequestHeaders.CacheControl = new CacheControlHeaderValue { NoCache = true, NoStore = true, MaxAge = TimeSpan.Zero };
         client.DefaultRequestHeaders.Pragma.ParseAdd("no-cache");
@@ -40,75 +42,37 @@ public sealed class ChannelService
         timeout.CancelAfter(TimeSpan.FromSeconds(30));
         cancellationToken = timeout.Token;
         byte[] bytes;
-        bool incremental = false;
-        if (Uri.TryCreate(location, UriKind.Absolute, out var uri) && !uri.IsFile)
+        if (location == Profile.DefaultChannelUrl || location == DevAccess.Catalog)
         {
-            RequireHttps(uri);
-            byte[]? preferred = null;
-            if (uri.AbsoluteUri == Profile.DefaultChannelUrl)
-            {
-                var next = new Uri(uri, "channel-v2.json");
-                preferred = await ReadRemoteChannelAsync(next, allowMissing: true, cancellationToken);
-                if (preferred is not null)
-                {
-                    uri = next;
-                    incremental = true;
-                }
-            }
-            bytes = preferred ?? await ReadRemoteChannelAsync(uri, allowMissing: false, cancellationToken)
-                ?? throw new InvalidDataException("The update channel is empty.");
-            location = uri.AbsoluteUri;
+            // No legacy fallback. Keep the old logical channel names in saved preferences.
+            var address = new Uri(new Uri(location), "channel.signed?warlords=" + Guid.NewGuid().ToString("N"));
+            NetworkPolicy.Require(address);
+            using var request = new HttpRequestMessage(HttpMethod.Get, address);
+            using var response = location == DevAccess.Catalog
+                ? await DevAccess.SendAsync(Http, request, cancellationToken, allowDev: true)
+                : await GetHttpsAsync(address, cancellationToken);
+            if (response.StatusCode is HttpStatusCode.NotFound or HttpStatusCode.ServiceUnavailable)
+                throw new IOException("The signed Main catalog is unavailable. Try again later or use Play offline for an eligible Main installation.");
+            response.EnsureSuccessStatusCode();
+            if (response.Content.Headers.ContentLength > MaximumChannelBytes)
+                throw new InvalidDataException("The update channel is larger than the supported limit.");
+            using var stream = await response.Content.ReadAsStreamAsync(cancellationToken);
+            bytes = await ReadBoundedAsync(stream, cancellationToken);
         }
         else
         {
-            location = Path.GetFullPath(uri?.IsFile == true ? uri.LocalPath : location);
-            var info = new FileInfo(location);
-            if (!info.Exists)
-                throw new FileNotFoundException("Choose channel.json from the extracted Warlords test pack.", location);
-            if (info.Length > MaximumChannelBytes)
-                throw new InvalidDataException("The update channel is larger than the supported limit.");
+            // Only the Local key can authorize a local pack. Never contact a custom origin.
+            if (location.Length < 4 || location[1] != ':' || location[2] != '\\'
+                || location.IndexOf(':', 2) >= 0 || location.IndexOf('/') >= 0 || Path.GetFullPath(location) != location
+                || !location.EndsWith(".signed", StringComparison.OrdinalIgnoreCase)
+                || new DriveInfo(Path.GetPathRoot(location)).DriveType != DriveType.Fixed)
+                throw new InvalidDataException("Select a local signed catalog.");
+            SafeFiles.NoLinks(location);
             using var stream = File.OpenRead(location);
             bytes = await ReadBoundedAsync(stream, cancellationToken);
         }
-
-        var release = JsonSerializer.Deserialize<ReleaseChannel>(bytes, Profile.Json)
-            ?? throw new InvalidDataException("The update channel is empty.");
-        if (incremental && release.SchemaVersion != 2)
-            throw new InvalidDataException("The incremental update channel has the wrong schema.");
-        InstallService.ValidateRelease(release);
-        if (location == DevAccess.Catalog)
-            DevAccess.ValidateCatalog(release);
-        else if (release.Branch == DevAccess.Branch
-            || (location == Profile.DefaultChannelUrl || incremental)
-                && Version.TryParse(release.Version, out var version) && version.Build >= 10000)
-            throw new InvalidDataException("The update does not belong to the selected channel.");
-        if (release.SchemaVersion == 1 && Uri.TryCreate(location, UriKind.Absolute, out var sourceUri) && sourceUri.Scheme == Uri.UriSchemeHttps)
-        {
-            if (!Uri.TryCreate(release.Package, UriKind.Absolute, out var packageUri))
-                throw new InvalidDataException("An online channel must use an absolute HTTPS package URL.");
-            RequireHttps(packageUri);
-        }
-        return new ChannelSource(release, location);
-    }
-
-    private static async Task<byte[]?> ReadRemoteChannelAsync(Uri uri, bool allowMissing, CancellationToken cancellationToken)
-    {
-        // The stable channel is intentionally mutable. Use a fresh request at the
-        // CDN as well as no-cache headers. Immutable archive URLs remain unchanged.
-        var requestUri = new UriBuilder(uri);
-        requestUri.Query = (string.IsNullOrEmpty(uri.Query) ? "" : uri.Query.Substring(1) + "&")
-            + "warlords=" + Guid.NewGuid().ToString("N");
-        using var request = new HttpRequestMessage(HttpMethod.Get, requestUri.Uri);
-        using var response = uri.AbsoluteUri == DevAccess.Catalog
-            ? await DevAccess.SendAsync(Http, request, cancellationToken)
-            : await GetHttpsAsync(requestUri.Uri, cancellationToken);
-        if (allowMissing && response.StatusCode == HttpStatusCode.NotFound) return null;
-        response.EnsureSuccessStatusCode();
-        RequireHttps(response.RequestMessage!.RequestUri!);
-        if (response.Content.Headers.ContentLength > MaximumChannelBytes)
-            throw new InvalidDataException("The update channel is larger than the supported limit.");
-        using var stream = await response.Content.ReadAsStreamAsync(cancellationToken);
-        return await ReadBoundedAsync(stream, cancellationToken);
+        cancellationToken.ThrowIfCancellationRequested();
+        return CatalogTrust.Authenticate(bytes, location);
     }
 
     /// <summary>Reads the signed launcher manifest. Returns it only when it names a newer launcher.</summary>
@@ -120,9 +84,11 @@ public sealed class ChannelService
         if (response.StatusCode == HttpStatusCode.NotFound) return null;
         response.EnsureSuccessStatusCode();
         using var stream = await response.Content.ReadAsStreamAsync(timeout.Token);
-        var envelope = JsonSerializer.Deserialize<LauncherUpdateEnvelope>(await ReadBoundedAsync(stream, timeout.Token), Profile.Json)
+        var envelope = LauncherJson.DeserializeLauncherUpdateEnvelope(await ReadBoundedAsync(stream, timeout.Token, 64 * 1024))
             ?? throw new InvalidDataException("The launcher update manifest is empty.");
         // Check the signature on the exact bytes before reading anything inside them.
+        if (string.IsNullOrWhiteSpace(envelope.Manifest) || string.IsNullOrWhiteSpace(envelope.Signature))
+            throw new InvalidDataException("Incomplete launcher update signature.");
         var manifest = Convert.FromBase64String(envelope.Manifest);
         using (var rsa = RSA.Create())
         {
@@ -130,22 +96,30 @@ public sealed class ChannelService
             if (!rsa.VerifyData(manifest, Convert.FromBase64String(envelope.Signature), HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1))
                 throw new InvalidDataException("The launcher update is not signed by the Warlords key.");
         }
-        var update = JsonSerializer.Deserialize<LauncherUpdate>(manifest, Profile.Json)
+        var update = LauncherJson.DeserializeLauncherUpdate(manifest)
             ?? throw new InvalidDataException("The launcher update manifest is empty.");
-        if (update.SchemaVersion != 1 || !Version.TryParse(update.Version, out var version)
+        if (update.SchemaVersion != 1 || !Regex.IsMatch(update.Version ?? "", @"\A[0-9]+\.[0-9]+\.[0-9]+\z")
+            || !Version.TryParse(update.Version, out var version)
             || update.Size is <= 0 or > MaximumLauncherBytes
-            || !System.Text.RegularExpressions.Regex.IsMatch(update.Sha256, "^[0-9a-f]{64}$")
+            || !Regex.IsMatch(update.Sha256 ?? "", @"\A[0-9a-f]{64}\z")
             || !Uri.TryCreate(update.Url, UriKind.Absolute, out var url))
             throw new InvalidDataException("The launcher update manifest is invalid.");
-        RequireHttps(url);
+        NetworkPolicy.RequireRelease(url);
+        if (update.Url != Profile.GitHubUrl + "/releases/download/v" + update.Version + "/Warlords.exe")
+            throw new InvalidDataException("The launcher does not match the signed release location.");
         // Strictly newer only: an old signed manifest can never roll a launcher back.
-        return version > Version.Parse(Profile.LauncherVersion) ? update : null;
+        if (version <= Version.Parse(Profile.LauncherVersion)) return null;
+        _verifiedOffers.Add(update, new object());
+        return update;
     }
 
-    /// <summary>Downloads the signed launcher to destination and checks its size and SHA-256.</summary>
+    /// <summary>Downloads the launcher and checks its size and SHA-256 against the signed manifest.</summary>
     public async Task DownloadLauncherAsync(LauncherUpdate update, string destination, IProgress<OperationProgress> progress, CancellationToken cancellationToken)
     {
-        if (File.Exists(destination)) File.Delete(destination);
+        if (!_verifiedOffers.TryGetValue(update, out _))
+            throw new InvalidDataException("Check for a signed launcher update first.");
+        SafeFiles.NoLinks(destination);
+        bool created = false;
         try
         {
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
@@ -157,6 +131,7 @@ public sealed class ChannelService
             using (var input = await response.Content.ReadAsStreamAsync(timeout.Token))
             using (var output = new FileStream(destination, FileMode.CreateNew, FileAccess.Write, FileShare.None, 131072, FileOptions.Asynchronous))
             {
+                created = true;
                 using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
                 var buffer = new byte[131072];
                 long total = 0;
@@ -177,22 +152,16 @@ public sealed class ChannelService
         }
         catch
         {
-            if (File.Exists(destination)) File.Delete(destination);
+            if (created) { SafeFiles.NoLinks(destination); File.Delete(destination); }
             throw;
         }
-    }
-
-    private static void RequireHttps(Uri uri)
-    {
-        if (uri.Scheme != Uri.UriSchemeHttps || !string.IsNullOrEmpty(uri.UserInfo) || !string.IsNullOrEmpty(uri.Fragment))
-            throw new InvalidDataException("Online channels and packages must use HTTPS without embedded credentials.");
     }
 
     private static async Task<HttpResponseMessage> GetHttpsAsync(Uri uri, CancellationToken cancellationToken, HttpClient? client = null)
     {
         for (var redirects = 0; redirects <= 5; redirects++)
         {
-            RequireHttps(uri);
+            NetworkPolicy.RequirePublic(uri);
             var response = await (client ?? Http).GetAsync(uri, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
             var status = (int)response.StatusCode;
             if (status is not (301 or 302 or 303 or 307 or 308)) return response;
@@ -204,14 +173,14 @@ public sealed class ChannelService
         throw new InvalidDataException("The channel server redirected too many times.");
     }
 
-    private static async Task<byte[]> ReadBoundedAsync(Stream stream, CancellationToken cancellationToken)
+    private static async Task<byte[]> ReadBoundedAsync(Stream stream, CancellationToken cancellationToken, int limit = MaximumChannelBytes)
     {
         using var output = new MemoryStream();
         var buffer = new byte[65536];
         int read;
         while ((read = await stream.ReadAsync(buffer, cancellationToken)) != 0)
         {
-            if (output.Length + read > MaximumChannelBytes)
+            if (output.Length + read > limit)
                 throw new InvalidDataException("The server response is larger than the supported limit.");
             output.Write(buffer, 0, read);
         }

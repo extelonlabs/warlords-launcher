@@ -1,14 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System.Text.Json;
-using System.Text.Json.Serialization;
 
 namespace Warlords.Launcher;
 
 public static class Profile
 {
-    public const string LauncherVersion = "0.5.23";
+    public const string LauncherVersion = "0.5.25";
     public const string DefaultChannelUrl = "https://raw.githubusercontent.com/extelonlabs/warlords-launcher/StratLords/channel.json";
     // Launcher self-update: a manifest signed by the owner's offline key. Only this
     // pinned public key is trusted; it never comes from the feed.
@@ -26,13 +24,6 @@ public static class Profile
     public const string PreviousBranch = "StratLords";
     public const string ModuleId = "MBWarlords.LastConcord";
     public static readonly string[] Modules = ["Native", "Multiplayer", "MBWarlords.Armory", ModuleId];
-    public static readonly JsonSerializerOptions Json = new()
-    {
-        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-        PropertyNameCaseInsensitive = false,
-        WriteIndented = true,
-        UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow
-    };
 }
 
 public sealed record ReleaseFile(string Path, long Size, string Sha256)
@@ -52,9 +43,8 @@ public sealed record ReleaseChannel
     public string RequiredGameVersion { get; init; } = "";
     public string RequiredArmoryVersion { get; init; } = "";
 
-    // Both the upload and launcher require one exact, canonical version per dependency.
-    internal static bool ValidRequirements(string? game, string? armory) =>
-        CanonicalVersion(game, 3) && CanonicalVersion(armory, 4);
+    internal static bool ValidArmory(string? version) => CanonicalVersion(version, 4);
+    internal static bool ValidGame(string? version) => CanonicalVersion(version, 3);
 
     private static bool CanonicalVersion(string? version, int count)
     {
@@ -109,6 +99,9 @@ public sealed record GameInspection(string GameRoot, string? InstalledVersion, b
 {
     public IReadOnlyList<ArmoryCopy> ArmoryCopies { get; init; } = [];
     public ArmorySelection? ArmoryCandidate { get; init; }
+    public string? InstalledGameVersion { get; init; }
+    public string? RecommendedGameVersion { get; init; }
+    public bool GameVersionMismatch { get; init; }
     public bool GameFound { get; init; }
     public bool GameReady { get; init; }
     public bool ArmoryReady { get; init; }
@@ -123,4 +116,4 @@ public sealed record GameInspection(string GameRoot, string? InstalledVersion, b
 public sealed record InstallResult(string ModulePath, string? BackupPath);
 // Legacy Channel is ignored. No setting can supply a download address.
 public sealed record LauncherPreferences(string GameRoot = "", string Channel = "", string DevCredential = "",
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ArmorySelection? ArmoryChoice = null);
+    ArmorySelection? ArmoryChoice = null);

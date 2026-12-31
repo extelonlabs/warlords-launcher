@@ -49,14 +49,19 @@ internal static class DevAccess
             throw new InvalidDataException("The download does not match the selected DEV build.");
     }
 
-    public static async Task<HttpResponseMessage> SendAsync(HttpClient client, HttpRequestMessage request, CancellationToken token)
+    public static async Task<HttpResponseMessage> SendAsync(HttpClient client, HttpRequestMessage request, CancellationToken token, bool allowDev = false)
     {
-        var address = request.RequestUri!.AbsoluteUri;
+        var uri = request.RequestUri ?? throw new InvalidDataException("Missing download address.");
+        if (allowDev) NetworkPolicy.Require(uri);
+        else NetworkPolicy.RequirePublic(uri);
+        var address = uri.AbsoluteUri;
         bool dev = address.StartsWith(Root, StringComparison.Ordinal);
+        if (dev != allowDev || request.Headers.Authorization != null || request.Method != HttpMethod.Get)
+            throw new InvalidDataException("Unexpected channel credentials or request.");
         if (dev)
         {
             if (!Regex.IsMatch(address.Substring(Root.Length),
-                @"\A(?:channel\.json(?:\?warlords=[a-f0-9]{32})?|package/[a-f0-9]{64})\z"))
+                @"\A(?:channel\.signed(?:\?warlords=[a-f0-9]{32})?|package/[a-f0-9]{64})\z"))
                 throw new InvalidDataException("Unexpected DEV request.");
             var code = Code;
             if (code is null || !Regex.IsMatch(code, @"\A[A-Za-z0-9_-]{24}\z")) throw new TesterCodeException();
@@ -68,6 +73,9 @@ internal static class DevAccess
             var status = response.StatusCode;
             response.Dispose();
             if (status is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden) throw new TesterCodeException();
+            if ((status is HttpStatusCode.NotFound or HttpStatusCode.ServiceUnavailable)
+                && uri.AbsolutePath == "/launcher/dev/channel.signed")
+                throw new IOException("The signed DEV catalog is unavailable. Try again later or switch to Main.");
             // Never follow a redirect from the private feed.
             throw new IOException("DEV download unavailable. Try again or switch to Main.");
         }

@@ -33,13 +33,14 @@ public sealed class GameService
 
     internal GameInspection Inspect(string gameRoot, ReleaseChannel? release, IEnumerable<string> libraries)
     {
-        if (release != null && !ReleaseChannel.ValidRequirements(release.RequiredGameVersion, release.RequiredArmoryVersion))
+        if (release != null && !ReleaseChannel.ValidArmory(release.RequiredArmoryVersion))
             release = null;
         var messages = new List<string>();
         string root;
         try
         {
             root = Net48.TrimEndingSeparator(Path.GetFullPath(gameRoot.Trim()));
+            SafeFiles.RequireLocalDrive(root);
             if (!IsGameRoot(root))
                 return new GameInspection(root, null, false, [MissingGameFile(root) is { } missing
                     ? "Bannerlord is not in this folder. Missing: " + missing + ". Pick the folder Steam shows under Manage > Browse local files."
@@ -57,6 +58,8 @@ public sealed class GameService
         string localModules = Path.Combine(root, "Modules");
         bool ready = true;
         bool changingVersion = false;
+        string? native = null, installedGame = null, recommended = null;
+        bool mismatch = false;
         bool inventoryReadable = true;
         foreach (string container in ModuleContainers(root, libraries))
         {
@@ -147,9 +150,9 @@ public sealed class GameService
                         : $"{id} is missing. Verify Bannerlord's files in Steam.");
                 continue;
             }
-            if (release is null && id != Profile.ModuleId)
+            if (release is null && id == ArmoryId)
             {
-                Issue("Check for updates to confirm the required Bannerlord and Armory versions.");
+                Issue("Check for updates to confirm the required Armory version.");
                 continue;
             }
             if (id == ArmoryId && (matches.Count > 1 || saved != null))
@@ -179,7 +182,7 @@ public sealed class GameService
                 else
                 {
                     if (eligible)
-                        candidate = new(root, active!.Folder, System.Text.Json.JsonSerializer.Serialize(copies.Select(c => new { c.Folder, c.Version })));
+                        candidate = new(root, active!.Folder, LauncherJson.SerializeArmoryInventory(copies));
                     if (candidate == null || saved != candidate)
                     {
                         Issue(eligible ? "Multiple copies found. Confirm the one in your Bannerlord library below."
@@ -203,12 +206,15 @@ public sealed class GameService
             {
                 Issue($"{id} has an unexpected module identity. Repair or reinstall its official package.");
             }
-            string? requiredVersion = id is "Native" or "Multiplayer" ? release?.RequiredGameVersion
-                : id == ArmoryId ? release?.RequiredArmoryVersion : null;
-            if (requiredVersion != null && !module.Version.Equals(requiredVersion, StringComparison.Ordinal))
+            if (id is "Native" or "Multiplayer")
             {
-                Issue($"{id}: found {module.Version}; requires exactly {requiredVersion}.");
+                if (!module.Folder.Equals(Path.Combine(localModules, id), StringComparison.OrdinalIgnoreCase))
+                    Issue($"{id} is outside the expected game folder. Verify Bannerlord's files in Steam.");
+                if (id == "Native" && ReleaseChannel.ValidGame(module.Version)) native = module.Version;
+                if (id == "Multiplayer" && module.Version == native) installedGame = native;
             }
+            if (id == ArmoryId && module.Version != release!.RequiredArmoryVersion)
+                Issue($"{id}: found {module.Version}; requires exactly {release.RequiredArmoryVersion}.");
             if (id == Profile.ModuleId)
             {
                 installedVersion = module.Version;
@@ -222,36 +228,34 @@ public sealed class GameService
                 {
                     Issue("The Warlords module descriptor does not declare a multiplayer module. Repair this installation.");
                 }
-                if (release is null) continue;
-                // A managed installation can switch after Steam has already switched.
-                // An inconsistent old descriptor still needs an explicit repair.
-                bool Matches(string dependency, string version) =>
-                    module.Dependencies.TryGetValue(dependency, out string? actual) && actual == version;
-                changingVersion = ready
-                    && module.Dependencies.TryGetValue("Native", out string? installedGame)
-                    && module.Dependencies.TryGetValue(ArmoryId, out string? installedArmory)
-                    && ReleaseChannel.ValidRequirements(installedGame, installedArmory)
-                    && Matches("Multiplayer", installedGame)
-                    && (installedGame != release.RequiredGameVersion || installedArmory != release.RequiredArmoryVersion);
-                if (changingVersion)
+                // The installed descriptor is part of the verified package. It moves
+                // atomically with the mod on install, recovery and rollback.
+                if (!module.Dependencies.TryGetValue("Native", out var game)
+                    || !module.Dependencies.TryGetValue("Multiplayer", out var multiplayer))
+                    Issue("Warlords must declare Native and Multiplayer dependencies. Repair this installation.");
+                else if (game == multiplayer && ReleaseChannel.ValidGame(game))
                 {
-                    Issue($"Update Warlords for Bannerlord {release.RequiredGameVersion} and Armory {release.RequiredArmoryVersion}.");
-                    continue;
+                    recommended = game;
+                    mismatch = installedGame != null && installedGame != game && !module.Supports(installedGame);
                 }
-                foreach ((string dependency, string version) in new[] { ("Native", release.RequiredGameVersion), ("Multiplayer", release.RequiredGameVersion), (ArmoryId, release.RequiredArmoryVersion) })
+                if (release is null) continue;
+                if (!module.Dependencies.TryGetValue(ArmoryId, out var armory) || !ReleaseChannel.ValidArmory(armory))
+                    Issue("Repair the Warlords Armory dependency.");
+                else if (armory != release.RequiredArmoryVersion)
                 {
-                    if (!Matches(dependency, version))
-                    {
-                        Issue($"Warlords must declare dependency {dependency} {version}. Repair this installation.");
-                    }
+                    changingVersion = ready;
+                    Issue($"Update Warlords for Armory {release.RequiredArmoryVersion}.");
                 }
             }
             moduleReady[id] = messages.Count == before;
         }
         if (ready)
-            messages.Add("Game and required modules are compatible. In Bannerlord, select the Multiplayer tab and the four modules shown below.");
+            messages.Add("Game and required modules found. In Bannerlord, select the Multiplayer tab and the four modules shown below.");
         return new GameInspection(root, installedVersion, ready, messages)
         {
+            InstalledGameVersion = installedGame,
+            RecommendedGameVersion = recommended,
+            GameVersionMismatch = mismatch,
             GameFound = true,
             CanUpdate = ready || changingVersion,
             GameReady = inventoryReadable && moduleReady["Native"] && moduleReady["Multiplayer"],
@@ -442,10 +446,12 @@ public sealed class GameService
         if (root.Name != "Module") throw new InvalidDataException("Expected a Module descriptor.");
         string id = (string?)root.Element("Id")?.Attribute("value") ?? "";
         string version = (string?)root.Element("Version")?.Attribute("value") ?? "";
-        if (string.IsNullOrWhiteSpace(id) || string.IsNullOrWhiteSpace(version))
+        bool gameModule = id is "Native" or "Multiplayer";
+        if (gameModule && root.Elements("Version").Count() != 1) version = "";
+        if (string.IsNullOrWhiteSpace(id) || (!gameModule && string.IsNullOrWhiteSpace(version)))
             throw new InvalidDataException("Missing module Id or Version.");
         if (Profile.Modules.Contains(id, StringComparer.OrdinalIgnoreCase)
-            && (root.Elements("Id").Count() != 1 || root.Elements("Version").Count() != 1))
+            && (root.Elements("Id").Count() != 1 || (!gameModule && root.Elements("Version").Count() != 1)))
             throw new InvalidDataException("Duplicate module Id or Version.");
         if (id == Profile.ModuleId && root.Elements("DependedModules").Count() > 1)
             throw new InvalidDataException("Duplicate dependency list.");
@@ -455,12 +461,20 @@ public sealed class GameService
             string dependency = (string?)element.Attribute("Id") ?? "";
             string required = (string?)element.Attribute("DependentVersion") ?? "";
             if (id == Profile.ModuleId && !string.Equals((string?)element.Attribute("Optional"), "false", StringComparison.OrdinalIgnoreCase))
+            {
+                if (dependency is "Native" or "Multiplayer" or ArmoryId)
+                    throw new InvalidDataException("Expected a mandatory dependency: " + dependency);
                 required = "";
+            }
             if (!dependencies.TryAdd(dependency, required)) throw new InvalidDataException("Duplicate dependency declaration.");
         }
         bool multiplayer = (string?)root.Element("ModuleCategory")?.Attribute("value") == "Multiplayer"
             || string.Equals((string?)root.Element("MultiplayerModule")?.Attribute("value"), "true", StringComparison.OrdinalIgnoreCase);
-        return new ModuleDescriptor(id, version, path, multiplayer, dependencies);
+        return new ModuleDescriptor(id, version, path, multiplayer, dependencies)
+        {
+            SupportNote = id == Profile.ModuleId ? root.Nodes().OfType<XComment>()
+                .Select(note => note.Value.Trim()).FirstOrDefault(note => note.StartsWith(ModuleDescriptor.SupportPrefix, StringComparison.Ordinal)) : null
+        };
     }
 
     private static void AssertNotLink(string path)
@@ -473,6 +487,10 @@ public sealed class GameService
     private static bool IsDescriptorError(Exception ex) => IsPathError(ex) || ex is XmlException or InvalidDataException;
     private sealed record ModuleDescriptor(string Id, string Version, string File, bool IsMultiplayer, Dictionary<string, string> Dependencies)
     {
+        public const string SupportPrefix = "supportedGameVersions:";
+        public string? SupportNote { get; init; }
+        public bool Supports(string version) => SupportNote is { Length: <= 512 }
+            && SupportNote.Substring(SupportPrefix.Length).Split(',').Any(item => item.Trim() == version);
         public string Folder => Path.GetDirectoryName(File);
     }
 }

@@ -5,7 +5,6 @@ using System.Linq;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Text;
-using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
@@ -19,7 +18,6 @@ public sealed class ChangelogService
     private static readonly string[] Categories = ["New", "Adjusted", "Fixed", "Removed", "Disabled", "Activated"];
     private static readonly Regex Commit = new("^[0-9a-f]{40}$", RegexOptions.CultureInvariant);
     private static readonly Regex ReleaseVersion = new("^[0-9]+\\.[0-9]+\\.[0-9]+$", RegexOptions.CultureInvariant);
-    private static readonly JsonSerializerOptions Json = new(Profile.Json) { MaxDepth = 12 };
     private static readonly HttpClient Http = CreateClient();
 
     private static HttpClient CreateClient()
@@ -49,7 +47,7 @@ public sealed class ChangelogService
         byte[] bytes;
         if (Uri.TryCreate(source.Location, UriKind.Absolute, out var location) && !location.IsFile)
         {
-            RequireHttps(location);
+            NetworkPolicy.RequirePublic(location);
             // Deriving a new relative path deliberately drops the channel query.
             // Signed channel parameters must not be forwarded to another endpoint.
             var address = new Uri(location, "changelogs/" + release.SourceCommit + ".json");
@@ -78,7 +76,7 @@ public sealed class ChangelogService
         }
 
         token.ThrowIfCancellationRequested();
-        var feed = JsonSerializer.Deserialize<ReleaseChangelog>(bytes, Json)
+        var feed = LauncherJson.DeserializeReleaseChangelog(bytes, maxDepth: 12)
             ?? throw new InvalidDataException("Release notes are empty.");
         Validate(feed, release);
         return Format(feed);
@@ -131,17 +129,11 @@ public sealed class ChangelogService
         return text.ToString().TrimEnd();
     }
 
-    private static void RequireHttps(Uri uri)
-    {
-        if (uri.Scheme != Uri.UriSchemeHttps || !string.IsNullOrEmpty(uri.UserInfo) || !string.IsNullOrEmpty(uri.Fragment))
-            throw new InvalidDataException("Online release notes must use HTTPS without embedded credentials.");
-    }
-
     private static async Task<HttpResponseMessage> GetHttpsAsync(Uri uri, CancellationToken token)
     {
         for (var redirects = 0; ; redirects++)
         {
-            RequireHttps(uri);
+            NetworkPolicy.RequirePublic(uri);
             var response = await Http.GetAsync(uri, HttpCompletionOption.ResponseHeadersRead, token).ConfigureAwait(false);
             if ((int)response.StatusCode is not (301 or 302 or 303 or 307 or 308)) return response;
             var destination = response.Headers.Location;

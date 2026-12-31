@@ -14,13 +14,6 @@ public partial class MainWindow
     private CancellationTokenSource? _diagnosis;
     private string _startupReport = "";
 
-    private static bool IsVersionMismatch(string message) =>
-        message.StartsWith("Native: found ", StringComparison.Ordinal)
-        || message.StartsWith("Multiplayer: found ", StringComparison.Ordinal);
-
-    private string SteamVersionInstructions =>
-        $"In Steam, open Bannerlord → Properties → Betas. Select {RequiredGameVersion} (None if it’s the current release). Wait for the download, then choose Check again.";
-
     private void StopDiagnosis()
     {
         _diagnosis?.Cancel();
@@ -172,12 +165,8 @@ public partial class MainWindow
             "success" => ("The latest Warlords session reached the lobby", "If a later attempt failed, try Diagnose startup problems again after the error appears."),
             _ => ("Startup problem unconfirmed", "Close Bannerlord. Choose Settings & help → Verify files. If it fails, choose Reinstall / repair. If it passes, try Play again with Warlords open. " + support)
         };
-        var mismatch = _inspection?.GameMessages.FirstOrDefault(IsVersionMismatch);
-        if (mismatch != null && RequiredGameVersion != null && issue.Kind is not ("policy" or "defender"))
-        {
-            title = "Bannerlord version mismatch";
-            steps = mismatch + " " + SteamVersionInstructions;
-        }
+        if (_inspection is { GameVersionMismatch: true, RecommendedGameVersion: { } recommended } && issue.Kind is "game" or "load" or "unknown")
+            steps += $" You can also try the recommended Bannerlord version {recommended.TrimStart('v')} in Steam → Properties → Betas.";
         string file = issue.File.Length == 0 ? "" : issue.File + " · ";
         string summary = $"{file}{issue.TimeUtc.ToLocalTime():g}\n{issue.Detail}";
         _startupReport = $"Warlords Launcher {Profile.LauncherVersion} · {release?.Version ?? "build unavailable"}\n{title}\n{summary}";

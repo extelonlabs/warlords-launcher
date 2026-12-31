@@ -10,11 +10,10 @@ minimal reproduction using your own disposable files. Do not probe other
 players, public servers or services without their owners' permission. Never
 include real credentials or personal data in a report.
 
-The latest published launcher is the supported testing version; there is no
-guaranteed response time or security certification. The executable and catalog
-are currently unsigned. Hashes are checked against the catalog, so compromise
-of the distribution account/catalog remains a trust boundary. Open publication
-does not eliminate implementation defects or establish binary reproducibility.
-Changing the selected catalog grants its publisher update authority. The app
-does not require every custom catalog to include expiry and has no independent
-minimum-release floor. These limits also apply to privately distributed builds.
+The standalone executable has no Windows publisher signature. Launcher updates
+are checked against an RSA-signed manifest. Mod catalogs require separate
+lane-specific RSA keys, a validity window and a sequence number. Package and
+managed file checks use SHA-256. Offline Main verification is limited to an
+unexpired signed catalog cached for the installed transaction. Clock and
+local account integrity remain assumptions. Public source is not a guarantee
+of safety. Keep protections enabled and stop if Windows reports a threat.

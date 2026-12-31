@@ -3,8 +3,8 @@
 Warlords.exe is a small Windows app. It installs the StratLords mod for
 Mount & Blade II: Bannerlord and keeps it up to date. That is all it does.
 
-> **Launcher 0.5.23 is on hold.** Microsoft Defender blocked the downloaded file during our update test and reported `Trojan:Win32/Wacatac.B!ml`. The [VirusTotal report](https://www.virustotal.com/gui/file/0b17ce068543bc91f420d2d8e090af13a692d886e33392ac82995e7cc54d4171) also shows a Microsoft detection. We have no confirmation that this is a false positive.
-> Do not run 0.5.23 or disable security protections. Keep [0.5.22](https://github.com/extelonlabs/warlords-launcher/releases/tag/v0.5.22) and Bannerlord 1.5.7 for now.
+> **Updating from 0.5.22?** Open the launcher, choose **Update launcher 0.5.25** and confirm. It checks the download and restarts.
+> Microsoft flagged 0.5.23 and 0.5.24. Do not run those copies. Download the latest version directly and keep Windows protections enabled.
 
 **[Download Warlords.exe](https://github.com/extelonlabs/warlords-launcher/releases/latest/download/Warlords.exe)**
 (free, open source, MIT license)
@@ -13,11 +13,11 @@ Mount & Blade II: Bannerlord and keeps it up to date. That is all it does.
 
 ## Check your download
 
-- **Virus scan:** [VirusTotal scan of Warlords.exe 0.5.22](https://www.virustotal.com/gui/file/1dff326e1de280487fdbe1f62dbd5027f7d719b96f724cf269445204cde192cf).
+- **Virus scan:** [VirusTotal scan of Warlords.exe 0.5.25](https://www.virustotal.com/gui/file/41d0e92309a09300e6fda2118b154b03997e66aea415433420bc8488fea5c02d).
   VirusTotal checks a file with dozens of antivirus programs at once.
 - **Same file:** in PowerShell, run `Get-FileHash .\Warlords.exe`.
-  For launcher 0.5.22 it must show
-  `1DFF326E1DE280487FDBE1F62DBD5027F7D719B96F724CF269445204CDE192CF`.
+  For launcher 0.5.25 it must show
+  `41D0E92309A09300E6FDA2118B154B03997E66AEA415433420BC8488FEA5C02D`.
   This is the file's fingerprint. It is the same one VirusTotal scanned, and the
   release page lists it in `SHA256SUMS.txt`.
 - **Open code:** every line of the app is in [src/Warlords.Launcher](src/Warlords.Launcher).
@@ -34,7 +34,7 @@ Mount & Blade II: Bannerlord and keeps it up to date. That is all it does.
 What it does:
 
 - downloads over HTTPS from GitHub and, for testers, the private StratLords DEV service
-- writes only the StratLords mod (plus temporary recovery files) in your
+- keeps previous copies of the launcher beside it and writes the mod and retained recovery files in your
   Bannerlord folder, and its own settings in `%LOCALAPPDATA%\WarlordsLauncherV2`
 - checks the Windows registry for Steam, its launch handler and .NET Framework 4.8
 - asks Steam to start the game when you press Play
@@ -47,8 +47,11 @@ fingerprint differs, stop and report the download to the team.
 
 ## How it works
 
-Use Windows 10 or 11 (64-bit) and Steam Bannerlord. The launcher shows the
-exact Bannerlord and Armory versions required by the selected release. Windows
+Use Windows 10 or 11 (64-bit) and Steam Bannerlord. If your game differs from the
+versions supported by the installed mod, the launcher shows your version
+and the recommendation beside **Play Anyway**. The game may fail to start.
+Unknown versions do not block updates or play. Armory must still match.
+Windows
 normally has .NET Framework 4.8 already. If yours does not, the launcher tells
 you and opens Microsoft's download page.
 
@@ -66,6 +69,10 @@ you and opens Microsoft's download page.
    fingerprint of every file, and installs it. If a check fails, it stops and
    installs nothing.
 5. **Play:** click **Play Warlords**. Steam opens the game.
+   For a previously verified Main install, **Settings & help → Play offline**
+   checks all managed content against the cached signed catalog until it expires.
+   Steam and multiplayer access requirements still apply. DEV needs a live check.
+   Each replacement retains the previous version and requires disk space.
 
 While setup is incomplete, the launcher checks local files every five seconds
 and when you return from Steam. Choose **Check again** on any setup card to
@@ -89,7 +96,7 @@ Only **Copy report** puts a summary on your clipboard. Nothing is uploaded.
 
 **Main** is the default. To try an unreleased build, close Bannerlord, choose
 **Switch to DEV** and enter your tester code. It goes only to the DEV service.
-Main and DEV can require different versions. In Steam, open **Bannerlord →
+Main and DEV may recommend different game versions. To change yours, open **Bannerlord →
 Properties → Betas** and select the matching version (**None** for the current
 release). Wait for Steam to finish, then choose **Check again**. Warlords
 never switches the game version itself.

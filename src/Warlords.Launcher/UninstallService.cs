@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
@@ -14,12 +13,16 @@ public sealed record UninstallResult(string? SavedPath, bool CleanupIncomplete);
 public sealed partial class InstallService
 {
     private const string InventoryName = ".warlords-launcher-files.json";
-    private sealed record InstallInventory(InstalledState State, List<ReleaseFile> Files);
+    internal sealed record InstallInventory(InstalledState State, List<ReleaseFile> Files);
 
     internal static bool IsManagedInstallation(string root)
     {
-        try { return ManagedBuild(Path.Combine(root, "Modules", "StratLords")) != null; }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or System.Xml.XmlException
+        try
+        {
+            SafeFiles.RequireLocalDrive(root);
+            return ManagedBuild(Path.Combine(root, "Modules", "StratLords")) != null;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonFormatException or System.Xml.XmlException
             or ArgumentException or NotSupportedException or InvalidOperationException or InvalidDataException)
         {
             return false;
@@ -31,7 +34,7 @@ public sealed partial class InstallService
         var state = InstalledBuild(target);
         if (state is not { SchemaVersion: 1 } || !ModuleVersion.IsMatch(state.Version ?? "")
             || !Commit.IsMatch(state.SourceCommit ?? "") || string.IsNullOrWhiteSpace(state.BuildId)
-            || !Regex.IsMatch(state.Transaction ?? "", "^[0-9a-f]{32}$")) return null;
+            || !Regex.IsMatch(state.Transaction ?? "", @"^[0-9a-f]{32}\z")) return null;
         var module = SafeFiles.ReadXml(Path.Combine(target, "SubModule.xml")).Root;
         return module?.Name == "Module" && module.Element("Id")?.Attribute("value")?.Value == Profile.ModuleId
             && module.Element("Version")?.Attribute("value")?.Value.TrimStart('v') == state.Version ? state : null;
@@ -41,7 +44,7 @@ public sealed partial class InstallService
         lines.Length >= 5 && lines[0] == StampVersion && string.Equals(lines[1], SafeFiles.Long(target), StringComparison.OrdinalIgnoreCase)
         && lines[2] == state.SourceCommit && lines[3] == state.BuildId;
 
-    private static Dictionary<string, ReleaseFile> RemovalFiles(string target, InstalledState state, ReleaseChannel? release, string[] stamp)
+    private static Dictionary<string, ReleaseFile> RemovalFiles(string gameRoot, string target, InstalledState state, ReleaseChannel? release, string[] stamp)
     {
         const string missing = "No matching Warlords file list was found. Nothing was removed. Back up custom files, then verify the installed build or use Reinstall / repair.";
         const string damaged = "The Warlords file list is damaged. Nothing was removed. Back up custom files before using Reinstall / repair.";
@@ -49,16 +52,17 @@ public sealed partial class InstallService
         List<ReleaseFile> files;
         if (File.Exists(path))
         {
-            if (new FileInfo(path).Length > 32 * 1024 * 1024) throw new InvalidDataException(damaged);
+            if (new FileInfo(path).Length > MaximumInventory) throw new InvalidDataException(damaged);
             InstallInventory? inventory;
-            try { inventory = JsonSerializer.Deserialize<InstallInventory>(File.ReadAllText(path), Profile.Json); }
-            catch (JsonException ex) { throw new InvalidDataException(damaged, ex); }
+            try { inventory = LauncherJson.DeserializeInstallInventory(File.ReadAllText(path)); }
+            catch (JsonFormatException ex) { throw new InvalidDataException(damaged, ex); }
             if (inventory == null || inventory.State != state) throw new InvalidDataException(damaged);
             files = inventory.Files;
         }
         // Launchers through 0.5.21 wrote only a per-user verification stamp.
         else if (release != null && release.SourceCommit == state.SourceCommit && release.Version == state.Version && release.BuildId == state.BuildId)
         {
+            CatalogTrust.Require(release, gameRoot);
             ValidateRelease(release);
             files = release.Files;
         }
@@ -105,7 +109,7 @@ public sealed partial class InstallService
         ValidateExistingTarget(target);
         var state = ManagedBuild(target) ?? throw new IOException("Only a launcher-managed Warlords installation can be removed.");
         string[] stamp = (ReadStamp() ?? "").Split('\n');
-        var files = RemovalFiles(target, state, release, stamp);
+        var files = RemovalFiles(gameRoot, target, state, release, stamp);
         string saved = Path.Combine(RecoveryFolder(modules, true), "Uninstalled-" + Guid.NewGuid().ToString("N"));
         SafeFiles.NoLinks(saved);
         GameService.EnsureClosed();

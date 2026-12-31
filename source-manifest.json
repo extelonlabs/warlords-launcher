@@ -18,13 +18,13 @@
     },
     {
       "path": "README.md",
-      "sha256": "ccfffa2d008479a9f6c3531d85718f16a0fc0dc484109b19cc2f7de10f821284",
-      "size": 6386
+      "sha256": "ed77795a4bbb76462731bcefd0692df958795b2085f433767975828719aaee3d",
+      "size": 6647
     },
     {
       "path": "SECURITY.md",
-      "sha256": "9735e3eda7b1dd5a77a80e088c29e8feda9adde0b90081b9096fc5b7679e3c62",
-      "size": 1258
+      "sha256": "0824dfb7b9bae1d2afbd8275f617d22e1de0c9f3f72854a93063c04d824a5884",
+      "size": 1161
     },
     {
       "path": "SOURCE-EXPORT.md",
@@ -43,8 +43,8 @@
     },
     {
       "path": "src/Warlords.Launcher/App.xaml.cs",
-      "sha256": "15cb7a496e709327953f6a284481771a40ce05fbc0b4549398f41f13e500ef3b",
-      "size": 5303
+      "sha256": "1eddca1d7944c322c586dbc4a567813d1254bfa90c36b6d03026831d0e1234e4",
+      "size": 9413
     },
     {
       "path": "src/Warlords.Launcher/Assets/NOTICE.md",
@@ -72,59 +72,84 @@
       "size": 1087
     },
     {
+      "path": "src/Warlords.Launcher/CatalogKeys.cs",
+      "sha256": "4a24bf379971fdcec54f7fccfb53554c10e905f05384b705e1fdaaff847e0a83",
+      "size": 2873
+    },
+    {
+      "path": "src/Warlords.Launcher/CatalogNetwork.cs",
+      "sha256": "a204c9d2001964082236a67ba120891fcbc8254b44012a418ed96e39ac764823",
+      "size": 2054
+    },
+    {
+      "path": "src/Warlords.Launcher/CatalogTrust.cs",
+      "sha256": "117b9b27b846d5d5ce940f9ed5d203a7871f3c1e275c9e2b28ff781923f197c6",
+      "size": 11171
+    },
+    {
       "path": "src/Warlords.Launcher/ChangelogService.cs",
-      "sha256": "dc1bc73549c691775ba077f4744a11bf3d0f0e480f73946b907febd61b47f126",
-      "size": 8824
+      "sha256": "0ecf84099a02973c97401b6be621d099b9c212cadc2e4a3caba04ad551919f49",
+      "size": 8444
     },
     {
       "path": "src/Warlords.Launcher/ChannelService.cs",
-      "sha256": "a9321e936a9b8e38a5e1d6005362ecad921ddc54cef1b64ce4a1c73122f2c811",
-      "size": 12357
+      "sha256": "a6c538479b0ed3116c7da2252218aade632805081bd3f641f5872cb9ea737919",
+      "size": 11184
     },
     {
       "path": "src/Warlords.Launcher/DevAccess.cs",
-      "sha256": "df2d7cbbb3cc653fd160305dfdbe5a27fb0b6cf200119ab25ae527cf9ccf5f36",
-      "size": 3176
+      "sha256": "d91028dd2087ea16b5eae918fa895102ffd37e382fb26a165e35af80fc618188",
+      "size": 3855
     },
     {
       "path": "src/Warlords.Launcher/GameService.cs",
-      "sha256": "e3785b5bc78ddf6afca98f478c9fba01e9a93bc6e3c2e145bd7077fcbeed4fa1",
-      "size": 26563
+      "sha256": "0ef2792d42c4dbf954ccb10eea839ebd2f87be4c62b062ba64f199231db7bbde",
+      "size": 28073
     },
     {
       "path": "src/Warlords.Launcher/InstallService.cs",
-      "sha256": "f9881727213ecc539ec0074b51af70321a29a86110d123a7ffe2e696611b41b6",
-      "size": 64510
+      "sha256": "641f041d4aa10a2b134ed638938c85216a72154e4cb5a17ad02d610721f1723d",
+      "size": 68642
+    },
+    {
+      "path": "src/Warlords.Launcher/LauncherJson.cs",
+      "sha256": "d3f3ac49b14439722f5a1f8e777bdc166bce615757870924fb10d27b25913cb3",
+      "size": 34907
+    },
+    {
+      "path": "src/Warlords.Launcher/LauncherRecovery.cs",
+      "sha256": "bdef599f8c63cdf9149030cfac6847d2ccafb0ce0c2a60ee168b0ffbe76f0795",
+      "size": 8280
     },
     {
       "path": "src/Warlords.Launcher/MainWindow.xaml",
-      "sha256": "c1feb71101417e971711ca2e80f6c8bd6a82093878689ff01443234a8217df98",
-      "size": 38399
+      "sha256": "810065acc4232f0d291de1bf6904ee014563b07b157efc1869fdf9bb70101ec9",
+      "size": 39025
     },
     {
       "path": "src/Warlords.Launcher/MainWindow.xaml.cs",
-      "sha256": "f59b5479b6bad3003a946317337b2ee1f74aaa41fb41808d78c9051dfacdb2e5",
-      "size": 68659
+      "sha256": "42e0283745110f7bda30a58f0b69e5c2ca6312cbb408da9516fa41035a2ec38b",
+      "size": 72004
     },
     {
       "path": "src/Warlords.Launcher/Models.cs",
-      "sha256": "9b1621507f6d38646a888966efbd278ed19a20267b8f64dd14e1001366101e59",
-      "size": 6939
+      "sha256": "f803174ae80a642ac2ed69095eebc7a91739bb316a081bee980ce5fb939c37c8",
+      "size": 6750
     },
     {
       "path": "src/Warlords.Launcher/Net48.cs",
-      "sha256": "84a837f4dde6ccafb26c519356a692b0ea8c30c5b088212504582a31bbadba3d",
-      "size": 10452
+      "sha256": "36d96145fdfe7b41bd5fe5f5d3e58e02d349b151b81bad7e0cda2360a7a6a4f0",
+      "size": 9248
     },
     {
       "path": "src/Warlords.Launcher/SafeFiles.cs",
-      "sha256": "4de4b3597b5fb3fe86b59aec4516ad633a5af36fcca654891b20737fe2bff7ee",
-      "size": 9110
+      "sha256": "dc90e09eb9f1a29d1baece8dc4b768cf01238b216855414d07a8f68f3068e7e7",
+      "size": 10179
     },
     {
       "path": "src/Warlords.Launcher/StartupDiagnostics.cs",
-      "sha256": "08d713d662a2ef9e201f42599162ae64e091f4adb9d7999229c2561e734c4947",
-      "size": 10136
+      "sha256": "4eb95e2e7a4c9b78d50d36a6d13344a966a192f2476f75e432f2a838727e6f48",
+      "size": 9659
     },
     {
       "path": "src/Warlords.Launcher/StartupGameLog.cs",
@@ -138,13 +163,13 @@
     },
     {
       "path": "src/Warlords.Launcher/UninstallService.cs",
-      "sha256": "8e7b3e320b26303adbf684417bf07ee672122ffcbf4713e2d9cf6569f015b15f",
-      "size": 8762
+      "sha256": "fbb80743331673d363ba9507ad0650c865534336ebdecf58081d2c3aafbac9d5",
+      "size": 8890
     },
     {
       "path": "src/Warlords.Launcher/Warlords.Launcher.csproj",
-      "sha256": "877ed480266fc2ce83d53d7d0036ba3ca9d615f40ca291f4e78843d427986401",
-      "size": 1870
+      "sha256": "2c539c41ce3d5846cce5a936c69456a6cf4db410bdc0ee7d22325753a5833983",
+      "size": 1405
     },
     {
       "path": "src/Warlords.Launcher/WineSteam.cs",
@@ -152,7 +177,7 @@
       "size": 4265
     }
   ],
-  "launcherVersion": "0.5.23",
+  "launcherVersion": "0.5.25",
   "license": "MIT",
   "schemaVersion": 1,
   "scope": "launcher-app-with-named-branding-assets"

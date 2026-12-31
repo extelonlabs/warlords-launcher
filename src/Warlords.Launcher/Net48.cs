@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Net.Http;
-using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Text;
@@ -23,27 +22,6 @@ namespace Warlords.Launcher
     /// <summary>What .NET Framework 4.8 lacks and the launcher needs. Behavior matches the newer .NET calls these replace.</summary>
     internal static class Net48
     {
-        private const string LibraryPrefix = "lib/";
-        private static readonly Dictionary<string, Assembly> Libraries = new(StringComparer.OrdinalIgnoreCase);
-
-        /// <summary>Loads the libraries embedded by the csproj, so self-update can keep swapping exactly one exe.</summary>
-        public static void LoadEmbeddedLibraries() => AppDomain.CurrentDomain.AssemblyResolve += ResolveLibrary;
-
-        private static Assembly? ResolveLibrary(object? sender, ResolveEventArgs args)
-        {
-            string name = new AssemblyName(args.Name).Name;
-            lock (Libraries)
-            {
-                if (Libraries.TryGetValue(name, out Assembly? loaded)) return loaded;
-                using Stream? resource = typeof(Net48).Assembly.GetManifestResourceStream(LibraryPrefix + name + ".dll");
-                if (resource is null) return null;
-                using MemoryStream bytes = new();
-                resource.CopyTo(bytes);
-                // Libraries ask for each other by older versions. With no config file to redirect them, one copy answers all.
-                return Libraries[name] = Assembly.Load(bytes.ToArray());
-            }
-        }
-
         /// <summary>Microsoft's documented test for 4.8. If the registry can't be read, the launcher still tries to run.</summary>
         public static bool IsNewEnough()
         {

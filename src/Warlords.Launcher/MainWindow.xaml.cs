@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Runtime.InteropServices;
@@ -32,8 +31,8 @@ public partial class MainWindow : Window
     private readonly bool _channelOverride;
     private string _savedCredential;
     private bool IsDev => _channelLocation == DevAccess.Catalog;
-    private string? RequiredGameVersion => _source?.Release.RequiredGameVersion;
-    private string? RequiredArmoryVersion => _source?.Release.RequiredArmoryVersion;
+    private string? _offlineArmory;
+    private string? RequiredArmoryVersion => _source?.Release.RequiredArmoryVersion ?? _offlineArmory;
     private bool NeedsCode => IsDev && !_channelOverride && DevAccess.Code is null;
     private CancellationTokenSource? _operation;
     private bool _busy;
@@ -70,10 +69,9 @@ public partial class MainWindow : Window
     // Steps of each operation, in order. A step that does not apply this time is dropped.
     private static readonly (string Key, string Label)[] InstallSteps =
     {
-        ("version", "Check your Bannerlord version"),
         ("closed", "Make sure Bannerlord is closed"),
         ("download", "Download Warlords"),
-        ("check", "Check the download is safe"),
+        ("check", "Check against the signed file list"),
         ("unpack", "Unpack and check every file"),
         ("settings", "Keep your settings"),
         ("backup", "Prepare to replace the old version"),
@@ -82,7 +80,7 @@ public partial class MainWindow : Window
     private static readonly (string Key, string Label)[] LauncherSteps =
     {
         ("download", "Download the new launcher"),
-        ("check", "Check it is the real, signed file"),
+        ("check", "Check against the signed update manifest"),
         ("swap", "Swap the old launcher for the new one"),
         ("restart", "Restart the launcher"),
     };
@@ -115,8 +113,12 @@ public partial class MainWindow : Window
         if (!_channelOverride && IsDev) DevAccess.Code = DevAccess.Restore(_savedCredential);
         _localChannelMode = channelOverride is not null && !channelOverride.StartsWith("https://", StringComparison.OrdinalIgnoreCase);
         ChoosePackButton.Visibility = _localChannelMode ? Visibility.Visible : Visibility.Collapsed;
-        Loaded += async (_, _) => await RunAsync(InitializeAsync);
-        Loaded += (_, _) => _setupTimer.Start();
+        Loaded += async (_, _) =>
+        {
+            if (!await App.StartupReady || _windowClosed) return;
+            _setupTimer.Start();
+            await RunAsync(InitializeAsync);
+        };
         Activated += async (_, _) =>
         {
             if (_setupTimer.IsEnabled) await CheckSetupQuietlyAsync();
@@ -176,29 +178,49 @@ public partial class MainWindow : Window
     {
         try
         {
-            return File.Exists(_preferencesPath)
-                ? JsonSerializer.Deserialize<LauncherPreferences>(File.ReadAllText(_preferencesPath), Profile.Json) ?? new()
-                : new();
+            SafeFiles.RequireLocalDrive(_preferencesPath);
+            SafeFiles.NoLinks(_preferencesPath);
+            if (!File.Exists(_preferencesPath)) return new();
+            using var file = new FileStream(_preferencesPath, FileMode.Open, FileAccess.Read, FileShare.Read);
+            if (file.Length > MaximumSettingsBytes) throw new IOException("Settings are too large.");
+            using var reader = new StreamReader(file, new System.Text.UTF8Encoding(false, true), false);
+            return LauncherJson.DeserializePreferences(reader.ReadToEnd().TrimStart('\uFEFF')) ?? new();
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonFormatException or System.Text.DecoderFallbackException)
         {
             App.Log("Preferences could not be read: " + ex.Message);
             return new();
         }
     }
 
+    private const int MaximumSettingsBytes = 256 * 1024;
+
     private void SavePreferences(bool rememberChannel = false)
     {
         var temporary = _preferencesPath + "." + Guid.NewGuid().ToString("N");
+        bool owned = false;
         try
         {
             var credential = _savedCredential;
             if (rememberChannel && !_channelOverride)
                 credential = IsDev ? DevAccess.Protect(DevAccess.Code ?? throw new TesterCodeException()) : "";
+            var bytes = System.Text.Encoding.UTF8.GetBytes(LauncherJson.SerializePreferences(
+                new LauncherPreferences(GameRootBox.Text.Trim(), DevCredential: credential, ArmoryChoice: _game.ArmoryChoice)));
+            if (bytes.Length > MaximumSettingsBytes) throw new IOException("Settings are too large.");
+            SafeFiles.RequireLocalDrive(_preferencesPath);
+            SafeFiles.NoLinks(_preferencesPath);
             Directory.CreateDirectory(App.DataDirectory);
-            File.WriteAllText(temporary, JsonSerializer.Serialize(
-                new LauncherPreferences(GameRootBox.Text.Trim(), DevCredential: credential, ArmoryChoice: _game.ArmoryChoice), Profile.Json));
+            SafeFiles.NoLinks(temporary);
+            using (var output = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+            {
+                owned = true;
+                output.Write(bytes, 0, bytes.Length);
+                output.Flush(true);
+            }
+            SafeFiles.RequireLocalDrive(_preferencesPath);
+            SafeFiles.NoLinks(_preferencesPath);
             SafeFiles.MoveReplacing(temporary, _preferencesPath);
+            owned = false;
             _savedCredential = credential;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.Cryptography.CryptographicException)
@@ -208,7 +230,7 @@ public partial class MainWindow : Window
         }
         finally
         {
-            try { File.Delete(temporary); }
+            try { if (owned) { SafeFiles.NoLinks(temporary); File.Delete(temporary); } }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
         }
     }
@@ -223,12 +245,13 @@ public partial class MainWindow : Window
         ChangelogRetryButton.Visibility = Visibility.Collapsed;
         _source = null;
         _releaseReady = false;
+        _offlineArmory = null;
         _channelLocation = location;
         ReleaseText.Text = "Checking the latest version…";
         SetStatus("Checking for the latest Warlords update…", "Checking for updates");
         var loaded = await _channels.LoadAsync(location, token);
         _source = loaded;
-        // Keep the selected feed entry point for every retry, including Main's v2 probe.
+        // Keep the selected feed entry point for every retry, including a retry after an offline launch.
         var release = loaded.Release;
         ReleaseText.Text = $"Latest version: {release.Version}";
         Append($"Loaded module {release.Version}, source {release.SourceCommit.Substring(0, 12)}, {release.Files.Count} verified inventory entries.");
@@ -248,8 +271,12 @@ public partial class MainWindow : Window
         try { source = await LoadChannelAsync(location, token); }
         finally
         {
-            // Each upload can change both requirements. Never guess them offline.
+            // A network failure must not strand an interrupted, already authorized
+            // transaction. Recover only the selected game, under the installer lock.
             await InspectGameAsync(token);
+            if (_inspection is { GameReady: true } inspected
+                && await Task.Run(() => InstallService.Recover(inspected.GameRoot), token))
+                await InspectGameAsync(token);
         }
         if (string.IsNullOrWhiteSpace(GameRootBox.Text))
         {
@@ -257,9 +284,6 @@ public partial class MainWindow : Window
             return false;
         }
         var root = GameRootBox.Text.Trim();
-        // A killed update leaves a record behind. Put the last good copy back before judging the files.
-        if (_inspection?.GameReady == true && await Task.Run(() => InstallService.Recover(root), token))
-            await InspectGameAsync(token);
         if (!InstallService.IsManagedInstallation(root))
         {
             // Install is the next step only once the game and Armory are ready.
@@ -287,7 +311,6 @@ public partial class MainWindow : Window
         return _releaseReady;
     }
 
-    // repair reads every file; an update trusts the files the last check stamped.
     private async Task InstallCurrentAsync(CancellationToken token, bool repair = false)
     {
         _releaseReady = false;
@@ -295,13 +318,6 @@ public partial class MainWindow : Window
         var root = GameRootBox.Text.Trim();
         SetStatus($"Preparing Warlords {source.Release.Version}…", _managedInstallation ? "Updating Warlords" : "Installing Warlords");
         StartSteps(InstallSteps);
-        ShowStep("version", "Checking your Bannerlord version");
-        // Check the actual game descriptors before writing a new module, including
-        // first installations where the managed module does not yet exist.
-        var modules = SafeFiles.Modules(root);
-        foreach (var id in new[] { "Native", "Multiplayer" })
-            if (SafeFiles.ReadXml(Path.Combine(modules, id, "SubModule.xml")).Root?.Element("Version")?.Attribute("value")?.Value != source.Release.RequiredGameVersion)
-                throw new InvalidOperationException("This build requires Bannerlord " + source.Release.RequiredGameVersion + ". Select the matching Steam installation.");
         var result = await _installer.InstallAsync(root, source, Reporter(), token, repair, () =>
         {
             if (!_game.Inspect(root, source.Release).CanInstall)
@@ -309,7 +325,7 @@ public partial class MainWindow : Window
         });
         RememberSelection();
         EndSteps(true);
-        if (result.BackupPath is not null) Append("Windows could not remove temporary old-version files at " + result.BackupPath + ". Cleanup will be retried at the next update.");
+        if (result.BackupPath is not null) ReleaseText.Text = $"Warlords {source.Release.Version} · Previous files saved in .warlords-recovery beside Modules.";
         await InspectGameAsync(token);
         _releaseReady = _inspection?.CanPlay == true && InstallService.IsManagedInstallation(root);
         Progress.Value = 100;
@@ -355,9 +371,9 @@ public partial class MainWindow : Window
         ArmoryCopiesList.ItemsSource = confirmed
             ? inspection.ArmoryCopies.Select(c => c with { CanConfirm = false }).ToArray() : inspection.ArmoryCopies;
         GameStatusText.Text = inspection.GameReady
-            ? $"Bannerlord {RequiredGameVersion?.TrimStart('v')} found."
+            ? $"{GameLabel(inspection)} found."
             : FirstMessage(inspection.GameMessages,
-                inspection.GameFound ? "The required game files need attention. Open logs in Settings & help has the details." : FirstMessage(inspection.Messages, "Choose a valid Bannerlord folder."));
+                inspection.GameFound ? "Check your required game files in Steam." : FirstMessage(inspection.Messages, "Choose a valid Bannerlord folder."));
         ArmoryStatusText.Text = inspection.ArmoryReady
             ? $"Armory {RequiredArmoryVersion?.TrimStart('v')} is installed."
             : inspection.GameFound
@@ -587,7 +603,7 @@ public partial class MainWindow : Window
             if (_source is null) ReleaseText.Text = "Latest version unavailable.";
             OperationText.Foreground = new SolidColorBrush(Color.FromRgb(255, 181, 166));
             SetStatus(ex is System.Net.Http.HttpRequestException
-                ? "Could not check for updates. Check your internet connection, then choose Try again."
+                ? "Could not reach the update service. Retry, or use Play offline in Settings & help for an eligible Main installation."
                 : ex.Message);
             App.Log(ex.ToString());
         }
@@ -619,6 +635,9 @@ public partial class MainWindow : Window
         App.Log(message);
     }
 
+    private static string GameLabel(GameInspection? inspection) =>
+        inspection?.InstalledGameVersion is { } version ? "Bannerlord " + version.TrimStart('v') : "Bannerlord";
+
     private void UpdateButtons()
     {
         var inspection = _inspection;
@@ -630,6 +649,9 @@ public partial class MainWindow : Window
         InstallButton.IsEnabled = !_busy && hasRelease && inspection?.CanInstall == true;
         UninstallButton.IsEnabled = !_busy && hasGame && _managedInstallation;
         DiagnoseButton.IsEnabled = !_busy && hasGame;
+        OfflineButton.Visibility = !_channelOverride && !IsDev && _managedInstallation ? Visibility.Visible : Visibility.Collapsed;
+        OfflineButton.IsEnabled = !_busy && hasGame;
+        OfflineButton.Content = inspection?.GameVersionMismatch == true ? "Play Anyway (_offline)" : "Play _offline";
         VerifyButton.IsEnabled = !_busy && hasGame && hasRelease;
         PrimaryButton.IsEnabled = !_busy;
         CancelButton.IsEnabled = _busy && _operation?.IsCancellationRequested != true;
@@ -654,12 +676,17 @@ public partial class MainWindow : Window
             : "Not installed yet. The launcher will keep it updated after setup.";
 
         var next = NextAction();
+        var mismatch = inspection?.GameVersionMismatch == true;
+        VersionAdvisory.Visibility = !_busy && mismatch ? Visibility.Visible : Visibility.Collapsed;
+        VersionAdvisory.Text = mismatch
+            ? $"{GameLabel(inspection)} installed · Warlords {inspection!.InstalledVersion?.TrimStart('v')} recommends {inspection.RecommendedGameVersion?.TrimStart('v')}. The game may not start."
+            : "";
         PrimaryButton.Content = _busy ? "Working…" : NeedsCode ? "Enter tester _code" : next switch
         {
             PrimaryAction.ChooseFolder => "Choose game _folder",
             PrimaryAction.GetArmory => "Get _Armory",
             PrimaryAction.Install => _managedInstallation ? "_Repair Warlords" : "_Install Warlords",
-            PrimaryAction.Play => "_Play Warlords",
+            PrimaryAction.Play => mismatch ? "_Play Anyway" : "_Play Warlords",
             _ => _hadError || _wasCancelled ? "_Try again" : "_Check again"
         };
         PrimaryButton.Tag = _busy ? null : next switch
@@ -676,12 +703,12 @@ public partial class MainWindow : Window
 
         // Badges: "Done" = check, "Action" = needs the player, empty = step number.
         var playReady = _releaseReady && inspection?.CanPlay == true;
-        var gameVersion = RequiredGameVersion?.TrimStart('v');
+        var game = GameLabel(inspection);
         var armoryVersion = RequiredArmoryVersion?.TrimStart('v');
         var setupDone = hasRelease && inspection is { CanInstall: true };
         SetupExpander.Tag = setupDone ? "Done" : _busy ? null : "Action";
-        SetupExpander.Header = playReady ? $"Everything is ready  ·  Bannerlord {gameVersion}  ·  Armory {armoryVersion}  ·  Warlords {_source?.Release.Version}"
-            : setupDone ? $"Bannerlord {gameVersion} and Armory {armoryVersion} are ready"
+        SetupExpander.Header = playReady ? $"Ready  ·  {game}  ·  Armory {armoryVersion}  ·  Warlords {_source?.Release.Version}"
+            : setupDone ? $"{game} and Armory {armoryVersion} are ready"
             : inspection is null ? "Checking your setup" : "Setup steps";
         // Only when the answer changes, so a player's own open or close stays as they left it.
         if (!_busy && _setupFoldedFor != setupDone)
@@ -717,21 +744,21 @@ public partial class MainWindow : Window
             StatusTitleText.Text = NeedsCode ? "Tester code required" : "Something went wrong";
             StatusHintText.Text = NeedsCode ? "Ask the host for the current code. Your installed files are unchanged."
                 : next == PrimaryAction.ChooseFolder
-                ? "Choose your Bannerlord folder to continue. Open logs in Settings & help has the details."
-                : "Follow the message below, then try again. Open logs in Settings & help has the details.";
+                ? "Choose your Bannerlord folder to continue."
+                : "Follow the message below, then try again.";
         }
         else if (_wasCancelled)
         {
             StatusTitleText.Text = next == PrimaryAction.ChooseFolder ? "Setup paused" : "Update cancelled";
             StatusHintText.Text = next == PrimaryAction.ChooseFolder
                 ? "Choose your Bannerlord folder when you’re ready to continue."
-                : "Choose Try again when you’re ready. Interrupted updates are recovered safely.";
+                : "Choose Try again when you’re ready. Interrupted updates are checked before installation.";
         }
         else if (_steamOpened)
         {
             StatusTitleText.Text = "Continue in Steam";
             StatusHintText.Text = (WineSteam.Active ? "If needed, start Bannerlord from Steam. " : "")
-                + $"In Bannerlord’s launcher, select Multiplayer and enable Native, Multiplayer, Armory and Warlords {_source?.Release.Version}.";
+                + $"In Bannerlord’s launcher, select Multiplayer and enable Native, Multiplayer, Armory and Warlords {inspection?.InstalledVersion?.TrimStart('v')}.";
         }
         else if (inspection is not { GameFound: true })
         {
@@ -741,10 +768,7 @@ public partial class MainWindow : Window
         else if (!inspection.GameReady)
         {
             StatusTitleText.Text = "Check your Bannerlord setup";
-            StatusHintText.Text = gameVersion is null ? "Check for updates to confirm the required Bannerlord and Armory versions."
-                : inspection.GameMessages.Any(IsVersionMismatch)
-                ? SteamVersionInstructions
-                : $"Warlords needs Bannerlord {gameVersion} with its Multiplayer files. Fix the problem shown below, then choose Check again.";
+            StatusHintText.Text = "Warlords needs Bannerlord and its Multiplayer files. Fix the problem shown below, then choose Check again.";
         }
         else if (!inspection.ArmoryReady && inspection.ArmoryCandidate != null)
         {
@@ -760,7 +784,7 @@ public partial class MainWindow : Window
         else if (!hasRelease)
         {
             StatusTitleText.Text = "Check for the latest version";
-            StatusHintText.Text = "Connect to the internet and choose Check again to load the Warlords update.";
+            StatusHintText.Text = "Choose Check again for updates. For an eligible Main install, use Play offline in Settings & help.";
         }
         else if (inspection.WarlordsNeedsManualAttention)
         {
@@ -770,7 +794,7 @@ public partial class MainWindow : Window
         else if (_releaseReady && inspection.CanPlay)
         {
             StatusTitleText.Text = "Ready to play";
-            StatusHintText.Text = IsDev ? "Steam will open Bannerlord. Join the DEV Warlords lobby to sign in." : "Press Play. Steam will open the game.";
+            StatusHintText.Text = IsDev ? "Steam will open Bannerlord. Join the DEV Warlords lobby to sign in." : "Steam will open Bannerlord.";
         }
         else if (!_managedInstallation && inspection.InstalledVersion is not null)
         {
@@ -950,6 +974,16 @@ public partial class MainWindow : Window
     private void RememberSelection()
     {
         if (_channelOverride) return;
+        if (!IsDev && _source is { } source)
+        {
+            try { CatalogTrust.RememberInstalled(GameRootBox.Text.Trim(), source.Release); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException
+                or System.Security.Cryptography.CryptographicException or JsonFormatException)
+            {
+                // Caching is optional and cannot undo a successful online installation.
+                ReleaseText.Text = $"Warlords {source.Release.Version} · Offline verification unavailable.";
+            }
+        }
         if (IsDev ? _savedCredential.Length == 0 || DevAccess.Restore(_savedCredential) != DevAccess.Code
                   : _savedCredential.Length != 0)
             SavePreferences(rememberChannel: true);
@@ -1029,7 +1063,7 @@ public partial class MainWindow : Window
     private async void ChoosePack_Click(object sender, RoutedEventArgs e)
     {
         if (!_localChannelMode) return;
-        var dialog = new OpenFileDialog { Title = "Choose channel.json from the extracted Warlords test pack", Filter = "Warlords channel (channel.json)|channel.json|JSON files (*.json)|*.json", CheckFileExists = true };
+        var dialog = new OpenFileDialog { Title = "Choose channel.signed from the extracted Warlords test pack", Filter = "Signed Warlords catalog (*.signed)|*.signed", CheckFileExists = true };
         if (dialog.ShowDialog(this) == true)
             await RunAsync(token => RefreshAndSynchronizeAsync(dialog.FileName, token));
     }
@@ -1074,7 +1108,9 @@ public partial class MainWindow : Window
                 {
                     // For example, Steam downloaded a duplicate or an incompatible Armory.
                     // Show the new reason without contacting the feed or starting an update.
-                    if (before != null && (now.ArmoryDetected != before.ArmoryDetected || !now.Messages.SequenceEqual(before.Messages)
+                    if (before != null && (now.InstalledGameVersion != before.InstalledGameVersion
+                        || now.RecommendedGameVersion != before.RecommendedGameVersion || now.GameVersionMismatch != before.GameVersionMismatch
+                        || now.ArmoryDetected != before.ArmoryDetected || !now.Messages.SequenceEqual(before.Messages)
                         || !now.ArmoryCopies.SequenceEqual(before.ArmoryCopies) || now.ArmoryCandidate != before.ArmoryCandidate))
                     {
                         _inspection = now;
@@ -1143,7 +1179,7 @@ public partial class MainWindow : Window
         if (Directory.Exists(target) && !InstallService.IsManagedInstallation(root))
         {
             if (MessageBox.Show(this,
-                "Let Warlords manage this existing installation and download the latest version?\n\nYour player options are preserved. Old-version files are removed after a successful update. Future updates are automatic.\n\n" + target,
+                "Let Warlords manage this existing installation and download the latest version?\n\nYour player options are preserved. Previous files are retained in .warlords-recovery beside Modules. Each update needs space for a backup. Future updates are automatic.\n\n" + target,
                 "Set up Warlords", MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK)
             {
                 SetStatus("Nothing was changed. You can choose Install Warlords when you’re ready.");
@@ -1167,23 +1203,60 @@ public partial class MainWindow : Window
             : "Some Warlords files need updating. Choose Repair Warlords to replace them.");
     });
 
+    private async void Offline_Click(object sender, RoutedEventArgs e) => await RunAsync(async token =>
+    {
+        if (_channelOverride || IsDev || !_managedInstallation) return;
+        var shown = _inspection;
+        string root = GameRootBox.Text.Trim();
+        _source = null;
+        _releaseReady = false;
+        CancelChangelogRequest();
+        NewsCard.Visibility = ChangelogExpander.Visibility = Visibility.Collapsed;
+        SetStatus("Checking the signed Main catalog and installed files…", "Checking offline access");
+        _offlineArmory = null;
+        ChannelSource cached;
+        try { cached = await Task.Run(() => CatalogTrust.LoadOffline(root), token); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException
+            or System.Security.Cryptography.CryptographicException or FormatException)
+        {
+            throw new InvalidOperationException("Offline access needs a current signed catalog for this Main installation. Reconnect and choose Check again.", ex);
+        }
+        _offlineArmory = cached.Release.RequiredArmoryVersion;
+        _inspection = await Task.Run(() => _game.Inspect(root, cached.Release), token);
+        ShowSetupStatus(_inspection);
+        ReleaseText.Text = $"Offline · Installed Warlords {cached.Release.Version}";
+        if (!_inspection.CanPlay) throw new InvalidOperationException(string.Join(Environment.NewLine, _inspection.Messages));
+        await LaunchVerifiedAsync(shown, root, cached.Release, token, offline: true);
+    });
+
     private async Task PlayCurrentAsync(CancellationToken token)
     {
+        var shown = _inspection;
         if (!await RefreshAndSynchronizeAsync(_channelLocation, token) || _source is null) return;
-        var root = GameRootBox.Text.Trim();
-        var release = _source.Release;
+        await LaunchVerifiedAsync(shown, GameRootBox.Text.Trim(), _source.Release, token, offline: false);
+    }
+
+    private async Task LaunchVerifiedAsync(GameInspection? shown, string root, ReleaseChannel release, CancellationToken token, bool offline)
+    {
+        // A Steam update or a new mod can introduce a different warning during the Play check.
+        if (_inspection is { GameVersionMismatch: true } current && (shown?.GameVersionMismatch != true
+            || shown.InstalledGameVersion != current.InstalledGameVersion || shown.RecommendedGameVersion != current.RecommendedGameVersion))
+        {
+            SetStatus(offline ? "Review the version warning, then choose Play Anyway (offline)." : "Review the version warning, then choose Play Anyway.");
+            return;
+        }
         DateTime started = default;
         var valid = await _installer.VerifyAndRunAsync(root, release, Reporter(), token, () =>
         {
             started = DateTime.UtcNow;
             _game.PlayUnderLock(root, release);
         });
-        _releaseReady = valid;
+        _releaseReady = valid && !offline;
         _steamOpened = valid;
         if (valid) StartDiagnosis(started, automatic: true);
         SetStatus(valid
             ? (WineSteam.Active ? "Launch requested. " : "Steam opened. ")
-                + $"In Bannerlord's launcher, enable Native, Multiplayer, Armory and Warlords {_source.Release.Version}, then Play."
+                + $"In Bannerlord's launcher, enable Native, Multiplayer, Armory and Warlords {release.Version}, then Play."
             : "Some Warlords files need updating. Choose Repair Warlords before playing.");
     }
 
@@ -1206,6 +1279,7 @@ public partial class MainWindow : Window
     {
         try
         {
+            SafeFiles.NoLinks(App.DataDirectory);
             Directory.CreateDirectory(App.DataDirectory);
             Process.Start(new ProcessStartInfo("explorer.exe") { Arguments = Net48.QuoteArgument(App.DataDirectory), UseShellExecute = true });
         }
@@ -1266,30 +1340,38 @@ public partial class MainWindow : Window
 
     private async void UpdateLauncher_Click(object sender, RoutedEventArgs e) => await RunAsync(UpdateLauncherAsync);
 
-    // Swaps this exe for the signed newer one, then restarts. Mod files are not touched.
+    // The manifest signature authenticates the expected file hash.
     private async Task UpdateLauncherAsync(CancellationToken token)
     {
+#if WARLORDS_STORE
+        await Task.CompletedTask;
+        throw new InvalidOperationException("Update this launcher through the Microsoft Store.");
+#else
         var update = _launcherUpdate ?? throw new InvalidOperationException("No launcher update is available.");
         if (MessageBox.Show(this,
             $"Update the Warlords launcher from {Profile.LauncherVersion} to {update.Version}?\n\n"
-            + "The launcher downloads the new version, checks its signature and fingerprint, and restarts. Your Warlords mod files are not touched.",
+            + "The launcher checks the download against a signed update manifest and restarts. The previous copy is kept. Your mod files are unchanged.",
             "Update launcher", MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK)
             return;
         SetStatus("Downloading launcher " + update.Version + "…", "Updating the launcher");
         StartSteps(LauncherSteps);
         var current = App.LauncherPath;
-        var arguments = Environment.GetCommandLineArgs().Skip(1).Where(arg => arg != App.AfterUpdateArgument).Append(App.AfterUpdateArgument);
-        var restart = new ProcessStartInfo(current) { Arguments = string.Join(" ", arguments.Select(Net48.QuoteArgument)), UseShellExecute = false };
+        var arguments = Environment.GetCommandLineArgs().Skip(1).Where(arg => arg != App.AfterUpdateArgument
+            && !arg.StartsWith(App.AfterUpdateArgument + "=", StringComparison.Ordinal));
         try
         {
-            await _channels.DownloadLauncherAsync(update, App.NewLauncherPath, Reporter(), token);
+            var transaction = LauncherRecovery.Prepare(current, update);
+            await _channels.DownloadLauncherAsync(update, transaction.Download, Reporter(), token);
             ShowStep("swap", "Swapping the old launcher for the new one");
-            await SwapLauncherAsync(current, App.NewLauncherPath, App.OldLauncherPath, () =>
+            await transaction.ReplaceAsync(argument =>
             {
-                ShowStep("restart", "Restarting the launcher");
-                // The new instance waits for OnExit to release the mutex.
-                using var process = Process.Start(restart)
-                    ?? throw new InvalidOperationException("Windows did not start the updated launcher.");
+                ShowStep("restart", "Waiting for the updated launcher to open");
+                var restart = new ProcessStartInfo(current)
+                {
+                    Arguments = string.Join(" ", arguments.Append(argument).Select(Net48.QuoteArgument)),
+                    UseShellExecute = false
+                };
+                return Process.Start(restart) ?? throw new InvalidOperationException("Windows did not start the updated launcher.");
             }, token);
         }
         catch (UnauthorizedAccessException)
@@ -1301,35 +1383,8 @@ public partial class MainWindow : Window
         }
         _closeAfterOperation = true;
         EndSteps(true);
-        SetStatus("Launcher " + update.Version + " installed. Restarting…");
-    }
-
-    internal static async Task SwapLauncherAsync(string current, string downloaded, string backup, Action restart, CancellationToken token)
-    {
-        token.ThrowIfCancellationRequested();
-        // Windows allows the running executable to be moved but not overwritten.
-        File.Delete(backup);
-        File.Move(current, backup);
-        try
-        {
-            // Antivirus often holds a freshly written exe for a moment.
-            for (var attempt = 1; ; attempt++)
-            {
-                try { File.Move(downloaded, current); break; }
-                catch (IOException) when (attempt < 5) { await Task.Delay(1000, token); }
-            }
-            restart();
-        }
-        catch (Exception failure)
-        {
-            try { SafeFiles.MoveReplacing(backup, current); }
-            catch (Exception rollback) when (rollback is IOException or UnauthorizedAccessException)
-            {
-                throw new IOException($"Launcher update failed and the previous launcher could not be restored. It is saved at {backup}.",
-                    new AggregateException(failure, rollback));
-            }
-            throw;
-        }
+        SetStatus("Launcher " + update.Version + " opened successfully.");
+#endif
     }
 
     private async void ConfirmArmory_Click(object sender, RoutedEventArgs e)

@@ -131,10 +131,13 @@ internal static class SafeFiles
         List<string> result = [];
         Stack<string> remaining = new();
         remaining.Push(root);
+        int entries = 0;
         while (remaining.Count > 0)
         {
             foreach (string entry in Directory.EnumerateFileSystemEntries(Long(remaining.Pop())))
             {
+                // Includes the 50,000-file allowance, metadata and parent folders.
+                if (++entries > 150000) throw new IOException("Too many files or folders to inspect safely.");
                 string path = Plain(entry);
                 FileAttributes attributes = File.GetAttributes(Long(path));
                 if ((attributes & FileAttributes.ReparsePoint) != 0)
@@ -146,10 +149,22 @@ internal static class SafeFiles
         return result;
     }
 
+    internal static void RequireLocalDrive(string path)
+    {
+        string root = Path.GetFullPath(Plain(path));
+        if (root.Length < 3 || root[1] != ':' || root[2] != '\\' || root.IndexOf(':', 2) >= 0
+            || new DriveInfo(root.Substring(0, 3)).DriveType is not (DriveType.Fixed or DriveType.Removable or DriveType.Ram))
+            throw new IOException("Choose a local drive for the launcher and Bannerlord.");
+    }
+
     public static string Modules(string gameRoot)
     {
-        string root = Path.GetFullPath(gameRoot);
+        string root = Path.GetFullPath(Plain(gameRoot));
+        RequireLocalDrive(root);
         NoLinks(root);
+        NoLinks(Path.Combine(root, "bin", "Win64_Shipping_Client", "Bannerlord.exe"));
+        NoLinks(Path.Combine(root, "Modules", "Native", "SubModule.xml"));
+        NoLinks(Path.Combine(root, "Modules", "Multiplayer", "SubModule.xml"));
         if (!File.Exists(Path.Combine(root, "bin", "Win64_Shipping_Client", "Bannerlord.exe"))
             || !File.Exists(Path.Combine(root, "Modules", "Native", "SubModule.xml"))
             || !File.Exists(Path.Combine(root, "Modules", "Multiplayer", "SubModule.xml")))
@@ -178,8 +193,13 @@ internal static class SafeFiles
         using IncrementalHash hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         byte[] buffer = new byte[131072];
         int read;
+        long total = 0;
         while ((read = await input.ReadAsync(buffer, cancellationToken).ConfigureAwait(false)) > 0)
+        {
+            total += read;
+            if (total > size) return false;
             hash.AppendData(buffer, 0, read);
-        return Net48.FixedTimeEquals(hash.GetHashAndReset(), Net48.FromHex(sha256));
+        }
+        return total == size && Net48.FixedTimeEquals(hash.GetHashAndReset(), Net48.FromHex(sha256));
     }
 }
