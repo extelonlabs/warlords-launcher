@@ -3,7 +3,7 @@
 Warlords.exe is a small Windows app. It installs the StratLords mod for
 Mount & Blade II: Bannerlord and keeps it up to date. That is all it does.
 
-> **Updating from 0.5.22 or 0.5.25?** Open the launcher, choose **Update launcher 0.5.26** and confirm. It checks the download and restarts.
+> **Updating from 0.5.26, 0.5.25 or 0.5.22?** Open the standalone launcher, choose **Update launcher 0.5.27** and confirm. It checks the download and restarts. Updates are optional. Microsoft Store installations update through the Store.
 > Microsoft flagged 0.5.23 and 0.5.24. Do not run those copies. Download the latest version directly and keep Windows protections enabled.
 
 **[Download Warlords.exe](https://github.com/extelonlabs/warlords-launcher/releases/latest/download/Warlords.exe)**
@@ -13,11 +13,11 @@ Mount & Blade II: Bannerlord and keeps it up to date. That is all it does.
 
 ## Check your download
 
-- **Virus scan:** [VirusTotal scan of Warlords.exe 0.5.26](https://www.virustotal.com/gui/file/9abc9d278c84d083d792aa8912a3c2c1cb59e5938ca489a9f37f3a21034bad27).
+- **Virus scan:** [VirusTotal scan of Warlords.exe 0.5.27](https://www.virustotal.com/gui/file/69dd719306b38c583743a3e123794709bc9a8c89cbd174492b12c4206a7850d0).
   VirusTotal checks a file with dozens of antivirus programs at once.
 - **Same file:** in PowerShell, run `Get-FileHash .\Warlords.exe`.
-  For launcher 0.5.26 it must show
-  `9ABC9D278C84D083D792AA8912A3C2C1CB59E5938CA489A9F37F3A21034BAD27`.
+  For launcher 0.5.27 it must show
+  `69DD719306B38C583743A3E123794709BC9A8C89CBD174492B12C4206A7850D0`.
   This is the file's fingerprint. It is the same one VirusTotal scanned, and the
   release page lists it in `SHA256SUMS.txt`.
 - **Open code:** every line of the app is in [src/Warlords.Launcher](src/Warlords.Launcher).
@@ -72,7 +72,34 @@ you and opens Microsoft's download page.
    For a previously verified Main install, **Settings & help → Play offline**
    checks all managed content against the cached signed catalog until it expires.
    Steam and multiplayer access requirements still apply. DEV needs a live check.
-   Each replacement retains the previous version and requires disk space.
+   A full replacement keeps the previous module folder. Smaller updates can keep
+   unchanged files in place and back up the files they replace.
+
+### Choose a Main version
+
+**Mod version · Auto** follows the live Main release. Open the selector to pin
+an available build. Older builds may be incompatible with live servers.
+Choose **Follow live** to resume automatic mod updates. Use **Verify files**
+for a full check if you suspect damage.
+
+### Switch between Main and DEV
+
+Close Bannerlord before switching. Main uses `Modules/StratLords` and DEV uses
+`Modules/WarlordsDev`. Install each channel once. Switching between two current,
+verified installations does not require another mod download. The launcher
+activates one copy at a time. Updates, repairs and version changes can still
+download files. Keep both folders and their recovery folders intact.
+
+After a successful DEV sign-in, the launcher can move an older managed DEV
+installation from StratLords to WarlordsDev. If the old file list is missing
+or damaged, **Keep DEV copy** offers to save the entire old folder in
+`.warlords-dev-recovery` before a fresh install. It will ask before moving it.
+The launcher leaves Workshop subscriptions alone. If it reports a conflict
+with Workshop Warlords, switch to Main or follow the onscreen instructions.
+Keep Armory installed.
+
+If activation is pending after an update, close Bannerlord and any apps
+using its module folders, then choose **Check again**.
 
 While setup is incomplete, the launcher checks local files every five seconds
 and when you return from Steam. Choose **Check again** on any setup card to
@@ -100,11 +127,10 @@ Main and DEV may recommend different game versions. To change yours, open **Bann
 Properties → Betas** and select the matching version (**None** for the current
 release). Wait for Steam to finish, then choose **Check again**. Warlords
 never switches the game version itself.
-Windows protects the saved code for your user account. If the code changes,
-enter the new one to keep updating. **Switch to Main** restores the public
-build and forgets the code. Both channels share one mod folder and keep your
-player options. The code unlocks downloads. Normal Steam and server sign-in
-still apply.
+Windows protects the saved tester code for your user account. Returning
+to Main clears the saved DEV selection. You may need to enter the code again
+after restarting. Each module keeps its own options file. Steam, Armory and
+game-wide settings remain shared. Normal Steam and server sign-in still apply.
 
 ## Build it yourself
 

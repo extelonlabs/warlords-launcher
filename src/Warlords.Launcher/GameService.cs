@@ -15,9 +15,16 @@ public sealed class GameService
 {
     private const string SteamAppId = "261550";
     private const string LegacyWarlordsWorkshopId = "3716004111";
+    internal const string WorkshopMainGuidance = "To play DEV, unsubscribe from Warlords (3716004111) in Steam Workshop. Keep Armory. Wait for Steam to finish, then choose Check again. You can also switch to Main.";
     private const string ArmoryId = "MBWarlords.Armory";
     private const string ArmoryItem = "3712562953";
     public ArmorySelection? ArmoryChoice { get; set; }
+    // Allows an unavailable catalog to show the selected installation. A signed
+    // release always determines the slot for checks that can lead to Play.
+    internal bool SelectedDev { get; set; }
+    private static bool WarlordsId(string id) =>
+        id.Equals(Profile.ModuleId, StringComparison.OrdinalIgnoreCase)
+        || id.Equals(ModuleSlot.Dev.ModuleId, StringComparison.OrdinalIgnoreCase);
     private const int MaximumFolders = 2048;
     private static readonly Regex VdfPath = new("\\\"path\\\"\\s*\\\"(?<value>(?:\\\\.|[^\\\"])*)\\\"", RegexOptions.CultureInvariant);
     private static readonly Regex InstallDirectory = new("\\\"installdir\\\"\\s*\\\"(?<value>(?:\\\\.|[^\\\"])*)\\\"", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
@@ -33,6 +40,8 @@ public sealed class GameService
 
     internal GameInspection Inspect(string gameRoot, ReleaseChannel? release, IEnumerable<string> libraries)
     {
+        var slot = release == null ? ModuleSlot.FromDev(SelectedDev) : ModuleSlot.For(release);
+        var other = slot.Other;
         if (release != null && !ReleaseChannel.ValidArmory(release.RequiredArmoryVersion))
             release = null;
         var messages = new List<string>();
@@ -56,11 +65,16 @@ public sealed class GameService
         var inventory = new Dictionary<string, List<ModuleDescriptor>>(StringComparer.OrdinalIgnoreCase);
         var folders = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         string localModules = Path.Combine(root, "Modules");
+        string selectedFolder = Path.Combine(localModules, slot.Folder);
+        string otherFolder = Path.Combine(localModules, other.Folder);
+        string? conflict = null;
         bool ready = true;
         bool changingVersion = false;
         string? native = null, installedGame = null, recommended = null;
+        string[] additional = [];
         bool mismatch = false;
         bool inventoryReadable = true;
+        bool workshopMain = false;
         foreach (string container in ModuleContainers(root, libraries))
         {
             try
@@ -76,33 +90,80 @@ public sealed class GameService
                         inventoryReadable = false;
                         break;
                     }
+                    bool selected = folder.Equals(selectedFolder, StringComparison.OrdinalIgnoreCase);
+                    bool opposite = folder.Equals(otherFolder, StringComparison.OrdinalIgnoreCase);
                     string descriptor = Path.Combine(folder, "SubModule.xml");
-                    if (!File.Exists(descriptor) || !folders.Add(Path.GetFullPath(folder))) continue;
+                    string parked = Path.Combine(folder, ModuleSlot.Parked);
+                    bool visible = File.Exists(descriptor);
+                    if (!visible && !(selected && File.Exists(parked))) continue;
+                    if (!folders.Add(Path.GetFullPath(folder))) continue;
+                    bool legacyItem = Path.GetFileName(folder) == LegacyWarlordsWorkshopId
+                        && !container.Equals(localModules, StringComparison.OrdinalIgnoreCase);
+                    // Count even an unreadable published descriptor at this item ID.
+                    // Distinct DEV cannot establish which modules Steam will enable.
+                    if (legacyItem && visible) workshopMain = true;
                     try
                     {
                         AssertNotLink(folder);
+                        if (selected || opposite)
+                        {
+                            if (visible && (File.Exists(parked) || Directory.Exists(parked)))
+                            {
+                                conflict = $"Both active and inactive descriptors exist in {Path.GetFileName(folder)}. Keep both files and contact support.";
+                                continue;
+                            }
+                            if (!visible)
+                            {
+                                if (!InstallService.IsManagedInstallation(root, slot.IsDev))
+                                {
+                                    conflict = $"Cannot identify the inactive installation in {slot.Folder}. Keep its files and contact support.";
+                                    continue;
+                                }
+                                descriptor = parked;
+                            }
+                        }
                         AssertNotLink(descriptor);
                         ModuleDescriptor module = ReadModule(descriptor);
-                        // Bannerlord resolves selected IDs from physical modules before
-                        // Workshop modules. Steam can keep this legacy subscription and its files.
-                        if (module.Id.Equals(Profile.ModuleId, StringComparison.OrdinalIgnoreCase)
-                            && Path.GetFileName(folder) == LegacyWarlordsWorkshopId
-                            && !container.Equals(localModules, StringComparison.OrdinalIgnoreCase))
+                        if (opposite)
+                        {
+                            // Ignore only the other launcher-owned module at its exact path.
+                            // This permits the first install and pre-switch inspection.
+                            if (other.Accepts(module.Id, module.Version)
+                                && InstallService.IsManagedInstallation(root, other.IsDev)) continue;
+                            conflict = $"Check the existing copy in {other.Folder}. Only a launcher-managed copy can be switched off safely.";
                             continue;
-                        if (!Profile.Modules.Contains(module.Id, StringComparer.OrdinalIgnoreCase)) continue;
-                        if (!inventory.TryGetValue(module.Id, out List<ModuleDescriptor>? modules))
+                        }
+                        if (selected && !slot.Accepts(module.Id, module.Version))
+                        {
+                            conflict = $"The module in {slot.Folder} belongs to a different installation. Check its files before continuing.";
+                            continue;
+                        }
+                        // Physical Main and legacy DEV use the same ID as Workshop.
+                        // Defer the separate-ID conflict check until all libraries
+                        // have been inspected, regardless of enumeration order.
+                        if (legacyItem && module.Id.Equals(Profile.ModuleId, StringComparison.OrdinalIgnoreCase))
+                            continue;
+                        // Count both Warlords identities toward duplicate detection.
+                        string key = WarlordsId(module.Id) ? Profile.ModuleId : module.Id;
+                        if (!Profile.Modules.Contains(key, StringComparer.OrdinalIgnoreCase)) continue;
+                        if (!inventory.TryGetValue(key, out List<ModuleDescriptor>? modules))
                         {
                             modules = [];
-                            inventory.Add(module.Id, modules);
+                            inventory.Add(key, modules);
                         }
                         modules.Add(module);
                     }
                     catch (Exception ex) when (IsDescriptorError(ex))
                     {
                         string folderName = Path.GetFileName(folder);
+                        if (opposite)
+                        {
+                            conflict = $"Cannot check the other module in {other.Folder}. Keep its files intact and check its SubModule.xml before switching.";
+                            continue;
+                        }
                         bool requiredFolder = folderName.Equals("Native", StringComparison.OrdinalIgnoreCase)
                             || folderName.Equals("Multiplayer", StringComparison.OrdinalIgnoreCase)
-                            || folderName.Equals("StratLords", StringComparison.OrdinalIgnoreCase)
+                            || selected
                             || folderName.Equals(ArmoryItem, StringComparison.OrdinalIgnoreCase);
                         if (requiredFolder)
                         {
@@ -120,7 +181,7 @@ public sealed class GameService
             }
         }
 
-        string? installedVersion = null;
+        string? installedVersion = null, installedModuleId = null;
         var moduleReady = new Dictionary<string, bool>(StringComparer.Ordinal);
         var gameMessages = new List<string>();
         var armoryMessages = new List<string>();
@@ -141,10 +202,17 @@ public sealed class GameService
                 requirementMessages.Add(message);
                 ready = false;
             }
+            if (id == Profile.ModuleId && conflict != null)
+            {
+                warlordsNeedsManualAttention = true;
+                Issue(conflict);
+                continue;
+            }
             if (!inventory.TryGetValue(id, out List<ModuleDescriptor>? matches) || matches.Count == 0)
             {
                 Issue(id == Profile.ModuleId
-                    ? "Warlords is not installed. Choose Install Warlords to get started."
+                    ? slot.IsDev ? "Warlords DEV is not installed. Choose Install Warlords DEV to get started."
+                        : "Warlords is not installed. Choose Install Warlords to get started."
                     : id == ArmoryId
                         ? "Subscribe to Warlords Armory in Steam Workshop and let Steam finish its download."
                         : $"{id} is missing. Verify Bannerlord's files in Steam.");
@@ -202,7 +270,7 @@ public sealed class GameService
                 continue;
             }
             ModuleDescriptor module = matches[0];
-            if (!module.Id.Equals(id, StringComparison.Ordinal))
+            if (id == Profile.ModuleId ? !slot.Accepts(module.Id, module.Version) : !module.Id.Equals(id, StringComparison.Ordinal))
             {
                 Issue($"{id} has an unexpected module identity. Repair or reinstall its official package.");
             }
@@ -218,8 +286,8 @@ public sealed class GameService
             if (id == Profile.ModuleId)
             {
                 installedVersion = module.Version;
-                string expected = Path.Combine(root, "Modules", "StratLords", "SubModule.xml");
-                if (!Path.GetFullPath(module.File).Equals(expected, StringComparison.OrdinalIgnoreCase))
+                installedModuleId = module.Id;
+                if (!Path.GetFullPath(module.Folder).Equals(selectedFolder, StringComparison.OrdinalIgnoreCase))
                 {
                     Issue("An existing Warlords copy is outside the launcher's folder. Remove that copy before installing with this launcher; Workshop content is never removed automatically.");
                     warlordsNeedsManualAttention = true;
@@ -236,7 +304,8 @@ public sealed class GameService
                 else if (game == multiplayer && ReleaseChannel.ValidGame(game))
                 {
                     recommended = game;
-                    mismatch = installedGame != null && installedGame != game && !module.Supports(installedGame);
+                    additional = module.AdditionalGameVersions();
+                    mismatch = installedGame != null && installedGame != game && !additional.Contains(installedGame);
                 }
                 if (release is null) continue;
                 if (!module.Dependencies.TryGetValue(ArmoryId, out var armory) || !ReleaseChannel.ValidArmory(armory))
@@ -249,12 +318,21 @@ public sealed class GameService
             }
             moduleReady[id] = messages.Count == before;
         }
-        if (ready)
-            messages.Add("Game and required modules found. In Bannerlord, select the Multiplayer tab and the four modules shown below.");
-        return new GameInspection(root, installedVersion, ready, messages)
+        bool workshopConflict = slot.IsDev && installedModuleId == slot.ModuleId && workshopMain;
+        if (workshopConflict)
         {
+            messages.Add(WorkshopMainGuidance);
+            warlordsMessages.Add(WorkshopMainGuidance);
+        }
+        else if (ready)
+            messages.Add("Game and required modules found. In Bannerlord, select the Multiplayer tab and the four modules shown below.");
+        return new GameInspection(root, installedVersion, ready && !workshopConflict, messages)
+        {
+            WorkshopMainConflict = workshopConflict,
+            InstalledModuleId = installedModuleId,
             InstalledGameVersion = installedGame,
             RecommendedGameVersion = recommended,
+            AdditionalGameVersions = additional,
             GameVersionMismatch = mismatch,
             GameFound = true,
             CanUpdate = ready || changingVersion,
@@ -270,21 +348,27 @@ public sealed class GameService
         };
     }
 
+    internal static void RequirePlayable(GameInspection inspection)
+    {
+        if (inspection.WorkshopMainConflict)
+            throw new InvalidOperationException(WorkshopMainGuidance);
+        if (!inspection.CanPlay)
+            throw new InvalidOperationException(string.Join(Environment.NewLine, inspection.Messages));
+    }
+
     // Called by InstallService's verified-launch callback while it owns the same installation lock.
     internal void PlayUnderLock(string gameRoot, ReleaseChannel release)
     {
         EnsureClosed();
-        // Recovery changes the installation and belongs to the install operation, never to Play.
-        string modules = Path.Combine(Path.GetFullPath(gameRoot), "Modules");
-        if (File.Exists(Path.Combine(modules, ".StratLords.warlords-update.json")))
-            throw new InvalidOperationException("An interrupted update needs recovery. Choose Check again.");
-        GameInspection inspection = Inspect(gameRoot, release);
-        if (!inspection.CanPlay)
-            throw new InvalidOperationException(string.Join(Environment.NewLine, inspection.Messages));
+        // Inspection can also read a parked descriptor. A launch requires the
+        // selected module to be the only visible launcher-managed installation.
+        InstallService.RequireActive(gameRoot, release);
+        RequirePlayable(Inspect(gameRoot, release));
         string root = Net48.TrimEndingSeparator(Path.GetFullPath(gameRoot));
         if (!root.Equals(RegisteredSteamGameRoot(SteamLibraries()), StringComparison.OrdinalIgnoreCase))
             throw new InvalidOperationException("Steam could not confirm this Bannerlord folder. In Steam, open Bannerlord's Manage > Browse local files, then select that folder in Warlords. If Steam has two copies registered, resolve the duplicate first.");
         EnsureClosed();
+        InstallService.RequireActive(gameRoot, release);
         // Shell activation can reuse an existing Steam process and legitimately return null.
         string uri = "steam://rungameid/" + SteamAppId;
         if (WineSteam.Active && Registry.GetValue(@"HKEY_CLASSES_ROOT\steam\shell\open\command", "", null) == null)
@@ -450,17 +534,18 @@ public sealed class GameService
         if (gameModule && root.Elements("Version").Count() != 1) version = "";
         if (string.IsNullOrWhiteSpace(id) || (!gameModule && string.IsNullOrWhiteSpace(version)))
             throw new InvalidDataException("Missing module Id or Version.");
-        if (Profile.Modules.Contains(id, StringComparer.OrdinalIgnoreCase)
+        bool warlords = WarlordsId(id);
+        if ((warlords || Profile.Modules.Contains(id, StringComparer.OrdinalIgnoreCase))
             && (root.Elements("Id").Count() != 1 || (!gameModule && root.Elements("Version").Count() != 1)))
             throw new InvalidDataException("Duplicate module Id or Version.");
-        if (id == Profile.ModuleId && root.Elements("DependedModules").Count() > 1)
+        if (warlords && root.Elements("DependedModules").Count() > 1)
             throw new InvalidDataException("Duplicate dependency list.");
         var dependencies = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (XElement element in root.Element("DependedModules")?.Elements("DependedModule") ?? [])
         {
             string dependency = (string?)element.Attribute("Id") ?? "";
             string required = (string?)element.Attribute("DependentVersion") ?? "";
-            if (id == Profile.ModuleId && !string.Equals((string?)element.Attribute("Optional"), "false", StringComparison.OrdinalIgnoreCase))
+            if (warlords && !string.Equals((string?)element.Attribute("Optional"), "false", StringComparison.OrdinalIgnoreCase))
             {
                 if (dependency is "Native" or "Multiplayer" or ArmoryId)
                     throw new InvalidDataException("Expected a mandatory dependency: " + dependency);
@@ -472,7 +557,7 @@ public sealed class GameService
             || string.Equals((string?)root.Element("MultiplayerModule")?.Attribute("value"), "true", StringComparison.OrdinalIgnoreCase);
         return new ModuleDescriptor(id, version, path, multiplayer, dependencies)
         {
-            SupportNote = id == Profile.ModuleId ? root.Nodes().OfType<XComment>()
+            SupportNote = warlords ? root.Nodes().OfType<XComment>()
                 .Select(note => note.Value.Trim()).FirstOrDefault(note => note.StartsWith(ModuleDescriptor.SupportPrefix, StringComparison.Ordinal)) : null
         };
     }
@@ -489,8 +574,24 @@ public sealed class GameService
     {
         public const string SupportPrefix = "supportedGameVersions:";
         public string? SupportNote { get; init; }
-        public bool Supports(string version) => SupportNote is { Length: <= 512 }
-            && SupportNote.Substring(SupportPrefix.Length).Split(',').Any(item => item.Trim() == version);
+        public string[] AdditionalGameVersions()
+        {
+            if (SupportNote is { Length: <= 512 })
+                return SupportNote.Substring(SupportPrefix.Length).Split(',').Select(item => item.Trim())
+                    .Where(ReleaseChannel.ValidGame).Distinct().ToArray();
+            if (Version.TrimStart('v') != "2.0.5") return [];
+            try
+            {
+                using var stream = System.IO.File.OpenRead(File);
+                if (stream.Length != 7214) return [];
+                using var hash = System.Security.Cryptography.SHA256.Create();
+                if (Net48.ToHex(hash.ComputeHash(stream)).Equals(ReleaseChannel.Workshop205Hash, StringComparison.OrdinalIgnoreCase))
+                    return [ReleaseChannel.Workshop205Extra];
+            }
+            catch (Exception ex) when (IsPathError(ex) || ex is System.Security.Cryptography.CryptographicException)
+            { /* Optional compatibility evidence must not block play. */ }
+            return [];
+        }
         public string Folder => Path.GetDirectoryName(File);
     }
 }

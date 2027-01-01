@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
@@ -18,8 +19,9 @@ internal static class CatalogTrust
     private const string Domain = "Warlords-Catalog-v1";
     private static readonly byte[] Entropy = Encoding.ASCII.GetBytes(Domain);
     private static readonly ConditionalWeakTable<ReleaseChannel, Proof> Accepted = new();
-    private sealed record Proof(string Lane, long Sequence, long Issued, long Expires, string Digest,
-        byte[] Envelope, string Location, ReleaseChannel Snapshot, string? Installed = null)
+    private sealed record History(string Digest, byte[] Bytes, byte Entry);
+    private sealed record Proof(string Lane, string Key, long Sequence, long Issued, long Expires, string Digest,
+        byte[] Envelope, string Location, ReleaseChannel Snapshot, string? Installed = null, History? Versions = null)
     {
         internal bool Offline => Installed != null;
     }
@@ -35,6 +37,21 @@ internal static class CatalogTrust
     }
 
     private static ChannelSource VerifyCore(byte[] input, string location, string? installed)
+    {
+        string lane = location == DevAccess.Catalog ? "DEV" : location == Profile.DefaultChannelUrl ? "Main" : "Local";
+        var header = Open(input, Domain, lane);
+        byte[] json = new byte[header.Bytes.Length - header.Offset];
+        Buffer.BlockCopy(header.Bytes, header.Offset, json, 0, json.Length);
+        ReleaseChannel release = Validate(json, lane, header.Issued);
+        var proof = new Proof(lane, header.Key, header.Sequence, header.Issued, header.Expires, Hash(header.Bytes), header.Bytes, location,
+            release with { Files = [.. release.Files], Archives = [.. release.Archives] }, installed);
+        CheckSequence(proof, advance: !proof.Offline);
+        Accepted.Add(release, proof);
+        return new ChannelSource(release, location);
+    }
+
+    private sealed record Header(byte[] Bytes, int Offset, string Key, long Sequence, long Issued, long Expires);
+    private static Header Open(byte[] input, string domain, string lane)
     {
         if (input.Length > MaxBytes) throw Invalid();
         byte[] bytes = (byte[])input.Clone();
@@ -59,8 +76,7 @@ internal static class CatalogTrust
         }
         string signatureText = Line(684);
         int signedOffset = offset;
-        string lane = location == DevAccess.Catalog ? "DEV" : location == Profile.DefaultChannelUrl ? "Main" : "Local";
-        if (Line(32) != Domain || Line(5) != lane) throw Invalid();
+        if (Line(32) != domain || Line(5) != lane) throw Invalid();
         string key = Line(64);
         long sequence = Number(), issued = Number(), expires = Number();
         if (offset >= bytes.Length || bytes.Length - offset > MaxPayload || expires <= issued || expires - issued > 30 * 86400)
@@ -76,8 +92,11 @@ internal static class CatalogTrust
                 throw new CryptographicException("The mod catalog signature is invalid.");
         }
 
-        byte[] json = new byte[bytes.Length - offset];
-        Buffer.BlockCopy(bytes, offset, json, 0, json.Length);
+        return new Header(bytes, offset, key, sequence, issued, expires);
+    }
+
+    private static ReleaseChannel Validate(byte[] json, string lane, long issued)
+    {
         ReleaseChannel release = LauncherJson.DeserializeReleaseChannel(json) ?? throw Invalid();
         InstallService.ValidateRelease(release);
         if (release.CreatedUtc.ToUnixTimeSeconds() > issued || !Regex.IsMatch(release.Version, @"\A[0-9]+\.[0-9]+\.[0-9]+\z")
@@ -99,11 +118,58 @@ internal static class CatalogTrust
             }
             foreach (var archive in release.Archives) NetworkPolicy.RequireRelease(new Uri(archive.Package));
         }
-        var proof = new Proof(lane, sequence, issued, expires, Hash(bytes), bytes, location,
-            release with { Files = [.. release.Files], Archives = [.. release.Archives] }, installed);
-        CheckSequence(proof, advance: !proof.Offline);
-        Accepted.Add(release, proof);
-        return new ChannelSource(release, location);
+        return release;
+    }
+
+    // Main remains the sole live version. The optional signed list authorizes exact
+    // alternative catalogs only for that particular live envelope and its lifetime.
+    internal static IReadOnlyList<ChannelSource> Versions(ChannelSource live, byte[] input)
+    {
+        RequireInstall(live);
+        return ReadVersions(live, input);
+    }
+
+    private static IReadOnlyList<ChannelSource> ReadVersions(ChannelSource live, byte[] input)
+    {
+        var proof = Check(live.Release);
+        if (proof.Lane != "Main" || proof.Versions != null || live.Location != Profile.DefaultChannelUrl) throw Invalid();
+        try
+        {
+            var header = Open(input, "Warlords-Versions-v1", "Main");
+            byte[] bytes = header.Bytes;
+            int offset = header.Offset;
+            if (header.Key != proof.Key || header.Sequence != proof.Sequence || header.Issued != proof.Issued || header.Expires != proof.Expires
+                || bytes.Length - offset < 65 || Encoding.ASCII.GetString(bytes, offset, 64) != proof.Digest.ToLowerInvariant()
+                || bytes[offset + 64] != 10) throw Invalid();
+            offset += 65;
+            var versions = new List<ChannelSource> { live };
+            var builds = new HashSet<string>(StringComparer.Ordinal) { live.Release.BuildId };
+            var names = new HashSet<Version> { Version.Parse(live.Release.Version) };
+            string digest = Hash(bytes);
+            while (offset < bytes.Length)
+            {
+                // One signed list of up to 16 length-prefixed UTF-8 catalog bodies.
+                if (versions.Count > 16 || bytes.Length - offset < 4) throw Invalid();
+                int size = bytes[offset] << 24 | bytes[offset+1] << 16 | bytes[offset+2] << 8 | bytes[offset+3];
+                offset += 4;
+                if (size <= 0 || size > bytes.Length - offset) throw Invalid();
+                byte[] json = new byte[size];
+                Buffer.BlockCopy(bytes, offset, json, 0, size);
+                offset += size;
+                var release = Validate(json, "Main", header.Issued);
+                if (!builds.Add(release.BuildId) || !names.Add(Version.Parse(release.Version))
+                    || release.ExpiresUtc?.ToUnixTimeSeconds() < header.Expires) throw Invalid();
+                var selected = proof with {
+                    Snapshot = release with { Files = [.. release.Files], Archives = [.. release.Archives] },
+                    Versions = new History(digest, bytes, (byte)versions.Count)
+                };
+                Accepted.Add(release, selected);
+                versions.Add(new ChannelSource(release, live.Location));
+            }
+            CheckSequence(proof with { Lane = "MainVersions", Digest = digest }, advance: !proof.Offline);
+            return versions.AsReadOnly();
+        }
+        catch (FormatException ex) { throw new InvalidDataException("Invalid signed version list.", ex); }
     }
 
     private static void CheckTime(long issued, long expires)
@@ -142,6 +208,8 @@ internal static class CatalogTrust
         CheckTime(proof.Issued, proof.Expires);
         if (release.ExpiresUtc <= DateTimeOffset.UtcNow) throw Invalid();
         CheckSequence(proof, advance: false);
+        if (proof.Versions is { } versions)
+            CheckSequence(proof with { Lane = "MainVersions", Digest = versions.Digest }, advance: false);
         return proof;
     }
 
@@ -176,20 +244,41 @@ internal static class CatalogTrust
         Proof proof = Check(release);
         if (proof.Offline || proof.Location != Profile.DefaultChannelUrl) return;
         string binding = Binding(gameRoot, release);
-        byte[] stored = new byte[64 + proof.Envelope.Length];
+        byte[] stored = new byte[64 + proof.Envelope.Length + (proof.Versions is { } list ? 6 + list.Bytes.Length : 0)];
         Encoding.ASCII.GetBytes(binding, 0, 64, stored, 0);
-        Buffer.BlockCopy(proof.Envelope, 0, stored, 64, proof.Envelope.Length);
+        if (proof.Versions is { } history)
+        {
+            // A zero marker cannot begin a legacy base64 signature. Retain both
+            // signed envelopes so offline authorization remains independently verifiable.
+            stored[65] = history.Entry;
+            Buffer.BlockCopy(BitConverter.GetBytes(proof.Envelope.Length), 0, stored, 66, 4);
+            Buffer.BlockCopy(proof.Envelope, 0, stored, 70, proof.Envelope.Length);
+            Buffer.BlockCopy(history.Bytes, 0, stored, 70 + proof.Envelope.Length, history.Bytes.Length);
+        }
+        else Buffer.BlockCopy(proof.Envelope, 0, stored, 64, proof.Envelope.Length);
         Write(InstalledPath(gameRoot), ProtectedData.Protect(stored, Entropy, DataProtectionScope.CurrentUser));
     }
 
     internal static ChannelSource LoadOffline(string gameRoot)
     {
-        var bytes = ProtectedData.Unprotect(Read(InstalledPath(gameRoot), MaxBytes + 65536), Entropy, DataProtectionScope.CurrentUser);
+        var bytes = ProtectedData.Unprotect(Read(InstalledPath(gameRoot), 2 * MaxBytes + 65536), Entropy, DataProtectionScope.CurrentUser);
         if (bytes.Length <= 64) throw Invalid();
         string binding = Encoding.ASCII.GetString(bytes, 0, 64);
-        byte[] envelope = new byte[bytes.Length - 64];
-        Buffer.BlockCopy(bytes, 64, envelope, 0, envelope.Length);
+        int offset = bytes[64] == 0 ? 70 : 64;
+        if (bytes.Length <= offset) throw Invalid();
+        int length = offset == 64 ? bytes.Length - offset : BitConverter.ToInt32(bytes, 66);
+        if (length <= 0 || length > MaxBytes || length > bytes.Length - offset) throw Invalid();
+        byte[] envelope = new byte[length];
+        Buffer.BlockCopy(bytes, offset, envelope, 0, length);
         var source = Verify(envelope, Profile.DefaultChannelUrl, binding);
+        if (offset == 70)
+        {
+            var history = new byte[bytes.Length - offset - length];
+            Buffer.BlockCopy(bytes, offset + length, history, 0, history.Length);
+            var options = ReadVersions(source, history);
+            if (bytes[65] == 0 || bytes[65] >= options.Count) throw Invalid();
+            source = options[bytes[65]];
+        }
         Require(source.Release, gameRoot);
         return source;
     }

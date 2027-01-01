@@ -15,7 +15,7 @@ internal static class StartupGameLog
         @"(?<![\w.])(?<name>MBWarlords\.LastConcord(?:\.View|\.GauntletUI)?|StrategusBattleBridge\.GauntletUI|0Harmony|Bannerlord\.UIExtenderEx|Concentus|TaleWorlds\.[A-Za-z0-9.]{1,100}?)(?:\.dll\b|(?=,\s*Version=))",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
-    public static List<StartupEvidence> Read(DateTime sinceUtc, DateTime untilUtc,
+    public static List<StartupEvidence> Read(ModuleSlot slot, DateTime sinceUtc, DateTime untilUtc,
         CancellationToken token, out bool incomplete)
     {
         incomplete = false;
@@ -34,8 +34,11 @@ internal static class StartupGameLog
             DateTime start = log.CreationTimeUtc;
             string text = Prefix(log.FullName, token);
             // Bannerlord enumerates SubModule.xml for disabled mods too. Require active use.
-            if (!Has(text, "*MBWarlords.LastConcord*") && !Has(text, @"\Modules\StratLords\bin\")
-                && !Has(text, "/Modules/StratLords/bin/"))
+            // A legacy DEV release shares Main's ID. Only its own bin path
+            // identifies that release unambiguously in an older game log.
+            bool Loaded(ModuleSlot mod) => Has(text, $@"\Modules\{mod.Folder}\bin\")
+                || Has(text, $"/Modules/{mod.Folder}/bin/");
+            if (Loaded(slot.Other) || (!Loaded(slot) && !Has(text, $"*{slot.ModuleId}*")))
             {
                 findings.Add(new("pending", "", "", start));
                 return findings;

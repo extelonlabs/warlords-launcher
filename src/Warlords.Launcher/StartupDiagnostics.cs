@@ -50,11 +50,12 @@ public partial class MainWindow
         var token = request.Token;
         string root = GameRootBox.Text.Trim();
         var release = _source?.Release;
+        var slot = SelectedSlot;
         DiagnoseButton.IsEnabled = automatic;
         if (!automatic) DiagnoseButton.Content = "Checking recent startup…";
         try
         {
-            var result = await Task.Run(() => CheckStartupAsync(root, release, since, automatic, token), token);
+            var result = await Task.Run(() => CheckStartupAsync(root, release, slot, since, automatic, token), token);
             if (token.IsCancellationRequested || result == null || _windowClosed) return;
             ShowDiagnosis(result, release);
         }
@@ -76,7 +77,7 @@ public partial class MainWindow
         }
     }
 
-    private static async Task<StartupEvidence?> CheckStartupAsync(string root, ReleaseChannel? release,
+    private static async Task<StartupEvidence?> CheckStartupAsync(string root, ReleaseChannel? release, ModuleSlot slot,
         DateTime since, bool automatic, CancellationToken token)
     {
         var timer = System.Diagnostics.Stopwatch.StartNew();
@@ -89,7 +90,7 @@ public partial class MainWindow
         {
             if (automatic) await Task.Delay(5000, token).ConfigureAwait(false);
             var now = DateTime.UtcNow;
-            var game = StartupGameLog.Read(since, now, token, out bool logUnavailable).FirstOrDefault();
+            var game = StartupGameLog.Read(slot, since, now, token, out bool logUnavailable).FirstOrDefault();
             if (game?.Kind == "success")
             {
                 if (automatic) return null;
@@ -99,7 +100,7 @@ public partial class MainWindow
             }
             // Read only new Windows events, with overlap for late event delivery.
             if (game != null && from < game.TimeUtc.AddSeconds(-2)) from = game.TimeUtc.AddSeconds(-2);
-            var events = StartupWindowsEvents.Read(root, from, now, token, out bool eventsUnavailable);
+            var events = StartupWindowsEvents.Read(root, slot, from, now, token, out bool eventsUnavailable);
             from = now.AddSeconds(-10);
             partial = logUnavailable || eventsUnavailable;
             if (game?.Kind == "pending") game = null;
@@ -120,7 +121,7 @@ public partial class MainWindow
         {
             try
             {
-                string folder = Path.Combine(root, "Modules", "StratLords");
+                string folder = Path.Combine(root, "Modules", slot.Folder);
                 int checkedCount = 0;
                 foreach (var file in release.Files.Where(f => f.Path.EndsWith(".dll", StringComparison.OrdinalIgnoreCase)))
                 {
@@ -169,7 +170,7 @@ public partial class MainWindow
             steps += $" You can also try the recommended Bannerlord version {recommended.TrimStart('v')} in Steam → Properties → Betas.";
         string file = issue.File.Length == 0 ? "" : issue.File + " · ";
         string summary = $"{file}{issue.TimeUtc.ToLocalTime():g}\n{issue.Detail}";
-        _startupReport = $"Warlords Launcher {Profile.LauncherVersion} · {release?.Version ?? "build unavailable"}\n{title}\n{summary}";
+        _startupReport = $"Warlords Launcher {Profile.LauncherVersion} · {(IsDev ? "DEV" : "Main")} · {release?.Version ?? "build unavailable"}\n{title}\n{summary}";
         DiagnosisTitle.Text = title;
         DiagnosisBody.Text = summary + "\n\n" + steps;
         SecurityButton.Visibility = issue.Kind is "policy" or "defender" ? Visibility.Visible : Visibility.Collapsed;

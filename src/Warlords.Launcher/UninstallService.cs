@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
@@ -15,12 +17,13 @@ public sealed partial class InstallService
     private const string InventoryName = ".warlords-launcher-files.json";
     internal sealed record InstallInventory(InstalledState State, List<ReleaseFile> Files);
 
-    internal static bool IsManagedInstallation(string root)
+    internal static bool IsManagedInstallation(string root, bool dev = false)
     {
         try
         {
             SafeFiles.RequireLocalDrive(root);
-            return ManagedBuild(Path.Combine(root, "Modules", "StratLords")) != null;
+            var slot = ModuleSlot.FromDev(dev);
+            return ManagedBuild(Path.Combine(root, "Modules", slot.Folder), slot) != null;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonFormatException or System.Xml.XmlException
             or ArgumentException or NotSupportedException or InvalidOperationException or InvalidDataException)
@@ -29,20 +32,38 @@ public sealed partial class InstallService
         }
     }
 
-    private static InstalledState? ManagedBuild(string target)
+    private static InstalledState? ManagedBuild(string target, ModuleSlot slot, bool legacyRecovery = false)
     {
         var state = InstalledBuild(target);
         if (state is not { SchemaVersion: 1 } || !ModuleVersion.IsMatch(state.Version ?? "")
             || !Commit.IsMatch(state.SourceCommit ?? "") || string.IsNullOrWhiteSpace(state.BuildId)
             || !Regex.IsMatch(state.Transaction ?? "", @"^[0-9a-f]{32}\z")) return null;
-        var module = SafeFiles.ReadXml(Path.Combine(target, "SubModule.xml")).Root;
-        return module?.Name == "Module" && module.Element("Id")?.Attribute("value")?.Value == Profile.ModuleId
-            && module.Element("Version")?.Attribute("value")?.Value.TrimStart('v') == state.Version ? state : null;
+        var module = SafeFiles.ReadXml(InstalledDescriptor(target)).Root;
+        return slot.Accepts(module, legacyRecovery)
+            && module!.Element("Version")?.Attribute("value")?.Value.TrimStart('v') == state.Version ? state : null;
     }
 
     private static bool StampMatches(string[] lines, string target, InstalledState state) =>
         lines.Length >= 5 && lines[0] == StampVersion && string.Equals(lines[1], SafeFiles.Long(target), StringComparison.OrdinalIgnoreCase)
         && lines[2] == state.SourceCommit && lines[3] == state.BuildId;
+
+    // Old stamps identify the original path. Materialize their validated file
+    // list (or the exact signed release) before that path changes. A failure
+    // leaves either the old records or a complete inventory in the old folder.
+    // The original stamp may still be needed by another copy, so leave it alone.
+    private static string WriteMigratingInventory(string modules, string inventory, InstalledState state,
+        Dictionary<string, ReleaseFile> files, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        string text = LauncherJson.SerializeInstallInventory(new InstallInventory(state, files.Values.ToList()));
+        string temp = SafeFiles.Under(RecoveryFolder(modules, true, ModuleSlot.Dev),
+            "LegacyInventory-" + Guid.NewGuid().ToString("N") + ".tmp");
+        WriteNewText(temp, text, MaximumInventory);
+        using var sha = SHA256.Create();
+        string digest = Net48.ToHex(sha.ComputeHash(Encoding.UTF8.GetBytes(text)));
+        MoveAddition(temp, inventory, AdditionIdentity(temp, false), digest, token);
+        return digest;
+    }
 
     private static Dictionary<string, ReleaseFile> RemovalFiles(string gameRoot, string target, InstalledState state, ReleaseChannel? release, string[] stamp)
     {
@@ -87,7 +108,7 @@ public sealed partial class InstallService
                 || !Hash.IsMatch(file.Sha256) || !result.TryAdd(SafeFiles.Relative(file.Path), file))
                 throw new InvalidDataException(damaged);
         }
-        if (RequiredFiles.Any(name => !result.ContainsKey(name)) || result.ContainsKey(StateName) || result.ContainsKey(InventoryName))
+        if (RequiredFiles.Any(name => !result.ContainsKey(name)) || result.ContainsKey(StateName) || result.ContainsKey(InventoryName) || result.ContainsKey(ModuleSlot.Parked))
             throw new InvalidDataException(damaged);
         result.Remove(OptionsPath);
         return result;
@@ -96,21 +117,23 @@ public sealed partial class InstallService
     // One same-volume rename takes the mod out of Bannerlord and stops automatic updates.
     // After that point a failure can leave files to keep, never a partially installed mod.
     public static async Task<UninstallResult> UninstallAsync(string gameRoot, ReleaseChannel? release,
-        IProgress<OperationProgress> progress, CancellationToken cancellationToken)
+        IProgress<OperationProgress> progress, CancellationToken cancellationToken, bool dev = false)
     {
+        var slot = ModuleSlot.FromDev(dev);
+        if (release != null && ModuleSlot.For(release) != slot) throw new InvalidDataException("Choose the matching channel before removing a module.");
         cancellationToken.ThrowIfCancellationRequested();
         using var exclusive = AcquireLock(gameRoot);
         GameService.EnsureClosed();
         string modules = SafeFiles.Extended(SafeFiles.Modules(gameRoot));
-        string journal = Path.Combine(modules, JournalName);
+        string journal = Path.Combine(modules, slot.JournalName);
         SafeFiles.NoLinks(journal);
         if (File.Exists(journal)) throw new IOException("An interrupted update needs recovery. Choose Check again before uninstalling.");
-        string target = Path.Combine(modules, "StratLords");
-        ValidateExistingTarget(target);
-        var state = ManagedBuild(target) ?? throw new IOException("Only a launcher-managed Warlords installation can be removed.");
+        string target = Path.Combine(modules, slot.Folder);
+        ValidateExistingTarget(target, slot);
+        var state = ManagedBuild(target, slot) ?? throw new IOException("Only a launcher-managed Warlords installation can be removed.");
         string[] stamp = (ReadStamp() ?? "").Split('\n');
         var files = RemovalFiles(gameRoot, target, state, release, stamp);
-        string saved = Path.Combine(RecoveryFolder(modules, true), "Uninstalled-" + Guid.NewGuid().ToString("N"));
+        string saved = Path.Combine(RecoveryFolder(modules, true, slot), "Uninstalled-" + Guid.NewGuid().ToString("N"));
         SafeFiles.NoLinks(saved);
         GameService.EnsureClosed();
         cancellationToken.ThrowIfCancellationRequested();
@@ -118,7 +141,7 @@ public sealed partial class InstallService
         try
         {
             if (StampMatches(stamp, target, state)) DeleteStamp();
-            if (ManagedBuild(saved) != state) throw new IOException("The Warlords installation changed during removal.");
+            if (ManagedBuild(saved, slot) != state) throw new IOException("The Warlords installation changed during removal.");
             var paths = SafeFiles.TreeFiles(saved);
             HashSet<string> folders = new(StringComparer.OrdinalIgnoreCase);
             int checkedCount = 0;
@@ -127,6 +150,7 @@ public sealed partial class InstallService
             foreach (string path in paths)
             {
                 string relative = SafeFiles.RelativeTo(saved, path).Replace('\\', '/');
+                if (relative == ModuleSlot.Parked) relative = Descriptor;
                 if (!files.TryGetValue(relative, out var file)) continue;
                 progress.Report(new("Removing verified Warlords files…", (double)checkedCount++ / files.Count));
                 try

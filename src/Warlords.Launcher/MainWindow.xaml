@@ -105,15 +105,28 @@
             <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
             <StackPanel x:Name="ChannelPanel" Grid.ColumnSpan="2" VerticalAlignment="Top" Margin="0,10,0,18">
-              <StackPanel Orientation="Horizontal">
+              <WrapPanel>
                 <Border Background="#E2151B19" CornerRadius="5" Padding="12,6" VerticalAlignment="Center">
                   <TextBlock x:Name="ChannelText" Foreground="{StaticResource Accent}" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite"/>
                 </Border>
                 <Button x:Name="SwitchChannelButton" Click="SwitchChannel_Click" Margin="8,0,0,0" MinHeight="32" Padding="12,5"/>
-              </StackPanel>
+                <Button x:Name="VersionsButton" Click="Versions_Click" Margin="12,0,0,0" MinHeight="32" Padding="12,5"
+                        AutomationProperties.Name="Choose Warlords mod version" ToolTip="Follow live updates or keep a specific approved build"/>
+                <Button x:Name="LiveButton" Click="Live_Click" Visibility="Collapsed" Margin="8,0,0,0" MinHeight="32" Padding="12,5"
+                        Content="Follow _live" ToolTip="Clear the pin and synchronize with live servers"/>
+              </WrapPanel>
+              <Border x:Name="VersionsPanel" Visibility="Collapsed" Style="{StaticResource Card}" Padding="16,12" Margin="0,10,0,0">
+                <StackPanel>
+                  <TextBlock Text="Choose a Warlords version" FontSize="17" FontWeight="SemiBold"/>
+                  <TextBlock x:Name="VersionsHelp" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,4,0,4" AutomationProperties.LiveSetting="Polite"/>
+                  <StackPanel x:Name="VersionRows"/>
+                </StackPanel>
+              </Border>
+              <TextBlock x:Name="PinNotice" Visibility="Collapsed" Margin="0,8,0,0" TextWrapping="Wrap"
+                         Foreground="{StaticResource Accent}" AutomationProperties.LiveSetting="Polite"/>
               <Border x:Name="TesterPanel" Visibility="Collapsed" Style="{StaticResource Card}" Padding="14,10" Margin="0,8,0,0">
                 <StackPanel>
-                  <TextBlock Text="DEV is for testing. Close Bannerlord first. Switching replaces the mod files and keeps your player options."/>
+                  <TextBlock TextWrapping="Wrap" Text="Close Bannerlord before switching. DEV uses WarlordsDev with separate files and settings. A verified DEV copy moves there after sign-in. If its records are missing, you can choose to keep it in recovery before a fresh install."/>
                   <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
                     <Label Target="{Binding ElementName=TesterCodeBox}" Content="Tester _code" Foreground="{StaticResource Text}" VerticalAlignment="Center" Padding="0,0,10,0"/>
                     <PasswordBox x:Name="TesterCodeBox" Width="232" VerticalContentAlignment="Center" MaxLength="64" Padding="8,5" Background="{StaticResource Canvas}" Foreground="{StaticResource Text}" CaretBrush="{StaticResource Accent}" BorderBrush="{StaticResource Muted}" KeyDown="TesterCode_KeyDown" AutomationProperties.Name="DEV tester code"/>
@@ -213,7 +226,7 @@
                   <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                   <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
                     <ContentControl x:Name="WarlordsStepBadge" Style="{StaticResource StepBadge}" Content="3" Margin="0,0,10,0" AutomationProperties.Name="Step 3"/>
-                    <TextBlock Text="Warlords" Style="{StaticResource SectionLabel}" Margin="0" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="WarlordsStepLabel" Text="Warlords" Style="{StaticResource SectionLabel}" Margin="0" VerticalAlignment="Center"/>
                   </StackPanel>
                   <StackPanel Grid.Row="1">
                     <TextBlock x:Name="ReleaseText" Text="Checking for updates…"/>
@@ -293,7 +306,7 @@
                 <Button x:Name="DetectButton" Grid.Column="1" Content="_Find automatically" Click="Detect_Click" Margin="10,0,0,0"/>
               </Grid>
               <TextBlock Text="Troubleshooting" Style="{StaticResource SectionLabel}" Margin="0,24,0,4"/>
-              <TextBlock Text="Check your files, reinstall Warlords, or open the logs to share when you report a problem." Foreground="{StaticResource Muted}" Margin="0,0,0,10"/>
+              <TextBlock Text="Verify, repair and uninstall apply to the selected channel. Main and DEV keep separate files and settings." TextWrapping="Wrap" Foreground="{StaticResource Muted}" Margin="0,0,0,10"/>
               <WrapPanel>
                 <Button x:Name="OfflineButton" Content="Play _offline" Click="Offline_Click" Margin="0,0,8,8" Visibility="Collapsed"
                         ToolTip="Check installed Main files against a cached, unexpired signed catalog. Steam and multiplayer services may still require a connection."/>
@@ -304,7 +317,7 @@
                 <Button x:Name="LogsButton" Content="Open _logs" Click="OpenLogs_Click" Margin="0,0,8,8"/>
                 <Button x:Name="ChoosePackButton" Content="Choose test _pack" Click="ChoosePack_Click" Margin="0,0,0,8"/>
               </WrapPanel>
-              <TextBlock Text="When Steam opens, choose Multiplayer and enable Native, Multiplayer, Armory and Warlords, then Play." Foreground="{StaticResource Muted}" Margin="0,2,0,0"/>
+              <TextBlock Text="When Steam opens, choose Multiplayer. Enable Native, Multiplayer, Armory and the Warlords version shown above. Leave any other Warlords copies off." TextWrapping="Wrap" Foreground="{StaticResource Muted}" Margin="0,2,0,0"/>
               <StackPanel x:Name="GameStartHelp" Margin="0,18,0,0">
                 <TextBlock Text="Startup diagnostics" Style="{StaticResource SectionLabel}" Margin="0,0,0,4"/>
                 <TextBlock Foreground="{StaticResource Muted}" TextWrapping="Wrap" Text="Leave Warlords open after Play for a three-minute local check of game logs and Windows security events. You can also check a recent failure below. Bannerlord may show “Cannot load” or “missing or conflicting dependency.” Error 0x800711C7 in the game log means Windows App Control blocked a file."/>
@@ -316,7 +329,7 @@
                 </WrapPanel>
               </StackPanel>
               <Expander Header="Privacy policy" Margin="0,12,0,0">
-                <TextBlock TextWrapping="Wrap" Foreground="{StaticResource Muted}" Margin="0,8,0,0"><Run Text="Warlords Launcher installs and updates the StratLords mod for Mount &amp; Blade II: Bannerlord."/><LineBreak/><LineBreak/><Run Text="Information stored on your device" FontWeight="Bold"/><LineBreak/><Run Text="The launcher stores your selected Bannerlord folder, file verification information and diagnostic logs locally on your device. For DEV, Windows encrypts your saved tester code for your user account. Switching back to Main removes the saved code after a successful update. Folder paths and logs may contain information such as your Windows username. The launcher also keeps installation backups and preserves your Warlords player options."/><LineBreak/><LineBreak/><Run Text="Internet connections" FontWeight="Bold"/><LineBreak/><Run Text="The launcher connects to GitHub and its content delivery services to retrieve update information, release notes and mod files. These services receive information needed to deliver the requests, including your IP address and a launcher version identifier. GitHub handles this information under its own privacy policy. For DEV downloads the launcher sends the tester code over HTTPS to the StratLords download service, which also receives your IP address and launcher version."/><LineBreak/><LineBreak/><Run Text="When you choose links in the launcher, your browser or Steam opens the selected third-party service. Steam, Bannerlord, Discord and other linked services have their own privacy policies."/><LineBreak/><LineBreak/><Run Text="Sharing and control" FontWeight="Bold"/><LineBreak/><Run Text="Diagnostic logs remain on your device unless you choose to share them. Before sending a log to support, review it for information you do not wish to share. You can remove the launcher’s local settings and logs from %LOCALAPPDATA%\WarlordsLauncherV2. Installation backups and mod files are stored in or near your Bannerlord installation."/><LineBreak/><LineBreak/><Run Text="Security" FontWeight="Bold"/><LineBreak/><Run Text="The launcher checks signed update information and file hashes. It stores the last accepted catalog sequence and a signed Main catalog for offline verification. Previous mod versions are retained in .warlords-recovery."/><LineBreak/><LineBreak/><Run Text="Contact" FontWeight="Bold"/><LineBreak/><Run Text="For privacy or support questions, contact the Warlords team through the support details on the Microsoft Store listing."/></TextBlock>
+                <TextBlock TextWrapping="Wrap" Foreground="{StaticResource Muted}" Margin="0,8,0,0"><Run Text="Warlords Launcher installs and updates Warlords in separate Main and DEV folders for Mount &amp; Blade II: Bannerlord."/><LineBreak/><LineBreak/><Run Text="Information stored on your device" FontWeight="Bold"/><LineBreak/><Run Text="The launcher stores your selected Bannerlord folder, file verification information and diagnostic logs locally on your device. For DEV, Windows encrypts your saved tester code for your user account. Switching back to Main removes the saved code after successful verification or installation. An encrypted copy can be reused to return to DEV until you close the launcher. Folder paths and logs may contain information such as your Windows username. The launcher also keeps installation backups and preserves your Warlords player options."/><LineBreak/><LineBreak/><Run Text="Internet connections" FontWeight="Bold"/><LineBreak/><Run Text="The launcher connects to GitHub and its content delivery services to retrieve update information, release notes and mod files. These services receive information needed to deliver the requests, including your IP address and a launcher version identifier. GitHub handles this information under its own privacy policy. For DEV downloads the launcher sends the tester code over HTTPS to the StratLords download service, which also receives your IP address and launcher version."/><LineBreak/><LineBreak/><Run Text="When you choose links in the launcher, your browser or Steam opens the selected third-party service. Steam, Bannerlord, Discord and other linked services have their own privacy policies."/><LineBreak/><LineBreak/><Run Text="Sharing and control" FontWeight="Bold"/><LineBreak/><Run Text="Diagnostic logs remain on your device unless you choose to share them. Before sending a log to support, review it for information you do not wish to share. You can remove the launcher’s local settings and logs from %LOCALAPPDATA%\WarlordsLauncherV2. Installation backups and mod files are stored in or near your Bannerlord installation."/><LineBreak/><LineBreak/><Run Text="Security" FontWeight="Bold"/><LineBreak/><Run Text="The launcher checks signed update information and file hashes. It stores the last accepted catalog sequence and a signed Main catalog for offline verification. Backups are kept in .warlords-recovery for Main and .warlords-dev-recovery for DEV."/><LineBreak/><LineBreak/><Run Text="Contact" FontWeight="Bold"/><LineBreak/><Run Text="For privacy or support questions, contact the Warlords team through the support details on the Microsoft Store listing."/></TextBlock>
               </Expander>
             </StackPanel>
           </Expander>

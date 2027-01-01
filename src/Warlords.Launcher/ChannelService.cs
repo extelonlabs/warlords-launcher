@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Net;
 using System.Net.Http;
@@ -73,6 +74,26 @@ public sealed class ChannelService
         }
         cancellationToken.ThrowIfCancellationRequested();
         return CatalogTrust.Authenticate(bytes, location);
+    }
+
+    internal async Task<IReadOnlyList<ChannelSource>> LoadVersionsAsync(ChannelSource live, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        CatalogTrust.RequireInstall(live);
+        if (live.Location != Profile.DefaultChannelUrl) return new[] { live };
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        timeout.CancelAfter(TimeSpan.FromSeconds(15));
+        var uri = new Uri(new Uri(live.Location), "versions.signed?warlords=" + Guid.NewGuid().ToString("N"));
+        using var response = await GetHttpsAsync(uri, timeout.Token);
+        // Legacy Main deployments have no sidecar. A pinned build is never
+        // substituted on a 404: selection still requires its exact build id.
+        if (response.StatusCode == HttpStatusCode.NotFound) return new[] { live };
+        response.EnsureSuccessStatusCode();
+        if (response.Content.Headers.ContentLength > MaximumChannelBytes)
+            throw new InvalidDataException("The signed version list is too large.");
+        using var stream = await response.Content.ReadAsStreamAsync(timeout.Token);
+        byte[] bytes = await ReadBoundedAsync(stream, timeout.Token);
+        return await Task.Run(() => CatalogTrust.Versions(live, bytes), timeout.Token);
     }
 
     /// <summary>Reads the signed launcher manifest. Returns it only when it names a newer launcher.</summary>
@@ -157,7 +178,7 @@ public sealed class ChannelService
         }
     }
 
-    private static async Task<HttpResponseMessage> GetHttpsAsync(Uri uri, CancellationToken cancellationToken, HttpClient? client = null)
+    internal static async Task<HttpResponseMessage> GetHttpsAsync(Uri uri, CancellationToken cancellationToken, HttpClient? client = null)
     {
         for (var redirects = 0; redirects <= 5; redirects++)
         {
@@ -173,7 +194,7 @@ public sealed class ChannelService
         throw new InvalidDataException("The channel server redirected too many times.");
     }
 
-    private static async Task<byte[]> ReadBoundedAsync(Stream stream, CancellationToken cancellationToken, int limit = MaximumChannelBytes)
+    internal static async Task<byte[]> ReadBoundedAsync(Stream stream, CancellationToken cancellationToken, int limit = MaximumChannelBytes)
     {
         using var output = new MemoryStream();
         var buffer = new byte[65536];

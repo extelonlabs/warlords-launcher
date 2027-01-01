@@ -6,7 +6,7 @@ namespace Warlords.Launcher;
 
 public static class Profile
 {
-    public const string LauncherVersion = "0.5.26";
+    public const string LauncherVersion = "0.5.27";
     public const string DefaultChannelUrl = "https://raw.githubusercontent.com/extelonlabs/warlords-launcher/StratLords/channel.json";
     // Launcher self-update: a manifest signed by the owner's offline key. Only this
     // pinned public key is trusted; it never comes from the feed.
@@ -45,6 +45,16 @@ public sealed record ReleaseChannel
 
     internal static bool ValidArmory(string? version) => CanonicalVersion(version, 4);
     internal static bool ValidGame(string? version) => CanonicalVersion(version, 3);
+
+    // The published Workshop build predates supportedGameVersions. This advisory
+    // exception never supplies a recommendation or changes installation authority.
+    internal const string Workshop205Hash = "34c2836a311964a3864ffa13b4c9c73d938fb5ff7e129934ea5a462bfca2efe1";
+    internal const string Workshop205Extra = "v1.5.8";
+    internal bool IsWorkshop205 => Version == "2.0.5"
+        && SourceCommit == "180d070dd35e7cac85d0e8d5626bb9fbd5f97186"
+        && BuildId == "993f033dd6a0986481eec3f4dc8254b5b7dda8074de053fe0a39abf445847108"
+        && System.Linq.Enumerable.Any(Files, file => file.Path == "SubModule.xml" && file.Size == 7214
+            && string.Equals(file.Sha256, Workshop205Hash, StringComparison.OrdinalIgnoreCase));
 
     private static bool CanonicalVersion(string? version, int count)
     {
@@ -91,7 +101,10 @@ public sealed record ChangelogSection
     public List<string> Items { get; init; } = [];
 }
 // Step names one line of the live steps box; reports without one only move the bar.
-public sealed record OperationProgress(string Message, double? Fraction = null, long? DoneBytes = null, long? TotalBytes = null, string? Step = null);
+public sealed record OperationProgress(string Message, double? Fraction = null, long? DoneBytes = null, long? TotalBytes = null, string? Step = null)
+{
+    public long ReusedBytes { get; init; }
+}
 public sealed record ArmoryCopy(string Folder, string Version, string Location, bool CanConfirm);
 public sealed record ArmorySelection(string GameRoot, string Folder, string Inventory);
 
@@ -100,13 +113,18 @@ public sealed record GameInspection(string GameRoot, string? InstalledVersion, b
     public IReadOnlyList<ArmoryCopy> ArmoryCopies { get; init; } = [];
     public ArmorySelection? ArmoryCandidate { get; init; }
     public string? InstalledGameVersion { get; init; }
+    public string? InstalledModuleId { get; init; }
     public string? RecommendedGameVersion { get; init; }
+    public IReadOnlyList<string> AdditionalGameVersions { get; init; } = [];
     public bool GameVersionMismatch { get; init; }
     public bool GameFound { get; init; }
     public bool GameReady { get; init; }
     public bool ArmoryReady { get; init; }
     public bool ArmoryDetected { get; init; }
     public bool WarlordsNeedsManualAttention { get; init; }
+    // Workshop Main can coexist as a selectable, separate engine ID. This
+    // blocks Play on the new DEV profile only. Updating that copy remains safe.
+    public bool WorkshopMainConflict { get; init; }
     public bool CanInstall => GameReady && ArmoryReady && !WarlordsNeedsManualAttention;
     public bool CanUpdate { get; init; }
     public IReadOnlyList<string> GameMessages { get; init; } = [];

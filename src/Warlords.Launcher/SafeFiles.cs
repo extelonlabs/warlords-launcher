@@ -125,7 +125,7 @@ internal static class SafeFiles
         }
     }
 
-    public static IReadOnlyList<string> TreeFiles(string root, CancellationToken token = default)
+    public static IReadOnlyList<string> TreeFiles(string root, CancellationToken token = default, bool rejectEmptyFolders = false)
     {
         NoLinks(root);
         List<string> result = [];
@@ -134,8 +134,10 @@ internal static class SafeFiles
         int entries = 0;
         while (remaining.Count > 0)
         {
+            bool empty = true;
             foreach (string entry in Directory.EnumerateFileSystemEntries(Long(remaining.Pop())))
             {
+                empty = false;
                 token.ThrowIfCancellationRequested();
                 // Includes the 50,000-file allowance, metadata and parent folders.
                 if (++entries > 150000) throw new IOException("Too many files or folders to inspect safely.");
@@ -146,6 +148,8 @@ internal static class SafeFiles
                 if ((attributes & FileAttributes.Directory) != 0) remaining.Push(path);
                 else result.Add(path);
             }
+            if (rejectEmptyFolders && empty)
+                throw new IOException("An empty folder has no installed file record. Keep it intact and back it up before changing this layout.");
         }
         return result;
     }
@@ -187,17 +191,26 @@ internal static class SafeFiles
     }
 
     public static async Task<bool> MatchesAsync(string path, long size, string sha256, CancellationToken cancellationToken,
-        byte[]? buffer = null, Action<long>? onRead = null)
+        byte[]? buffer = null, Action<long>? onRead = null, FileStream? guard = null)
     {
         NoLinks(path);
-        if (!File.Exists(path) || new FileInfo(path).Length != size) return false;
-        using FileStream input = new(path, FileMode.Open, FileAccess.Read, FileShare.Read, 131072, FileOptions.Asynchronous | FileOptions.SequentialScan);
+        if (guard != null ? guard.Length != size : !File.Exists(path) || new FileInfo(path).Length != size) return false;
+        // Hash the same handle the installer keeps locked. Synchronous scene
+        // reads run on bounded background workers, with cancellation per block.
+        using FileStream? opened = guard == null
+            ? new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, 131072, FileOptions.Asynchronous | FileOptions.SequentialScan)
+            : null;
+        FileStream input = guard ?? opened!;
         using IncrementalHash hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         buffer ??= new byte[131072];
         int read;
         long total = 0;
-        while ((read = await input.ReadAsync(buffer, 0, buffer.Length, cancellationToken).ConfigureAwait(false)) > 0)
+        while (true)
         {
+            cancellationToken.ThrowIfCancellationRequested();
+            read = !input.IsAsync ? input.Read(buffer, 0, buffer.Length)
+                : await input.ReadAsync(buffer, 0, buffer.Length, cancellationToken).ConfigureAwait(false);
+            if (read == 0) break;
             total += read;
             if (total > size) return false;
             hash.AppendData(buffer, 0, read);

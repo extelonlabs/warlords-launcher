@@ -16,7 +16,7 @@ internal static class StartupWindowsEvents
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
     private static extern uint QueryDosDevice(string drive, StringBuilder buffer, int capacity);
 
-    public static List<StartupEvidence> Read(string gameRoot, DateTime sinceUtc, DateTime untilUtc,
+    public static List<StartupEvidence> Read(string gameRoot, ModuleSlot slot, DateTime sinceUtc, DateTime untilUtc,
         CancellationToken token, out bool incomplete)
     {
         List<StartupEvidence> findings = [];
@@ -83,7 +83,7 @@ internal static class StartupWindowsEvents
 
                     void Add(string path, string kind, string detail)
                     {
-                        string? file = GameBinary(path, root, deviceRoot);
+                        string? file = GameBinary(path, root, deviceRoot, slot);
                         if (file != null && !findings.Any(f => f.Kind == kind && f.File.Equals(file, StringComparison.OrdinalIgnoreCase)))
                             findings.Add(new StartupEvidence(kind, file, detail, time.ToUniversalTime()));
                     }
@@ -99,14 +99,14 @@ internal static class StartupWindowsEvents
         return findings;
     }
 
-    private static string? GameBinary(string path, string root, string? deviceRoot)
+    private static string? GameBinary(string path, string root, string? deviceRoot, ModuleSlot slot)
     {
         const StringComparison comparison = StringComparison.OrdinalIgnoreCase;
         if (path.StartsWith(@"\\?\", comparison) || path.StartsWith(@"\??\", comparison)) path = path.Substring(4);
         if (path.StartsWith(root, comparison)) path = path.Substring(root.Length);
         else if (deviceRoot != null && path.StartsWith(deviceRoot, comparison)) path = path.Substring(deviceRoot.Length);
         else return null;
-        foreach (string prefix in new[] { @"Modules\StratLords\", @"Modules\Native\", @"Modules\Multiplayer\", "" })
+        foreach (string prefix in new[] { $@"Modules\{slot.Folder}\", @"Modules\Native\", @"Modules\Multiplayer\", "" })
         {
             string folder = prefix + @"bin\Win64_Shipping_Client\";
             if (!path.StartsWith(folder, comparison)) continue;
